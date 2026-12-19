@@ -1,15 +1,19 @@
 {
   "id": "cain-castle",
   "title": "CAIN: CASTLE Character Sheet",
-  "description": "Experimental alternative exorcist sheet for CAIN. Manual records and native CAIN dice roller.",
-  "version": "0.1.7",
+  "description": "Alternative dark exorcist sheet for CAIN. Uses the system's own items, resources and dice roller. Experimental.",
+  "version": "0.2.0",
+  "url": "https://github.com/utterlyuncreativename-pixel/CAIN-UI-Reworked",
+  "manifest": "https://github.com/utterlyuncreativename-pixel/CAIN-UI-Reworked/releases/latest/download/module.json",
+  "download": "https://github.com/utterlyuncreativename-pixel/CAIN-UI-Reworked/releases/download/v0.2.0/cain-castle.zip",
   "authors": [
     {
       "name": "CASTLE project"
     }
   ],
   "compatibility": {
-    "minimum": "12",
+    "minimum": "13",
+    "verified": "14",
     "maximum": "14"
   },
   "relationships": {

@@ -28,6 +28,30 @@ export function toHtml(text) {
   return inline.split(/\n{2,}/).map(paragraph => `<p>${paragraph.replace(/\n/g, "<br>")}</p>`).join("");
 }
 
+/** Whether text holds real HTML tags, unlike "<3" or "<CAT>". */
+const hasTags = text => [...text.matchAll(/<\/?([a-z][a-z0-9-]*)(?:\s[^<>]*)?\/?>/gi)]
+  .some(([, tag]) => !(document.createElement(tag) instanceof HTMLUnknownElement));
+
+/**
+ * A biography as HTML. Before 0.2.0 the sheet edited it as plain text, often below CAIN's HTML questionnaire,
+ * so line breaks typed there have to be turned into HTML or they disappear.
+ */
+export function biographyHtml(text) {
+  if (!text?.includes("\n")) return !text || hasTags(text) ? text ?? "" : toHtml(text);
+  if (!hasTags(text)) return toHtml(text);
+  const template = document.createElement("template");
+  template.innerHTML = text.replace(/\r\n?/g, "\n");
+  const isEdge = node => !node || (node.nodeType === Node.ELEMENT_NODE && RICH.test(`<${node.localName}>`) && !/^(a|span|u|s|code|sup|sub|img)$/.test(node.localName));
+  for (const node of [...template.content.childNodes]) {
+    if (node.nodeType !== Node.TEXT_NODE || !node.data.includes("\n")) continue;
+    let line = node.data;
+    if (isEdge(node.previousSibling)) line = line.trimStart();
+    if (isEdge(node.nextSibling)) line = line.trimEnd();
+    node.replaceWith(...line.split("\n").flatMap((part, i) => i ? [document.createElement("br"), part] : [part]));
+  }
+  return template.innerHTML;
+}
+
 const PLAIN_TAGS = { B: "b", STRONG: "b", I: "i", EM: "i" };
 
 /** A node in CAIN's plain format, or null when that format cannot express it. */

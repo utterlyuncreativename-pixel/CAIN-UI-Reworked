@@ -2,7 +2,7 @@ import {CainActorSheet} from "../../../systems/cain/module/sheets/actor-sheet.mj
 import {askRollOptions} from "./roll-dialog.mjs";
 import {activateItemSearch} from "./item-search.mjs";
 import {edit,openItem,registerNameSync,removeFrom,resolve,withOurWindow} from "./links.mjs";
-import {chatContent,toChat} from "./text.mjs";
+import {biographyHtml,chatContent,toChat} from "./text.mjs";
 import {ABILITIES,AGENDA_TYPES,BOLD,PLAIN,agendaContext,attachAgendaItem,createAgendaItem,registerAgendaHooks,removeAgenda} from "./agenda.mjs";
 import {BLASPHEMIES,BLASPHEMY_TYPES,POWERS,attachBlasphemyItem,blasphemyContext,createBlasphemyItem,removeBlasphemy} from "./blasphemy.mjs";
 import {AFFLICTIONS,MARKS,MARK_ABILITIES,SIN_TYPES,attachSinItem,clearMarks,createSinItem,evolveMark,removeMark,rollMark,rollResist,rollSin,sinContext} from "./sin.mjs";
@@ -130,6 +130,15 @@ Hooks.once("init", () => {
         field.addEventListener("change",()=>{reported=true;},{once:true});
         field.addEventListener("blur",()=>{if(!reported && field.isConnected)field.dispatchEvent(new Event("change",{bubbles:true}));},{once:true});
       }
+      async activateEditor(name,options={},initialContent=""){
+        if(name!=="system.biography")return super.activateEditor(name,options,initialContent);
+        this._castleUnedited=undefined;
+        const editor=await super.activateEditor(name,options,biographyHtml(this.actor.system.biography));
+        const doc=this.editors[name]?.instance?.view?.state?.doc;
+        // To tell real edits from the conversion above.
+        if(doc)this._castleUnedited=(foundry.prosemirror??globalThis.ProseMirror).dom.serializeString(doc.content);
+        return editor;
+      }
       async _castleStoreOpenEditors(){
         if(!this.isEditable)return;
         const prosemirror=foundry.prosemirror ?? globalThis.ProseMirror;
@@ -138,7 +147,7 @@ Hooks.once("init", () => {
           const doc=editor.active && editor.instance?.view?.state?.doc;
           if(!doc)continue;
           const html=prosemirror.dom.serializeString(doc.content);
-          if(html!==foundry.utils.getProperty(this.actor,editor.target))changes[editor.target]=html;
+          if(html!==this._castleUnedited && html!==foundry.utils.getProperty(this.actor,editor.target))changes[editor.target]=html;
         }
         if(!foundry.utils.isEmpty(changes))await this.actor.update(changes,{render:false});
       }
@@ -179,7 +188,7 @@ Hooks.once("init", () => {
           return {key,label,kind,min,cap,max,value,segments:pips(value,max)};
         });
         const skills=Object.entries(s.skills??{}).map(([key,v])=>({key,label:game.i18n.localize(`CAIN.Skill.${key}.long`),tooltip:game.i18n.localize(`CAIN.Skill.${key}.description`),value:number(v.value),segments:pips(v.value,Math.max(3,number(v.value))),max:4}));
-        const enrichedBiography=await enrich(s.biography,{secrets:this.actor.isOwner,rollData:this.actor.getRollData(),relativeTo:this.actor});
+        const enrichedBiography=await enrich(biographyHtml(s.biography),{secrets:this.actor.isOwner,rollData:this.actor.getRollData(),relativeTo:this.actor});
         return {...ctx,actor:this.actor,system:s,editable:this.isEditable,enrichedBiography,
           // The CAIN character schema has no appearance field, so it lives in a module flag.
           appearance:this.actor.getFlag(ID,"appearance")??"",vitals:vitalDefs.map(([key,label])=>({key,label,value:s[key]})),

@@ -1,6 +1,6 @@
-# CAIN: CASTLE Character Sheet — 0.1.7 (experimental)
+# CAIN: CASTLE Character Sheet — 0.2.0 (experimental)
 
-An optional dark exorcist sheet for the CAIN Foundry system. Based on the public CAIN 1.3.26 source interface. Foundry 12–14 are intended targets, not verified runtime compatibility.
+An optional dark exorcist sheet for the CAIN Foundry system. Based on the public CAIN 1.3.26 source interface. Tested on Foundry 14; Foundry 13 should work but is untested.
 
 ## Install
 1. Back up your test world and stop Foundry.
@@ -36,3 +36,18 @@ Not run inside Foundry. If registration/rendering fails, send the Foundry versio
 ## 0.1.7 changes
 
 - Lengthen and narrow the blood slash, preserving dark segment fills and all tracker behavior.
+
+## 0.2.0 changes
+
+- **Layout:** trackers and Rest sit in a left column on every tab. Tab order is Overview, Blasphemy, Agenda, Sin, Equipment, Dossier.
+- **Real CAIN items:** gear, agendas, tasks, abilities, blasphemies, powers, afflictions, sin marks and bonds replace manual records. Search, drag in, open, send to chat or remove them; all except bonds can also be written from scratch. Older records stay visible as legacy notes.
+- **Editing:** item windows with a rich text editor. Editing a shared item makes a copy for that character only.
+- **Rolls:** clicking a skill opens a dialog with teamwork, setup, hard, Divine Agony, psyche burst and extra dice.
+- **Psyche bursts:** use powers or minor effects from one window. The power's cost label sets the starting number, which you can change or set to all.
+- **Sin:** roll sin, resist, and gain, evolve or clear sin marks.
+- **Bonds:** levels, strictures, abilities and high blasphemy powers.
+- **Advancement:** XP turns into advances, with an End Session window. The CAT list shows the missions needed.
+- **Rest:** roll rest dice, then assign them to bursts, stress or hooks.
+- **Talismans:** now use CAIN's own talismans, with artwork.
+- **Dossier:** rich text biography, and appearance is now saved. Line breaks in older plain-text biographies are kept.
+- **GM:** show or hide a character in the Divine Agony tracker from the sheet header.
