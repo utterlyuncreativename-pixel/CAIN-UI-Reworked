@@ -1,0 +1,29 @@
+{
+  "id": "cain-castle",
+  "title": "CAIN: CASTLE Character Sheet",
+  "description": "Experimental alternative exorcist sheet for CAIN. Manual records and native CAIN dice roller.",
+  "version": "0.1.7",
+  "authors": [
+    {
+      "name": "CASTLE project"
+    }
+  ],
+  "compatibility": {
+    "minimum": "12",
+    "maximum": "14"
+  },
+  "relationships": {
+    "systems": [
+      {
+        "id": "cain",
+        "type": "system"
+      }
+    ]
+  },
+  "esmodules": [
+    "scripts/main.mjs"
+  ],
+  "styles": [
+    "styles/castle.css"
+  ]
+}
