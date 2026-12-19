@@ -22,13 +22,21 @@ const bondOf = (actor, power) => (actor.system.bonds ?? []).map(({ bondId }) => 
 
 const ownedPowers = actor => ids(actor, POWERS).map(id => ({ id, item: resolve(actor, id) }));
 
-/** Powers that can spend bursts, for the psyche burst dialog. */
-export const burstPowers = actor => ownedPowers(actor).map(power => power.item)
-  .filter(item => item && (item.system.psycheBurstCost || item.system.psycheBurstNoCost || item.system.psycheBurstMultCost));
+const paid = s => s.psycheBurstCost || s.psycheBurstMultCost;
+const labelled = s => !!(paid(s) || s.psycheBurstNoCost);
+
+// Some active powers carry no cost label although they cost bursts, so only unlabelled passives are left out.
+const usable = s => labelled(s) || !s.isPassive;
+
+/** Powers for the psyche burst dialog. */
+export const burstPowers = actor => ownedPowers(actor).map(power => power.item).filter(item => item && usable(item.system));
+
+/** The cost a power's labels suggest. Labels can be wrong or missing, so it is only a starting point. */
+export const suggestedCost = ({ system: s }) => ({ bursts: paid(s) ? 1 : 0, listed: labelled(s) });
 
 /** A power's costs as short labels. */
-export const powerChips = ({ system: s }) => [s.psycheBurstNoCost && "Free mode", s.psycheBurstCost && "1 burst",
-  s.psycheBurstMultCost && "Multiple bursts", s.isHighBlasphemy && "High blasphemy"].filter(Boolean);
+export const powerChips = ({ system: s }) => [s.psycheBurstNoCost && (paid(s) ? "Free mode" : "Free"), s.psycheBurstCost && "1 burst",
+  s.psycheBurstMultCost && "Multiple bursts", !s.isPassive && !labelled(s) && "No cost listed", s.isHighBlasphemy && "High blasphemy"].filter(Boolean);
 
 export async function blasphemyContext(actor, toggled) {
   const powerEntry = async (id, owned) => {
@@ -37,7 +45,7 @@ export async function blasphemyContext(actor, toggled) {
     const bond = owned && item && bondOf(actor, item);
     return {
       ...entry(actor, POWERS, id), open: owned && toggled.has(id), passive: !!s.isPassive,
-      usesBurst: !!(s.psycheBurstCost || s.psycheBurstNoCost || s.psycheBurstMultCost),
+      usesBurst: !!item && usable(s),
       chips: item ? [...(bond ? [`Bond: ${bond.name}`] : []), ...powerChips(item)] : [],
       keywords: (s.keywords ?? []).join(", "), description: await describe(actor, item)
     };
