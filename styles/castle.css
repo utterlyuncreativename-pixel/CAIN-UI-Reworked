@@ -66,9 +66,10 @@
 .cain-castle .castle-panel{background:rgba(27,28,29,.85);border:1px solid #514a40;border-radius:5px;padding:11px;min-width:0;margin-bottom:10px;}
 .cain-castle .castle-side .castle-panel{margin-bottom:0;}
 .cain-castle .castle-panel h2{font-size:17px;text-transform:uppercase;letter-spacing:.08em;padding:6px 8px;margin:-3px -3px 9px;background:linear-gradient(90deg,#473e33,#282626 95%);display:flex;align-items:center;justify-content:space-between;gap:6px;}
-.cain-castle .castle-grid>.castle-panel>h2{background:linear-gradient(90deg,#782424,#322021 90%);}
+.cain-castle .castle-skills>h2{background:linear-gradient(90deg,#782424,#322021 90%);}
 .cain-castle .castle-panel h3{font-size:14px;letter-spacing:.05em;margin:6px 0;}
 .cain-castle .castle-skill{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid #403b34;min-height:31px;}
+.cain-castle .castle-skill:last-child{border-bottom:0;}
 .cain-castle .castle-skill>button{border:0;background:none;text-align:left;text-transform:uppercase;letter-spacing:.04em;font-size:12px;padding:5px 0;}
 .cain-castle .castle-skill .castle-pips{margin:0;gap:8px;}
 .cain-castle .castle-skill .castle-pip{width:16px;height:16px;}

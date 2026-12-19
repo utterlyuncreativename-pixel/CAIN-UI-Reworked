@@ -26,10 +26,11 @@ const groups = [
   {id:"agendas", title:"Legacy agenda notes", legacy:true, parentLabel:"Agenda", childLabel:"Ability"},
   {id:"equipment", title:"Legacy equipment notes", legacy:true}
 ];
+// The trackers on the left appear in this order, most important first.
 const resourceDefs = [
-  ["psycheBurst","Burst","dot",0,5], ["stress","Execution","strike",1,15],
-  ["injuries","Injuries","dot",1,10], ["sinOverflow","Sin","strike",1,20],
-  ["divineAgony","Divine Agony","star",1,10], ["xp","XP","dot",4,10],
+  ["psycheBurst","Burst","dot",0,5], ["divineAgony","Divine Agony","star",1,10],
+  ["injuries","Injuries","dot",1,10], ["stress","Execution","strike",1,15],
+  ["sinOverflow","Sin","strike",1,20], ["xp","XP","dot",4,10],
   ["advancements","Advances","dot",0,4], ["kitPoints","Kit points","dot",0,10]
 ];
 const vitalDefs = [["sex","Sex"],["height","Height"],["weight","Weight"],["hair","Hair"],["eyes","Eyes"]];
