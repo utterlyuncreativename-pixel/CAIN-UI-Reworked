@@ -120,6 +120,15 @@
 .cain-castle .castle-entry-text{padding:0 4px 8px 20px;color:#c9c1b6;overflow-wrap:anywhere;}
 .cain-castle .castle-personal{color:var(--castle-muted);font-size:11px;margin-right:4px;}
 .cain-castle .castle-entry + .castle-search{margin-top:10px;}
+/* Blasphemies: powers, with their burst cost as chips. */
+.cain-castle .castle-psyche-actions{display:flex;gap:8px;margin-bottom:8px;}
+.cain-castle .castle-psyche-actions button{flex:1;}
+.cain-castle .castle-blasphemy .castle-agenda-name{margin-bottom:6px;}
+.cain-castle .castle-entry .castle-chip{font-weight:normal;}
+.cain-castle .castle-form .castle-use{margin-left:auto;padding:4px 8px;font-size:12px;background:#782424;border-color:#a43535;}
+.cain-castle .castle-use + .castle-item-controls{margin-left:0;}
+.cain-castle .castle-available{border-bottom:0;margin-top:6px;}
+.cain-castle .castle-available>.castle-entry{margin-left:14px;}
 /* Dossier: compact vitals beside appearance, biography editor below. */
 .cain-castle .castle-dossier-top{display:grid;grid-template-columns:190px minmax(0,1fr);gap:14px;}
 .cain-castle .castle-vitals{display:grid;gap:5px;align-content:start;}
@@ -151,8 +160,9 @@
 .castle-roll-dialog .castle-roll-description{margin:0 0 10px;font-style:italic;color:var(--castle-muted);}
 .castle-roll-dialog .castle-roll-options{display:grid;gap:2px;}
 .castle-roll-dialog .castle-roll-options label{position:relative;display:flex;align-items:center;gap:8px;min-height:30px;border-bottom:1px solid #403b34;cursor:pointer;}
-.castle-roll-dialog .castle-chips{display:flex;gap:5px;margin-left:auto;}
-.castle-roll-dialog .castle-chip{padding:1px 8px;border:1px solid #665d4f;border-radius:10px;background:#242526;color:var(--castle-ink);font-size:11px;line-height:1.5;white-space:nowrap;}
+.castle-chips{display:flex;flex-wrap:wrap;gap:5px;}
+.castle-roll-dialog .castle-chips{margin-left:auto;}
+.castle-chip{padding:1px 8px;border:1px solid #665d4f;border-radius:10px;background:#242526;color:var(--castle-ink);font-size:11px;line-height:1.5;white-space:nowrap;}
 .castle-roll-dialog input:checked ~ .castle-chips .castle-chip{border-color:#ad5d57;background:#3d2222;}
 .castle-roll-dialog .castle-roll-options .is-disabled{opacity:.5;cursor:default;}
 /* The native checkbox keeps keyboard and label behaviour; the box is drawn separately. */
@@ -167,3 +177,10 @@
 .castle-roll-dialog .form-footer button{color:var(--castle-ink);background:#151617;border:1px solid #514a40;border-radius:3px;}
 .castle-roll-dialog .form-footer button[data-action=roll]{background:#782424;border-color:#a43535;}
 .castle-roll-dialog .form-footer button:hover{border-color:#b59e83;}
+/* Psyche burst dialog: same window style, with labelled fields. */
+.castle-roll-dialog .castle-fields{display:grid;gap:8px;}
+.castle-roll-dialog .castle-fields label{display:grid;grid-template-columns:80px minmax(0,1fr);align-items:center;gap:8px;}
+.castle-roll-dialog .castle-fields label[hidden]{display:none;}
+.castle-roll-dialog .castle-fields :is(select,input){width:100%;height:30px;padding:2px 8px;color:var(--castle-ink);background:#151617;border:1px solid #514a40;border-radius:3px;color-scheme:dark;}
+.castle-roll-dialog .castle-fields :is(option,optgroup){color:var(--castle-ink);background:#242526;}
+.castle-roll-dialog .form-footer button[data-action=use]{background:#782424;border-color:#a43535;}

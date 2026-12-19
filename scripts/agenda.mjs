@@ -1,4 +1,5 @@
-import { confirm, createIn, deleteCopies, holds, ids, linkId, originId, resolve } from "./links.mjs";
+import { confirm, createIn, deleteCopies, entry, holds, ids, linkId, originId, resolve } from "./links.mjs";
+import { describe } from "./text.mjs";
 
 const NONE = "INVALID";
 export const PLAIN = "currentUnboldedAgendaTasks";
@@ -7,26 +8,15 @@ export const ABILITIES = "currentAgendaAbilities";
 
 export const AGENDA_TYPES = ["agenda", "agendaTask", "agendaAbility"];
 
-/** CAIN text as HTML: CAT values filled in by the system, then inline rolls and links. */
-async function describe(actor, text) {
-  const TextEditor = foundry.applications?.ux?.TextEditor?.implementation ?? globalThis.TextEditor;
-  const html = window.formatCatText(text ?? "", actor.system.CATLEVEL.value);
-  return TextEditor.enrichHTML(html, { rollData: actor.getRollData(), relativeTo: actor });
-}
-
-export async function agendaContext(actor, collapsed) {
+export async function agendaContext(actor, toggled) {
   const currentId = actor.system.currentAgenda;
   const agenda = currentId === NONE ? null : resolve(actor, currentId);
-  const entry = (field, id) => {
-    const item = resolve(actor, id);
-    return { id, field, name: item?.name ?? "Missing item", missing: !item, personal: actor.items.has(id) };
-  };
   const task = (field, bold) => ids(actor, field).map(id => ({
-    ...entry(field, id), bold, text: resolve(actor, id)?.system.task ?? "Missing task"
+    ...entry(actor, field, id), bold, text: resolve(actor, id)?.system.task ?? "Missing task"
   }));
   const ability = async (id, owned) => ({
-    ...entry(ABILITIES, id), open: owned && !collapsed.has(id),
-    description: await describe(actor, resolve(actor, id)?.system.abilityDescription)
+    ...entry(actor, ABILITIES, id), open: owned && !toggled.has(id),
+    description: await describe(actor, resolve(actor, id))
   });
   const available = (agenda?.system.abilities ?? []).filter(id => resolve(actor, id) && !holds(actor, ABILITIES, id));
   return {
@@ -99,29 +89,12 @@ export async function createAgendaItem(actor, type) {
   if (!before.has(actor.system.currentAgenda)) actor.items.get(actor.system.currentAgenda)?.sheet.render(true);
 }
 
-/** Chat text for a task or an ability. Foundry enriches inline rolls when it shows the message. */
-export function agendaChatContent(actor, item) {
-  const text = item.type === "agendaTask" ? item.system.task : item.system.abilityDescription;
-  const body = window.formatCatText(text, actor.system.CATLEVEL.value);
-  if (item.type === "agendaTask") return `<h3>Agenda task</h3><p>${item.system.isBold ? `<b>${body}</b>` : body}</p>`;
-  return `<h3>${Handlebars.escapeExpression(item.name)}</h3><p>${body}</p>`;
-}
-
-const isPersonal = (item, type) => item.type === type && item.parent?.type === "character";
-
-/** Keep personal copies consistent however they are edited. */
+/** Keep the two task lists right however a personal copy is edited. */
 export function registerAgendaHooks() {
-  // Abilities carry two names; this sheet shows one and the vanilla sheet the other.
-  Hooks.on("preUpdateItem", (item, changes) => {
-    if (!isPersonal(item, "agendaAbility")) return;
-    const inner = foundry.utils.getProperty(changes, "system.abilityName");
-    if (changes.name && changes.name !== item.name) foundry.utils.setProperty(changes, "system.abilityName", changes.name);
-    else if (inner && inner !== item.system.abilityName) changes.name = inner;
-  });
   // Bold and plain tasks live in separate lists.
   Hooks.on("updateItem", async (item, changes, options, userId) => {
     const isBold = foundry.utils.getProperty(changes, "system.isBold");
-    if (userId !== game.user.id || isBold === undefined || !isPersonal(item, "agendaTask")) return;
+    if (userId !== game.user.id || isBold === undefined || item.type !== "agendaTask" || item.parent?.type !== "character") return;
     const actor = item.parent;
     const [from, to] = isBold ? [PLAIN, BOLD] : [BOLD, PLAIN];
     if (!ids(actor, from).includes(item.id)) return;

@@ -1,18 +1,21 @@
 import {CainActorSheet} from "../../../systems/cain/module/sheets/actor-sheet.mjs";
 import {askRollOptions} from "./roll-dialog.mjs";
 import {activateItemSearch} from "./item-search.mjs";
-import {edit,removeFrom,resolve} from "./links.mjs";
-import {ABILITIES,AGENDA_TYPES,BOLD,PLAIN,agendaChatContent,agendaContext,attachAgendaItem,createAgendaItem,registerAgendaHooks,removeAgenda} from "./agenda.mjs";
+import {edit,registerNameSync,removeFrom,resolve} from "./links.mjs";
+import {chatContent,toChat} from "./text.mjs";
+import {ABILITIES,AGENDA_TYPES,BOLD,PLAIN,agendaContext,attachAgendaItem,createAgendaItem,registerAgendaHooks,removeAgenda} from "./agenda.mjs";
+import {BLASPHEMIES,BLASPHEMY_TYPES,POWERS,attachBlasphemyItem,blasphemyContext,createBlasphemyItem,removeBlasphemy} from "./blasphemy.mjs";
+import {usePsycheBurst} from "./burst-dialog.mjs";
 const ID = "cain-castle";
 // Actor fields whose ids the sheet's buttons may edit or remove.
-const LINK_FIELDS = ["currentAgenda",PLAIN,BOLD,ABILITIES];
+const LINK_FIELDS = ["currentAgenda",PLAIN,BOLD,ABILITIES,BLASPHEMIES,POWERS];
 const TEMPLATE = `modules/${ID}/templates/exorcist.hbs`;
 const groups = [
   {id:"hooks", title:"Hooks", tracker:true, initial:3},
   {id:"afflictions", title:"Afflictions"},
   {id:"sinMarks", title:"Sin marks"},
   {id:"talismans", title:"Talismans", tracker:true, initial:4},
-  {id:"blasphemies", title:"Blasphemies", parentLabel:"Blasphemy", childLabel:"Power"},
+  {id:"blasphemies", title:"Legacy blasphemy notes", legacy:true, parentLabel:"Blasphemy", childLabel:"Power"},
   {id:"agendas", title:"Legacy agenda notes", legacy:true, parentLabel:"Agenda", childLabel:"Ability"},
   {id:"equipment", title:"Legacy equipment notes", legacy:true}
 ];
@@ -67,10 +70,25 @@ Hooks.once("init", () => {
           }
         });
       }
-      // Re-rendering replaces the DOM, so store the text of an open editor first or it is lost.
-      async _render(force,options){
-        await this._castleStoreOpenEditors();
-        return super._render(force,options);
+      // Foundry drops a render requested while another is running, which would leave old data on
+      // the sheet. Remember the request and render once more when the current one is done.
+      _render(force,options){
+        if(this._castleRendering){
+          this._castleNextRender={force:force||this._castleNextRender?.force,options:{...this._castleNextRender?.options,...options}};
+          return this._castleRendering;
+        }
+        const run=async()=>{
+          try{
+            for(let next={force,options};next;){
+              this._castleNextRender=null;
+              // Rendering replaces the DOM, so store the text of an open editor first or it is lost.
+              await this._castleStoreOpenEditors();
+              await super._render(next.force,next.options);
+              next=this._castleNextRender;
+            }
+          }finally{this._castleRendering=this._castleNextRender=null;}
+        };
+        return this._castleRendering=run();
       }
       // Saving one field re-renders the sheet while the user may already be typing in the next.
       // Carry that field's text and caret over to the new DOM.
@@ -105,18 +123,14 @@ Hooks.once("init", () => {
       // the core handler would embed them where nobody can see or remove them.
       async _onDropItemCreate(itemData,event){
         const data=itemData instanceof Array?itemData:[itemData];
-        const supported=data.filter(d=>d.type==="item"),agenda=data.filter(d=>AGENDA_TYPES.includes(d.type));
-        if(supported.length+agenda.length<data.length)ui.notifications.warn("This sheet can only take gear and agendas so far. Use the original CAIN sheet for the rest.");
-        for(const d of agenda)await attachAgendaItem(this.actor,d);
+        const supported=data.filter(d=>d.type==="item"),linked=data.filter(d=>AGENDA_TYPES.includes(d.type)||BLASPHEMY_TYPES.includes(d.type));
+        if(supported.length+linked.length<data.length)ui.notifications.warn("This sheet can only take gear, agendas and blasphemies so far. Use the original CAIN sheet for the rest.");
+        for(const d of linked)await (AGENDA_TYPES.includes(d.type)?attachAgendaItem:attachBlasphemyItem)(this.actor,d);
         const last=this._castleLastSort();
         return supported.length?super._onDropItemCreate(supported.map((d,i)=>({...d,sort:last+(i+1)*CONST.SORT_INTEGER_DENSITY})),event):[];
       }
       // New items go to the end. With tied sort values, drag reordering lands in the wrong place.
       _castleLastSort(){return Math.max(0,...this.actor.items.map(i=>i.sort));}
-      async _castleItemToChat(item){
-        const name=foundry.utils.escapeHTML?.(item.name)??Handlebars.escapeExpression(item.name);
-        await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor:this.actor}),content:`<h3>${name}</h3>${item.system.description??""}`});
-      }
       async _castleRoll(skill){
         if(skill!=="psyche"&&!this.actor.system.skills[skill])return;
         const o=await askRollOptions(this.actor,skill);
@@ -145,7 +159,8 @@ Hooks.once("init", () => {
           advancement:resources.filter(r=>["xp","advancements"].includes(r.key)),kit:resources.filter(r=>r.key==="kitPoints"),
           cats:roman.map((label,value)=>({label,value,on:number(s.CATLEVEL?.value)===value})),
           overviewGroups:["hooks","afflictions","sinMarks","talismans"].map(id=>makeGroup(this.actor,id)),
-          blasphemies:makeGroup(this.actor,"blasphemies"),agenda:await agendaContext(this.actor,this._castleCollapsed??=new Set()),agendas:makeGroup(this.actor,"agendas"),equipment:makeGroup(this.actor,"equipment"),
+          blasphemy:await blasphemyContext(this.actor,this._castleToggled??=new Set()),bursts:number(s.psycheBurst.value),blasphemies:makeGroup(this.actor,"blasphemies"),
+          agenda:await agendaContext(this.actor,this._castleToggled),agendas:makeGroup(this.actor,"agendas"),equipment:makeGroup(this.actor,"equipment"),
           gear:this.actor.items.filter(i=>i.type==="item").sort((a,b)=>a.sort-b.sort).map(i=>({id:i.id,name:i.name,img:i.img,
             type:i.system.type,scrip:i.system.scripValue,kit:i.system.kitPoint,quantity:i.system.quantity>1?i.system.quantity:null}))
         };
@@ -183,23 +198,29 @@ Hooks.once("init", () => {
           detail:item=>item.type==="item"?`${item.system.type} / ${item.system.kitPoint} KP / ${item.system.scripValue} scrip`:""
         });
         for(const entry of root.querySelectorAll("details[data-entry]"))entry.addEventListener("toggle",()=>{
-          if(entry.open)this._castleCollapsed.delete(entry.dataset.entry);else this._castleCollapsed.add(entry.dataset.entry);
+          // Remember only what differs from how the entry starts out.
+          if(entry.open===(entry.dataset.start==="open"))this._castleToggled.delete(entry.dataset.entry);else this._castleToggled.add(entry.dataset.entry);
         });
         const link=(selector,fn)=>act(selector,async el=>{if(LINK_FIELDS.includes(el.dataset.field))await fn(el.dataset.field,el.dataset.link);});
         link("[data-link-edit]",(field,id)=>edit(this.actor,field,id));
         link("[data-link-remove]",(field,id)=>removeFrom(this.actor,field,id));
         link("[data-link-chat]",async(field,id)=>{
           const item=resolve(this.actor,id);
-          if(item)await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor:this.actor}),content:agendaChatContent(this.actor,item)});
+          if(item)await toChat(this.actor,chatContent(this.actor,item));
         });
         act("[data-agenda-remove]",()=>removeAgenda(this.actor));
-        act("[data-agenda-create]",el=>createAgendaItem(this.actor,el.dataset.agendaCreate));
-        act("[data-agenda-add]",async el=>{const item=resolve(this.actor,el.dataset.agendaAdd);if(item)await attachAgendaItem(this.actor,item.toObject());});
+        act("[data-blasphemy-remove]",el=>removeBlasphemy(this.actor,el.dataset.blasphemyRemove));
+        act("[data-create]",el=>{
+          const type=el.dataset.create;
+          return AGENDA_TYPES.includes(type)?createAgendaItem(this.actor,type):createBlasphemyItem(this.actor,type,el.dataset.parent);
+        });
+        act("[data-add]",async el=>{const item=resolve(this.actor,el.dataset.add);if(item)await this._onDropItemCreate(item.toObject());});
+        act("[data-use-burst]",el=>usePsycheBurst(this.actor,el.dataset.useBurst));
         act("[data-item-create]",async el=>{
           const [item]=await this.actor.createEmbeddedDocuments("Item",[{name:"New item",type:el.dataset.itemCreate,sort:this._castleLastSort()+CONST.SORT_INTEGER_DENSITY}]);
           item?.sheet.render(true);
         });
-        act("[data-item-chat]",async el=>{const item=this.actor.items.get(el.dataset.itemChat);if(item)await this._castleItemToChat(item);});
+        act("[data-item-chat]",async el=>{const item=this.actor.items.get(el.dataset.itemChat);if(item)await toChat(this.actor,chatContent(this.actor,item));});
         act("[data-item-delete]",async el=>{await this.actor.items.get(el.dataset.itemDelete)?.deleteDialog();});
         const mutate=async(el,fn)=>{const group=el.dataset.group;if(!groups.some(g=>g.id===group))return;const list=readRecords(this.actor,group);await fn(list,groups.find(g=>g.id===group));if(el.dataset.recordField && el.dataset.recordField!=="max" || el.dataset.childField){await this.actor.update({[`flags.${ID}.${group}`]:list},{render:false});}else{await this.actor.setFlag(ID,group,list);}};
         act("[data-record-add]",el=>{this._castleEdit=true;return mutate(el,(list,g)=>list.push(newRecord(g)));});
@@ -218,6 +239,7 @@ Hooks.once("init", () => {
     const registry=foundry.documents?.collections?.Actors ?? globalThis.Actors;
     const options={types:["character"],makeDefault:false,label:"CAIN: CASTLE (Experimental)"};
     registry.registerSheet(ID,CastleExorcistSheet,options);
+    registerNameSync();
     registerAgendaHooks();
     console.info(`${ID} | Registered CASTLE character sheet`);
   } catch(e){console.error(`${ID} | Registration failed`,e);Hooks.once("ready",()=>ui.notifications.error(`CASTLE could not register: ${e.message}`));}

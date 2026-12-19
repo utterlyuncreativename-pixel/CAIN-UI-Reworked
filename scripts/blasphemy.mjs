@@ -1,0 +1,134 @@
+import { confirm, createIn, deleteCopies, embed, entry, holds, ids, linkId, originId, resolve } from "./links.mjs";
+import { describe } from "./text.mjs";
+
+export const BLASPHEMIES = "currentBlasphemies";
+export const POWERS = "currentBlasphemyPowers";
+export const BLASPHEMY_TYPES = ["blasphemy", "blasphemyPower"];
+
+// The system lists a blasphemy's powers by world id. Powers written on the character have none,
+// so they remember their blasphemy here.
+const PARENT = "flags.cain-castle.blasphemy";
+
+const catalogue = blasphemy => blasphemy?.system.powers ?? [];
+
+function belongsTo(blasphemy, power) {
+  return catalogue(blasphemy).includes(originId(power))
+    || foundry.utils.getProperty(power, PARENT) === originId(blasphemy);
+}
+
+const ownedPowers = actor => ids(actor, POWERS).map(id => ({ id, item: resolve(actor, id) }));
+
+/** Powers that can spend bursts, for the psyche burst dialog. */
+export const burstPowers = actor => ownedPowers(actor).map(power => power.item)
+  .filter(item => item && (item.system.psycheBurstCost || item.system.psycheBurstNoCost || item.system.psycheBurstMultCost));
+
+export async function blasphemyContext(actor, toggled) {
+  const powerEntry = async (id, owned) => {
+    const item = resolve(actor, id);
+    const s = item?.system ?? {};
+    return {
+      ...entry(actor, POWERS, id), open: owned && toggled.has(id), passive: !!s.isPassive,
+      usesBurst: !!(s.psycheBurstCost || s.psycheBurstNoCost || s.psycheBurstMultCost),
+      chips: [s.psycheBurstNoCost && "Free mode", s.psycheBurstCost && "1 burst", s.psycheBurstMultCost && "Multiple bursts",
+        s.isHighBlasphemy && "High blasphemy"].filter(Boolean),
+      keywords: (s.keywords ?? []).join(", "), description: await describe(actor, item)
+    };
+  };
+  const owned = ownedPowers(actor);
+  const list = ids(actor, BLASPHEMIES).map(id => ({ id, item: resolve(actor, id) }));
+  const entries = powers => Promise.all(powers.map(power => powerEntry(power.id, true)));
+
+  const blasphemies = await Promise.all(list.map(async ({ id, item }) => {
+    const mine = await entries(owned.filter(power => item && power.item && belongsTo(item, power.item)));
+    const available = catalogue(item).filter(power => resolve(actor, power) && !holds(actor, POWERS, power));
+    return {
+      ...entry(actor, BLASPHEMIES, id), img: item?.img,
+      powers: [...mine.filter(power => power.passive), ...mine.filter(power => !power.passive)],
+      available: await Promise.all(available.map(power => powerEntry(power, false))),
+      availableOpen: toggled.has(`available-${id}`)
+    };
+  }));
+  const other = owned.filter(power => !power.item || !list.some(({ item }) => item && belongsTo(item, power.item)));
+  return { list: blasphemies, other: await entries(other) };
+}
+
+const names = actor => ids(actor, BLASPHEMIES).map(id => resolve(actor, id)?.name).filter(Boolean).join(", ");
+
+/** Keep the header text in step, unless someone typed their own. */
+function headerUpdate(actor, before, after) {
+  return ["", before].includes(actor.system.blasphemy) ? { "system.blasphemy": after } : {};
+}
+
+async function addBlasphemy(actor, data) {
+  if (holds(actor, BLASPHEMIES, originId({ id: data._id, flags: data.flags }))) {
+    ui.notifications.info(`${data.name} is already on this character.`);
+    return null;
+  }
+  const before = names(actor);
+  const powers = (data.system.powers ?? []).map(id => resolve(actor, id));
+  if (powers.includes(null)) {
+    ui.notifications.warn("Some powers of this blasphemy are not in this world. Import the Blasphemies compendium and keep document ids.");
+  }
+  const id = await linkId(actor, data);
+  const passives = [];
+  for (const power of powers) {
+    if (power?.system.isPassive && !holds(actor, POWERS, power.id)) passives.push((await embed(actor, power.toObject(), power.id)).id);
+  }
+  const blasphemies = [...ids(actor, BLASPHEMIES), id];
+  await actor.update({
+    [`system.${BLASPHEMIES}`]: blasphemies,
+    [`system.${POWERS}`]: [...ids(actor, POWERS), ...passives],
+    // As on the vanilla sheet: each blasphemy after the first raises the XP track by one.
+    ...(blasphemies.length > 1 ? { "system.xp.max": Math.min(10, actor.system.xp.max + 1) } : {}),
+    ...headerUpdate(actor, before, [before, data.name].filter(Boolean).join(", "))
+  });
+  return id;
+}
+
+/** Powers are always this character's own copies, as on the vanilla sheet. */
+async function addPower(actor, data) {
+  const worldId = originId({ id: data._id, flags: data.flags });
+  if (holds(actor, POWERS, worldId)) {
+    ui.notifications.info(`${data.name} is already on this character.`);
+    return;
+  }
+  const power = await embed(actor, data, worldId);
+  await actor.update({ [`system.${POWERS}`]: [...ids(actor, POWERS), power.id] });
+}
+
+/** Attach dropped or picked item data of one of the blasphemy types. */
+export async function attachBlasphemyItem(actor, data) {
+  if (data.type === "blasphemy") await addBlasphemy(actor, data);
+  else await addPower(actor, data);
+}
+
+export async function removeBlasphemy(actor, id) {
+  const item = resolve(actor, id);
+  if (!(await confirm("Remove blasphemy",
+    `Remove ${item ? `"${item.name}"` : "this blasphemy"} and all its powers? Powers you wrote or edited are deleted for good.`))) return;
+  const before = names(actor);
+  const count = ids(actor, BLASPHEMIES).length;
+  if (!ids(actor, BLASPHEMIES).includes(id)) return;
+  const gone = ownedPowers(actor).filter(power => item && power.item && belongsTo(item, power.item)).map(power => power.id);
+  const left = ids(actor, BLASPHEMIES).filter(other => other !== id);
+  await actor.update({
+    [`system.${BLASPHEMIES}`]: left,
+    [`system.${POWERS}`]: ids(actor, POWERS).filter(power => !gone.includes(power)),
+    ...(count > 1 ? { "system.xp.max": Math.max(4, actor.system.xp.max - 1) } : {}),
+    ...headerUpdate(actor, before, left.map(other => resolve(actor, other)?.name).filter(Boolean).join(", "))
+  });
+  await deleteCopies(actor, [id, ...gone]);
+}
+
+/** @param {string} [parentId] The blasphemy entry a new power is written for. */
+export async function createBlasphemyItem(actor, type, parentId) {
+  if (type === "blasphemy") {
+    const id = await addBlasphemy(actor, { type, name: "New blasphemy", system: { blasphemyName: "New blasphemy" } });
+    actor.items.get(id)?.sheet.render(true);
+    return;
+  }
+  const data = { type, name: "New power", system: { powerName: "New power", powerDescription: "" } };
+  const parent = parentId && resolve(actor, parentId);
+  if (parent) foundry.utils.setProperty(data, PARENT, originId(parent));
+  await createIn(actor, POWERS, data);
+}
