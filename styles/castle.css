@@ -97,7 +97,23 @@
 .cain-castle .castle-secondary{font-size:12px!important;}
 .cain-castle .castle-scrip{display:flex;gap:8px;align-items:center;margin-top:8px;}
 .cain-castle .castle-scrip input{max-width:100px;}
-.cain-castle .castle-bio-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px;}
+/* Dossier: compact vitals beside appearance, biography editor below. */
+.cain-castle .castle-dossier-top{display:grid;grid-template-columns:190px minmax(0,1fr);gap:14px;}
+.cain-castle .castle-vitals{display:grid;gap:5px;align-content:start;}
+.cain-castle .castle-vitals label{display:grid;grid-template-columns:58px minmax(0,1fr);align-items:center;gap:6px;}
+.cain-castle .castle-vitals span,.cain-castle .castle-appearance span{font:10px monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--castle-muted);}
+.cain-castle .castle-form .castle-vitals input{padding:3px 6px;}
+.cain-castle .castle-appearance{display:flex;flex-direction:column;gap:4px;}
+.cain-castle .castle-form .castle-appearance textarea{flex:1;min-height:130px;}
+.cain-castle .castle-biography .editor{position:relative;height:auto;min-height:220px;overflow:visible;color:var(--castle-ink);}
+.cain-castle .castle-biography .editor-content{position:relative;min-height:170px;height:auto;padding:4px 6px;color:var(--castle-ink);overflow-wrap:anywhere;}
+.cain-castle .castle-biography .editor-edit{position:absolute;top:2px;right:2px;display:block;width:auto;height:auto;padding:4px 8px;border:1px solid #514a40;border-radius:3px;background:#151617;color:var(--castle-ink);box-shadow:none;z-index:1;}
+.cain-castle .castle-biography .editor-container{position:relative;height:auto;}
+/* The CAIN system forces a white toolbar with !important. In v13+ a system layer's !important
+   always beats a module's, so darken the toolbar with a filter instead of colours. */
+.cain-castle .castle-biography .editor-menu{filter:invert(.88) sepia(.2);}
+.cain-castle .castle-biography :is(a.inline-roll,a.content-link){background:#302725;border:1px solid #665d4f;color:var(--castle-ink);}
+.cain-castle .castle-biography :is(a.inline-roll,a.content-link)>i{color:var(--castle-muted);}
 .cain-castle .castle-footer{border-top:1px solid #782424;padding-top:8px;margin-top:auto;}
 @media(max-width:650px){.cain-castle .castle-header{grid-template-columns:95px 1fr;}.cain-castle .castle-portrait{width:95px;height:115px;}.cain-castle .castle-cat{grid-column:1/-1;}.cain-castle .castle-cats{grid-template-columns:repeat(8,1fr);}.cain-castle .castle-resources{grid-template-columns:repeat(3,1fr);}.cain-castle .castle-grid{grid-template-columns:1fr;}}
 

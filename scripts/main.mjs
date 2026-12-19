@@ -16,6 +16,9 @@ const resourceDefs = [
   ["divineAgony","Pathos","star",1,10], ["xp","XP","dot",4,10],
   ["advancements","Advances","dot",0,4], ["kitPoints","Kit points","dot",0,10]
 ];
+const vitalDefs = [["sex","Sex"],["height","Height"],["weight","Weight"],["hair","Hair"],["eyes","Eyes"]];
+// v13+ namespaces these; v12 exposes them as globals.
+const enrich = (html, options) => (foundry.applications?.ux?.TextEditor?.implementation ?? globalThis.TextEditor).enrichHTML(html ?? "", options);
 const number = (v, fallback=0) => Number.isFinite(Number(v)) ? Math.trunc(Number(v)) : fallback;
 const clamp = (v,min,max) => Math.min(max,Math.max(min,number(v,min)));
 const pips = (value,max) => Array.from({length:clamp(max,0,60)},(_,i)=>({n:i+1,on:i<value}));
@@ -57,6 +60,40 @@ Hooks.once("init", () => {
           }
         });
       }
+      // Re-rendering replaces the DOM, so store the text of an open editor first or it is lost.
+      async _render(force,options){
+        await this._castleStoreOpenEditors();
+        return super._render(force,options);
+      }
+      // Saving one field re-renders the sheet while the user may already be typing in the next.
+      // Carry that field's text and caret over to the new DOM.
+      _replaceHTML(element,html,...args){
+        const old=document.activeElement;
+        const typing=old?.name && old.matches("input:not([type=checkbox]),textarea") && element[0]?.contains(old) && old.value!==old.defaultValue;
+        super._replaceHTML(element,html,...args);
+        if(!typing)return;
+        const field=[...this.element[0].querySelectorAll(old.tagName)].find(el=>el.name===old.name);
+        if(!field)return;
+        field.value=old.value;
+        field.focus();
+        if(old.selectionStart!=null)field.setSelectionRange(old.selectionStart,old.selectionEnd);
+        // The browser sees no edit in a pre-filled field, so report the change on leaving it.
+        let reported=false;
+        field.addEventListener("change",()=>{reported=true;},{once:true});
+        field.addEventListener("blur",()=>{if(!reported && field.isConnected)field.dispatchEvent(new Event("change",{bubbles:true}));},{once:true});
+      }
+      async _castleStoreOpenEditors(){
+        if(!this.isEditable)return;
+        const prosemirror=foundry.prosemirror ?? globalThis.ProseMirror;
+        const changes={};
+        for(const editor of Object.values(this.editors??{})){
+          const doc=editor.active && editor.instance?.view?.state?.doc;
+          if(!doc)continue;
+          const html=prosemirror.dom.serializeString(doc.content);
+          if(html!==foundry.utils.getProperty(this.actor,editor.target))changes[editor.target]=html;
+        }
+        if(!foundry.utils.isEmpty(changes))await this.actor.update(changes,{render:false});
+      }
       async getData(){
         const ctx=await coreSheet.getData.call(this);
         const s=this.actor.system;
@@ -65,7 +102,10 @@ Hooks.once("init", () => {
           return {key,label,kind,min,cap,max,value,segments:pips(value,max)};
         });
         const skills=Object.entries(s.skills??{}).map(([key,v])=>({key,label:game.i18n.localize(`CAIN.Skill.${key}.long`),value:number(v.value),segments:pips(v.value,Math.max(3,number(v.value))),max:4}));
-        return {...ctx,actor:this.actor,system:s,editable:this.isEditable,
+        const enrichedBiography=await enrich(s.biography,{secrets:this.actor.isOwner,rollData:this.actor.getRollData(),relativeTo:this.actor});
+        return {...ctx,actor:this.actor,system:s,editable:this.isEditable,enrichedBiography,
+          // The CAIN character schema has no appearance field, so it lives in a module flag.
+          appearance:this.actor.getFlag(ID,"appearance")??"",vitals:vitalDefs.map(([key,label])=>({key,label,value:s[key]})),
           editMode:!!this._castleEdit,skills,psyche:s.psyche,resources:resources.filter(r=>!["xp","advancements","kitPoints"].includes(r.key)),
           advancement:resources.filter(r=>["xp","advancements"].includes(r.key)),kit:resources.filter(r=>r.key==="kitPoints"),
           cats:roman.map((label,value)=>({label,value,on:number(s.CATLEVEL?.value)===value})),

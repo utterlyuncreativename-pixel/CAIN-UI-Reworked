@@ -32,7 +32,15 @@
     <div class="tab" data-group="primary" data-tab="blasphemy">{{> castleRecordGroup blasphemies}}</div>
     <div class="tab" data-group="primary" data-tab="agenda">{{> castleRecordGroup agendas}}</div>
     <div class="tab" data-group="primary" data-tab="equipment"><div class="castle-panel castle-equipment-head"><h2>Requisition ledger</h2>{{#each kit}}<div class="castle-adv"><span>{{label}} {{value}}/{{max}}</span><div class="castle-pips dot">{{#each segments}}<button type="button" class="castle-pip {{#if on}}is-on{{/if}}" data-resource-pip="{{../key}}" data-n="{{n}}" {{#unless @root.editable}}disabled{{/unless}} aria-label="Kit point {{n}}"></button>{{/each}}</div>{{#if @root.editMode}}<label class="castle-max">Max <input type="number" data-resource-max="{{key}}" value="{{max}}" min="{{min}}" max="{{cap}}"></label>{{/if}}</div>{{/each}}<label class="castle-scrip">Scrip {{#if editable}}<input type="number" name="system.scrip" value="{{system.scrip}}" min="0" max="1000" data-dtype="Number">{{else}}{{system.scrip}}{{/if}}</label></div>{{> castleRecordGroup equipment}}{{#if nativeItems.length}}<div class="castle-panel"><h2>Existing CAIN inventory</h2>{{#each nativeItems}}<button type="button" data-native-item="{{id}}">{{name}}</button>{{/each}}</div>{{/if}}</div>
-    <div class="tab" data-group="primary" data-tab="dossier"><div class="castle-panel"><h2>Personal dossier</h2><div class="castle-bio-grid">{{#if editable}}<label>Sex<input name="system.sex" value="{{system.sex}}"></label><label>Height<input name="system.height" value="{{system.height}}"></label><label>Weight<input name="system.weight" value="{{system.weight}}"></label><label>Hair<input name="system.hair" value="{{system.hair}}"></label><label>Eyes<input name="system.eyes" value="{{system.eyes}}"></label>{{else}}<p>{{system.sex}} · {{system.height}} · {{system.weight}} · {{system.hair}} · {{system.eyes}}</p>{{/if}}</div><h3>Biography</h3><textarea name="system.biography" rows="12" {{#unless editable}}readonly{{/unless}}>{{system.biography}}</textarea><h3>Appearance</h3><textarea name="system.appearance" rows="6" {{#unless editable}}readonly{{/unless}}>{{system.appearance}}</textarea></div></div>
+    <div class="tab" data-group="primary" data-tab="dossier">
+      <div class="castle-panel"><h2>Personal dossier</h2>
+        <div class="castle-dossier-top">
+          <div class="castle-vitals">{{#each vitals}}<label><span>{{label}}</span><input type="text" name="system.{{key}}" value="{{value}}" {{#unless @root.editable}}disabled{{/unless}}></label>{{/each}}</div>
+          <label class="castle-appearance"><span>Appearance</span><textarea name="flags.cain-castle.appearance" {{#unless editable}}disabled{{/unless}}>{{appearance}}</textarea></label>
+        </div>
+      </div>
+      <div class="castle-panel castle-biography"><h2>Biography</h2>{{editor enrichedBiography target="system.biography" engine="prosemirror" button=true editable=editable}}</div>
+    </div>
   </section>
   <footer class="castle-footer"><span>CASTLE // INTERNAL USE ONLY</span><span>AS ABOVE, SO BELOW</span></footer>
 </form>
