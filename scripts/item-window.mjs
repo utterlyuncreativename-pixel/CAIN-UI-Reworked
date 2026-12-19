@@ -1,5 +1,6 @@
 import { belongsTo, powerChips } from "./blasphemy.mjs";
 import { RICH_TYPES, SHEET_ID, isCustom, originId } from "./links.mjs";
+import { isAbilityOf } from "./sin.mjs";
 import { TEXT_FIELD, describe, editorHtml, toHtml, toStored } from "./text.mjs";
 
 const MODULE = "cain-castle";
@@ -15,7 +16,7 @@ function plainName(text) {
 }
 
 /**
- * Everything an agenda or blasphemy offers, as the vanilla windows list it.
+ * Everything an agenda, blasphemy or sin mark offers, as the vanilla windows list it.
  * Where the character has its own version of an entry, that version is shown.
  */
 async function contents(item, actor) {
@@ -41,6 +42,9 @@ async function contents(item, actor) {
       { title: "Passives", rows: all.filter(power => power.passive) },
       { title: "Powers", rows: all.filter(power => !power.passive) }
     ];
+  } else if (item.type === "sinMark") {
+    const written = actor?.items.filter(own => own.type === "sinMarkAbility" && !s.abilities.includes(originId(own)) && isAbilityOf(item, own)) ?? [];
+    sections = [{ title: "Abilities", rows: await rows([...s.abilities, ...written.map(own => own.id)]) }];
   }
   return sections.filter(section => section.rows.length);
 }
@@ -80,7 +84,7 @@ export function registerItemWindow() {
       return {
         ...(await super.getData()), item: this.item, system, editable: this.isEditable, isPower, sections,
         hasText: this.item.type in TEXT_FIELD, readOnlyName: !this.isEditable,
-        // Agendas and blasphemies are for reading; a new name or image is saved on closing.
+        // Agendas, blasphemies and sin marks are for reading; a new name or image is saved on closing.
         showSave: this.isEditable && this.item.type in TEXT_FIELD,
         isTask: this.item.type === "agendaTask", isGear: this.item.type === "item",
         numbers: GEAR_NUMBERS.map(([key, label, min]) => ({ key, label, min, value: system[key] })), target: this.castleTarget,

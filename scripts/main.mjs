@@ -5,16 +5,19 @@ import {edit,openItem,registerNameSync,removeFrom,resolve,withOurWindow} from ".
 import {chatContent,toChat} from "./text.mjs";
 import {ABILITIES,AGENDA_TYPES,BOLD,PLAIN,agendaContext,attachAgendaItem,createAgendaItem,registerAgendaHooks,removeAgenda} from "./agenda.mjs";
 import {BLASPHEMIES,BLASPHEMY_TYPES,POWERS,attachBlasphemyItem,blasphemyContext,createBlasphemyItem,removeBlasphemy} from "./blasphemy.mjs";
+import {AFFLICTIONS,MARKS,MARK_ABILITIES,SIN_TYPES,attachSinItem,clearMarks,createSinItem,evolveMark,removeMark,rollMark,rollResist,rollSin,sinContext} from "./sin.mjs";
 import {usePsycheBurst} from "./burst-dialog.mjs";
 import {registerItemWindow,showDetails} from "./item-window.mjs";
 const ID = "cain-castle";
 // Actor fields whose ids the sheet's buttons may edit or remove.
-const LINK_FIELDS = ["currentAgenda",PLAIN,BOLD,ABILITIES,BLASPHEMIES,POWERS];
+const LINK_FIELDS = ["currentAgenda",PLAIN,BOLD,ABILITIES,BLASPHEMIES,POWERS,AFFLICTIONS,MARKS,MARK_ABILITIES];
+const attachers = [[AGENDA_TYPES,attachAgendaItem],[BLASPHEMY_TYPES,attachBlasphemyItem],[SIN_TYPES,attachSinItem]];
+const attacherOf = type => attachers.find(([types])=>types.includes(type))?.[1];
 const TEMPLATE = `modules/${ID}/templates/exorcist.hbs`;
 const groups = [
   {id:"hooks", title:"Hooks", tracker:true, initial:3},
-  {id:"afflictions", title:"Afflictions"},
-  {id:"sinMarks", title:"Sin marks"},
+  {id:"afflictions", title:"Legacy affliction notes", legacy:true},
+  {id:"sinMarks", title:"Legacy sin mark notes", legacy:true},
   {id:"talismans", title:"Talismans", tracker:true, initial:4},
   {id:"blasphemies", title:"Legacy blasphemy notes", legacy:true, parentLabel:"Blasphemy", childLabel:"Power"},
   {id:"agendas", title:"Legacy agenda notes", legacy:true, parentLabel:"Agenda", childLabel:"Ability"},
@@ -124,9 +127,9 @@ Hooks.once("init", () => {
       // the core handler would embed them where nobody can see or remove them.
       async _onDropItemCreate(itemData,event){
         const data=itemData instanceof Array?itemData:[itemData];
-        const supported=data.filter(d=>d.type==="item"),linked=data.filter(d=>AGENDA_TYPES.includes(d.type)||BLASPHEMY_TYPES.includes(d.type));
-        if(supported.length+linked.length<data.length)ui.notifications.warn("This sheet can only take gear, agendas and blasphemies so far. Use the original CAIN sheet for the rest.");
-        for(const d of linked)await (AGENDA_TYPES.includes(d.type)?attachAgendaItem:attachBlasphemyItem)(this.actor,d);
+        const supported=data.filter(d=>d.type==="item"),linked=data.filter(d=>attacherOf(d.type));
+        if(supported.length+linked.length<data.length)ui.notifications.warn("This sheet cannot take bonds or domains yet. Use the original CAIN sheet for the rest.");
+        for(const d of linked)await attacherOf(d.type)(this.actor,d);
         const last=this._castleLastSort();
         return supported.length?super._onDropItemCreate(supported.map((d,i)=>({...withOurWindow(d),sort:last+(i+1)*CONST.SORT_INTEGER_DENSITY})),event):[];
       }
@@ -160,8 +163,9 @@ Hooks.once("init", () => {
           advancement:resources.filter(r=>["xp","advancements"].includes(r.key)),kit:resources.filter(r=>r.key==="kitPoints"),
           cat:roman[number(s.CATLEVEL?.value)]??s.CATLEVEL?.value,
           cats:roman.map((label,value)=>({label,value,on:number(s.CATLEVEL?.value)===value})),
-          overviewGroups:["hooks","afflictions","sinMarks","talismans"].map(id=>makeGroup(this.actor,id)),
+          overviewGroups:["hooks","talismans"].map(id=>makeGroup(this.actor,id)),
           blasphemy:await blasphemyContext(this.actor,this._castleToggled??=new Set()),bursts:number(s.psycheBurst.value),blasphemies:makeGroup(this.actor,"blasphemies"),
+          sin:await sinContext(this.actor,this._castleToggled),afflictionNotes:makeGroup(this.actor,"afflictions"),sinMarkNotes:makeGroup(this.actor,"sinMarks"),sinMarkCount:s.sinMarks.length,
           agenda:await agendaContext(this.actor,this._castleToggled),agendas:makeGroup(this.actor,"agendas"),equipment:makeGroup(this.actor,"equipment"),
           gear:this.actor.items.filter(i=>i.type==="item").sort((a,b)=>a.sort-b.sort).map(i=>({id:i.id,name:i.name,img:i.img,
             type:i.system.type,scrip:i.system.scripValue,kit:i.system.kitPoint,quantity:i.system.quantity>1?i.system.quantity:null}))
@@ -213,9 +217,16 @@ Hooks.once("init", () => {
         });
         act("[data-agenda-remove]",()=>removeAgenda(this.actor));
         act("[data-blasphemy-remove]",el=>removeBlasphemy(this.actor,el.dataset.blasphemyRemove));
+        act("[data-mark-remove]",el=>removeMark(this.actor,el.dataset.markRemove));
+        act("[data-mark-evolve]",el=>evolveMark(this.actor,el.dataset.markEvolve));
+        act("[data-mark-roll]",()=>rollMark(this.actor));
+        act("[data-mark-clear]",()=>clearMarks(this.actor));
+        act("[data-sin-roll]",()=>rollSin(this.actor));
+        act("[data-sin-resist]",()=>rollResist(this.actor));
         act("[data-create]",el=>{
           const type=el.dataset.create;
-          return AGENDA_TYPES.includes(type)?createAgendaItem(this.actor,type):createBlasphemyItem(this.actor,type,el.dataset.parent);
+          if(AGENDA_TYPES.includes(type))return createAgendaItem(this.actor,type);
+          return (SIN_TYPES.includes(type)?createSinItem:createBlasphemyItem)(this.actor,type,el.dataset.parent);
         });
         act("[data-add]",async el=>{const item=resolve(this.actor,el.dataset.add);if(item)await this._onDropItemCreate(item.toObject());});
         act("[data-use-burst]",el=>usePsycheBurst(this.actor,el.dataset.useBurst));

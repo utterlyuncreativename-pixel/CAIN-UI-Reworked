@@ -136,6 +136,11 @@
 .cain-castle .castle-task-text,.cain-castle .castle-entry-text{overflow-wrap:anywhere;}
 .cain-castle :is(.castle-task-text,.castle-entry-text) p{margin:0 0 .6em;}
 .cain-castle :is(.castle-task-text,.castle-entry-text) p:last-child{margin-bottom:0;}
+/* Sin marks. */
+.cain-castle .castle-mark-look{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.cain-castle .castle-mark-look>span{font:10px monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--castle-muted);}
+.cain-castle .castle-form .castle-clear{display:block;margin:10px 0 0 auto;}
+.cain-castle .castle-form .castle-item-controls button:disabled{opacity:.45;}
 /* Window for editing a power, ability or task. */
 .cain-castle .castle-item-head{display:flex;align-items:center;gap:10px;font-size:18px;}
 .cain-castle .castle-item-head img{flex:0 0 48px;width:48px;height:48px;object-fit:contain;border:1px solid #514a40;background:#242526;}
@@ -165,6 +170,8 @@
 .cain-castle .castle-rich .editor-menu{filter:invert(.88) sepia(.2);}
 .cain-castle .castle-body :is(a.inline-roll,a.content-link){background:#302725;border:1px solid #665d4f;color:var(--castle-ink);}
 .cain-castle .castle-body :is(a.inline-roll,a.content-link)>i{color:var(--castle-muted);}
+/* Six tabs fit on one row in a narrow window without their icons. */
+@container (max-width:600px){.cain-castle .castle-tabs .item{padding-inline:3px;letter-spacing:0;}.cain-castle .castle-tabs .item i{display:none;}}
 @container (max-width:540px){.cain-castle .castle-grid{grid-template-columns:minmax(0,1fr);}}
 
 /* Explicit native control palette: Chromium/Electron may otherwise inherit a light menu. */

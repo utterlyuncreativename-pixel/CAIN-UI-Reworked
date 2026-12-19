@@ -1,6 +1,7 @@
 /** The field that holds each item type's rules text. */
 export const TEXT_FIELD = {
-  agendaAbility: "abilityDescription", agendaTask: "task", blasphemyPower: "powerDescription", item: "description"
+  agendaAbility: "abilityDescription", agendaTask: "task", blasphemyPower: "powerDescription", item: "description",
+  affliction: "afflictionDescription", sinMarkAbility: "abilityDescription"
 };
 
 /** Types whose text the system already stores and shows as HTML. */

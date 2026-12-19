@@ -6,7 +6,8 @@
 const ORIGIN = "flags.cain.originWorldId";
 
 /** Types that open in our own window, with a rich text editor, when they belong to a character. */
-export const RICH_TYPES = ["item", "agenda", "agendaAbility", "agendaTask", "blasphemy", "blasphemyPower"];
+export const RICH_TYPES = ["item", "agenda", "agendaAbility", "agendaTask", "blasphemy", "blasphemyPower",
+  "affliction", "sinMark", "sinMarkAbility"];
 export const SHEET_ID = "cain-castle.CastleItemSheet";
 const SHEET_FLAG = "flags.core.sheetClass";
 
@@ -119,7 +120,8 @@ export async function removeFrom(actor, field, id) {
 
 /** Types that carry their name twice: this sheet shows one, the vanilla sheet the other. */
 const INNER_NAME = {
-  agenda: "agendaName", agendaAbility: "abilityName", blasphemy: "blasphemyName", blasphemyPower: "powerName"
+  agenda: "agendaName", agendaAbility: "abilityName", blasphemy: "blasphemyName", blasphemyPower: "powerName",
+  affliction: "afflictionName", sinMarkAbility: "abilityName"
 };
 
 /** The header text that names these types, and the field that lists them. */
