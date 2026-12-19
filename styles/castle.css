@@ -32,7 +32,7 @@
 .cain-castle .castle-rating>small{flex-basis:100%;font:9px/1.3 monospace;letter-spacing:0;text-transform:uppercase;}
 .cain-castle .castle-rail .castle-cat{border-color:#b56d64;background:linear-gradient(180deg,#7f2d2d 0%,#582222 100%);color:#fff1dd;}
 .cain-castle .castle-rail .castle-cat>small{color:#e0bfae;}
-.cain-castle .castle-rail .castle-cat>select{width:66px;padding:3px 6px;font-size:18px;}
+.cain-castle .castle-rail .castle-cat>select{flex-basis:100%;min-width:0;padding:3px 6px;font-size:14px;}
 .cain-castle .castle-pips .castle-pip:focus-visible{outline:1px solid #d8c8ae;outline-offset:1px;}
 .cain-castle .castle-rail .castle-pips{display:grid;grid-template-columns:repeat(6,15px);gap:6px;}
 .cain-castle .castle-resource{background:#191a1b;border:1px solid #514a40;border-radius:4px;min-width:0;padding:8px 7px;}
@@ -88,6 +88,11 @@
 .cain-castle .castle-talisman .castle-pips{flex:1;gap:2px;margin:0;}
 .cain-castle .castle-talisman .castle-pip{flex:1 1 12px;min-width:7px;height:18px;}
 .cain-castle .castle-talisman input{max-width:55px;}
+.cain-castle .castle-real-talisman{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #403b34;}
+.cain-castle .castle-real-talisman:last-child{border-bottom:0;}
+.cain-castle .castle-real-talisman>img{width:44px;height:70px;object-fit:contain;border:0;}
+.cain-castle .castle-advance-actions{margin:8px 0 0;}
+.cain-castle .castle-rest button{width:100%;margin-top:6px;font-size:12px;}
 .cain-castle .castle-children{border-left:1px solid #665d4f;padding-left:10px;margin:8px 0 2px 5px;}
 .cain-castle .castle-child{margin:8px 0;}
 .cain-castle .castle-secondary{font-size:12px!important;}
@@ -196,6 +201,9 @@
 .castle-roll-dialog .castle-chips{margin-left:auto;}
 .castle-chip{padding:1px 8px;border:1px solid #665d4f;border-radius:10px;background:#242526;color:var(--castle-ink);font-size:11px;line-height:1.5;white-space:nowrap;}
 .castle-roll-dialog input:checked ~ .castle-chips .castle-chip{border-color:#ad5d57;background:#3d2222;}
+.castle-roll-dialog .castle-roll-options h3{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:12px 0 0;border:0;font:inherit;font-weight:bold;color:var(--castle-ink);text-shadow:none;}
+.castle-roll-dialog .castle-roll-options h3 small{font-weight:normal;color:var(--castle-muted);}
+.castle-roll-dialog .form-footer button:disabled{opacity:.5;cursor:default;}
 .castle-roll-dialog .castle-roll-options .is-disabled{opacity:.5;cursor:default;}
 /* The native checkbox keeps keyboard and label behaviour; the box is drawn separately. */
 .castle-roll-dialog .castle-check input{position:absolute;opacity:0;width:18px;height:18px;margin:0;}
@@ -215,4 +223,4 @@
 .castle-roll-dialog .castle-fields label[hidden]{display:none;}
 .castle-roll-dialog .castle-fields :is(select,input){width:100%;height:30px;padding:2px 8px;color:var(--castle-ink);background:#151617;border:1px solid #514a40;border-radius:3px;color-scheme:dark;}
 .castle-roll-dialog .castle-fields :is(option,optgroup){color:var(--castle-ink);background:#242526;}
-.castle-roll-dialog .form-footer button[data-action=use]{background:#782424;border-color:#a43535;}
+.castle-roll-dialog .form-footer button:is([data-action=use],[data-action=award]){background:#782424;border-color:#a43535;}

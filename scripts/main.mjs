@@ -7,6 +7,8 @@ import {ABILITIES,AGENDA_TYPES,BOLD,PLAIN,agendaContext,attachAgendaItem,createA
 import {BLASPHEMIES,BLASPHEMY_TYPES,POWERS,attachBlasphemyItem,blasphemyContext,createBlasphemyItem,removeBlasphemy} from "./blasphemy.mjs";
 import {AFFLICTIONS,MARKS,MARK_ABILITIES,SIN_TYPES,attachSinItem,clearMarks,createSinItem,evolveMark,removeMark,rollMark,rollResist,rollSin,sinContext} from "./sin.mjs";
 import {BOND_TYPES,attachBond,bondAbilityToChat,bondContext,breakStricture,removeBond,setBondLevel,surviveMission,toggleActiveBond,useBondAbility} from "./bonds.mjs";
+import {endSession,gainXp,restDice,rollRest} from "./progress.mjs";
+import {addTalisman,markTalisman,removeTalisman,renameTalisman,resizeTalisman,talismanContext} from "./talismans.mjs";
 import {usePsycheBurst} from "./burst-dialog.mjs";
 import {registerItemWindow,showDetails} from "./item-window.mjs";
 const ID = "cain-castle";
@@ -19,7 +21,7 @@ const groups = [
   {id:"hooks", title:"Hooks", tracker:true, initial:3},
   {id:"afflictions", title:"Legacy affliction notes", legacy:true},
   {id:"sinMarks", title:"Legacy sin mark notes", legacy:true},
-  {id:"talismans", title:"Talismans", tracker:true, initial:4},
+  {id:"talismans", title:"Legacy talisman notes", tracker:true, initial:4, legacy:true},
   {id:"blasphemies", title:"Legacy blasphemy notes", legacy:true, parentLabel:"Blasphemy", childLabel:"Power"},
   {id:"agendas", title:"Legacy agenda notes", legacy:true, parentLabel:"Agenda", childLabel:"Ability"},
   {id:"equipment", title:"Legacy equipment notes", legacy:true}
@@ -57,7 +59,21 @@ Hooks.once("init", () => {
         dragDrop:[{dragSelector:"[data-item-id]",dropSelector:null}]
       });}
       get template(){return TEMPLATE;}
-      _getHeaderButtons(){return coreSheet._getHeaderButtons.call(this);}
+      _getHeaderButtons(){
+        const buttons=coreSheet._getHeaderButtons.call(this);
+        if(!game.user.isGM)return buttons;
+        const look=()=>this.actor.system.hideFromTracker?["fas fa-eye","Show in Agony tracker"]:["fas fa-eye-slash","Hide from Agony tracker"];
+        const [icon,label]=look();
+        buttons.unshift({class:"castle-tracker-toggle",icon,label,onclick:async ev=>{
+          const button=ev.currentTarget;
+          await this.actor.update({"system.hideFromTracker":!this.actor.system.hideFromTracker});
+          ui.pathosTracker?.render({force:true});
+          // Rendering the sheet leaves its header alone.
+          const [icon,label]=look();
+          button.innerHTML=`<i class="${icon}"></i> ${label}`;
+        }});
+        return buttons;
+      }
       _castleSaveScroll(root){
         this._castleScroll = {};
         for(const selector of ['.castle-rail','.castle-body']){
@@ -148,6 +164,11 @@ Hooks.once("init", () => {
         }
         await this._performRoll(skill,o.agony,o.teamwork,o.setup,o.hard,o.extra+(o.burst?1:0));
       }
+      // The system lists the missions an exorcist must survive for each CAT, with "X" where none apply.
+      _castleCatLabel(label,value){
+        const missions=this.sheetConstants?.CATSessionNumbers?.[value];
+        return Number.isFinite(Number(missions??NaN))?`${label} (${missions} ${missions==="1"?"mission":"missions"})`:label;
+      }
       async getData(){
         const ctx=await coreSheet.getData.call(this);
         const s=this.actor.system;
@@ -163,8 +184,9 @@ Hooks.once("init", () => {
           editMode:!!this._castleEdit,skills,psyche:s.psyche,resources:resources.filter(r=>!["xp","advancements","kitPoints"].includes(r.key)),
           advancement:resources.filter(r=>["xp","advancements"].includes(r.key)),kit:resources.filter(r=>r.key==="kitPoints"),
           cat:roman[number(s.CATLEVEL?.value)]??s.CATLEVEL?.value,
-          cats:roman.map((label,value)=>({label,value,on:number(s.CATLEVEL?.value)===value})),
-          overviewGroups:["hooks","talismans"].map(id=>makeGroup(this.actor,id)),
+          cats:roman.map((label,value)=>({label:this._castleCatLabel(label,value),value,on:number(s.CATLEVEL?.value)===value})),
+          hooks:makeGroup(this.actor,"hooks"),talismans:talismanContext(this.actor),talismanNotes:makeGroup(this.actor,"talismans"),
+          rest:{dice:Math.max(0,restDice(this.actor)),modifier:s.restDiceModifier},
           blasphemy:await blasphemyContext(this.actor,this._castleToggled??=new Set()),bursts:number(s.psycheBurst.value),blasphemies:makeGroup(this.actor,"blasphemies"),
           sin:await sinContext(this.actor,this._castleToggled),afflictionNotes:makeGroup(this.actor,"afflictions"),sinMarkNotes:makeGroup(this.actor,"sinMarks"),sinMarkCount:s.sinMarks.length,
           bonds:await bondContext(this.actor,this._castleToggled),
@@ -195,6 +217,15 @@ Hooks.once("init", () => {
           const max=clamp(el.value,def[3],def[4]);const value=Math.min(max,number(this.actor.system[key].value));
           await this.actor.update({[`system.${key}.max`]:max,[`system.${key}.value`]:value});
         });
+        act("[data-xp-gain]",()=>gainXp(this.actor));
+        act("[data-session-end]",()=>endSession(this.actor));
+        act("[data-rest-roll]",()=>rollRest(this.actor));
+        change("[data-rest-modifier]",el=>this.actor.update({"system.restDiceModifier":clamp(el.value,-3,3)}));
+        act("[data-talisman-add]",()=>{this._castleEdit=true;return addTalisman(this.actor);});
+        act("[data-talisman-remove]",el=>removeTalisman(this.actor,number(el.dataset.talismanRemove)));
+        act("[data-talisman-pip]",el=>markTalisman(this.actor,number(el.dataset.talisman),number(el.dataset.talismanPip)));
+        change("[data-talisman-name]",el=>renameTalisman(this.actor,number(el.dataset.talismanName),el.value));
+        change("[data-talisman-max]",el=>resizeTalisman(this.actor,number(el.dataset.talismanMax),el.value));
         act("[data-skill-pip]",async el=>{
           const key=el.dataset.skillPip;if(!this.actor.system.skills[key])return;
           const n=number(el.dataset.n);const current=number(this.actor.system.skills[key].value);

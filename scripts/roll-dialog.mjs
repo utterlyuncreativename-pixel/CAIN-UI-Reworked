@@ -3,7 +3,7 @@ function baseDice(actor, skill) {
   return Number(skill === "psyche" ? actor.system.psyche : actor.system.skills[skill]?.value) || 0;
 }
 
-function option(name, label, chips, disabled = false) {
+export function option(name, label, chips, disabled = false) {
   return `<label class="castle-check ${disabled ? "is-disabled" : ""}"><input type="checkbox" name="${name}" ${disabled ? "disabled" : ""}>
     <span class="castle-check-box" aria-hidden="true"></span><span>${label}</span>
     <span class="castle-chips">${chips.map(chip => `<span class="castle-chip">${chip}</span>`).join("")}</span></label>`;
