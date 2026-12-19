@@ -1,4 +1,5 @@
 import {CainActorSheet} from "../../../systems/cain/module/sheets/actor-sheet.mjs";
+import {askRollOptions} from "./roll-dialog.mjs";
 const ID = "cain-castle";
 const TEMPLATE = `modules/${ID}/templates/exorcist.hbs`;
 const groups = [
@@ -13,7 +14,7 @@ const groups = [
 const resourceDefs = [
   ["psycheBurst","Burst","dot",0,5], ["stress","Execution","strike",1,15],
   ["injuries","Injuries","dot",1,10], ["sinOverflow","Sin","strike",1,20],
-  ["divineAgony","Pathos","star",1,10], ["xp","XP","dot",4,10],
+  ["divineAgony","Divine Agony","star",1,10], ["xp","XP","dot",4,10],
   ["advancements","Advances","dot",0,4], ["kitPoints","Kit points","dot",0,10]
 ];
 const vitalDefs = [["sex","Sex"],["height","Height"],["weight","Weight"],["hair","Hair"],["eyes","Eyes"]];
@@ -94,6 +95,18 @@ Hooks.once("init", () => {
         }
         if(!foundry.utils.isEmpty(changes))await this.actor.update(changes,{render:false});
       }
+      async _castleRoll(skill){
+        if(skill!=="psyche"&&!this.actor.system.skills[skill])return;
+        const o=await askRollOptions(this.actor,skill);
+        if(!o)return;
+        if(o.burst){
+          // Read it again: it may have been spent while the dialog was open.
+          const bursts=number(this.actor.system.psycheBurst.value);
+          if(bursts<1){ui.notifications.warn("No psyche bursts left. Nothing was rolled.");return;}
+          await this.actor.update({"system.psycheBurst.value":bursts-1});
+        }
+        await this._performRoll(skill,o.agony,o.teamwork,o.setup,o.hard,o.extra+(o.burst?1:0));
+      }
       async getData(){
         const ctx=await coreSheet.getData.call(this);
         const s=this.actor.system;
@@ -101,18 +114,17 @@ Hooks.once("init", () => {
           const max=number(s[key].max);const value=number(s[key].value);
           return {key,label,kind,min,cap,max,value,segments:pips(value,max)};
         });
-        const skills=Object.entries(s.skills??{}).map(([key,v])=>({key,label:game.i18n.localize(`CAIN.Skill.${key}.long`),value:number(v.value),segments:pips(v.value,Math.max(3,number(v.value))),max:4}));
+        const skills=Object.entries(s.skills??{}).map(([key,v])=>({key,label:game.i18n.localize(`CAIN.Skill.${key}.long`),tooltip:game.i18n.localize(`CAIN.Skill.${key}.description`),value:number(v.value),segments:pips(v.value,Math.max(3,number(v.value))),max:4}));
         const enrichedBiography=await enrich(s.biography,{secrets:this.actor.isOwner,rollData:this.actor.getRollData(),relativeTo:this.actor});
         return {...ctx,actor:this.actor,system:s,editable:this.isEditable,enrichedBiography,
           // The CAIN character schema has no appearance field, so it lives in a module flag.
           appearance:this.actor.getFlag(ID,"appearance")??"",vitals:vitalDefs.map(([key,label])=>({key,label,value:s[key]})),
-          editMode:!!this._castleEdit,skills,psyche:s.psyche,resources:resources.filter(r=>!["xp","advancements","kitPoints"].includes(r.key)),
+          editMode:!!this._castleEdit,skills,psyche:s.psyche,psycheTooltip:game.i18n.localize("CAIN.Skill.psyche.description"),resources:resources.filter(r=>!["xp","advancements","kitPoints"].includes(r.key)),
           advancement:resources.filter(r=>["xp","advancements"].includes(r.key)),kit:resources.filter(r=>r.key==="kitPoints"),
           cats:roman.map((label,value)=>({label,value,on:number(s.CATLEVEL?.value)===value})),
           overviewGroups:["hooks","afflictions","sinMarks","talismans"].map(id=>makeGroup(this.actor,id)),
           blasphemies:makeGroup(this.actor,"blasphemies"),agendas:makeGroup(this.actor,"agendas"),equipment:makeGroup(this.actor,"equipment"),
-          nativeItems:this.actor.items.filter(i=>i.type==="item").map(i=>({id:i.id,name:i.name})),
-          selectedSkill:this._castleSkill??skills[0]?.key,rollOptions:[...skills,{key:"psyche",label:"Psyche"}].map(x=>({...x,selected:x.key===(this._castleSkill??skills[0]?.key)}))
+          nativeItems:this.actor.items.filter(i=>i.type==="item").map(i=>({id:i.id,name:i.name}))
         };
       }
       activateListeners(html){
@@ -140,15 +152,7 @@ Hooks.once("init", () => {
           const n=number(el.dataset.n);const current=number(this.actor.system.skills[key].value);
           await this.actor.update({[`system.skills.${key}.value`]:n===current?n-1:n});
         });
-        // Select a skill by clicking its name, then use the original system roll implementation.
-        act("[data-select-skill]",async el=>{const select=root.querySelector("[data-roll-skill]");select.value=el.dataset.selectSkill;this._castleSkill=select.value;select.focus();});
-        change("[data-roll-skill]",async el=>{this._castleSkill=el.value;});
-        act("[data-castle-roll]",async()=>{
-          const skill=root.querySelector("[data-roll-skill]").value;
-          if(skill!=="psyche"&&!this.actor.system.skills[skill])return;
-          const checked=k=>root.querySelector(`[data-roll-option="${k}"]`).checked;
-          await this._performRoll(skill,checked("pathos"),checked("teamwork"),checked("setup"),checked("hard"),clamp(root.querySelector("[data-roll-extra]").value,0,30));
-        });
+        act("[data-roll-skill]",el=>this._castleRoll(el.dataset.rollSkill));
         act("[data-native-item]",async el=>this.actor.items.get(el.dataset.nativeItem)?.sheet.render(true));
         const mutate=async(el,fn)=>{const group=el.dataset.group;if(!groups.some(g=>g.id===group))return;const list=readRecords(this.actor,group);await fn(list,groups.find(g=>g.id===group));if(el.dataset.recordField && el.dataset.recordField!=="max" || el.dataset.childField){await this.actor.update({[`flags.${ID}.${group}`]:list},{render:false});}else{await this.actor.setFlag(ID,group,list);}};
         act("[data-record-add]",el=>{this._castleEdit=true;return mutate(el,(list,g)=>list.push(newRecord(g)));});

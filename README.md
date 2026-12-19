@@ -7,12 +7,12 @@ An optional dark exorcist sheet for the CAIN Foundry system. Based on the public
 2. Extract `cain-castle` into your Foundry user data `Data/modules/` directory. `Data/modules/cain-castle/module.json` must exist directly.
 3. Restart Foundry, open a CAIN test world, and enable CAIN: CASTLE Character Sheet in Manage Modules.
 4. Open a test character, select the sheet configuration control in the title bar, and choose CAIN: CASTLE (Experimental). Do not make it the world default until tested.
-5. Click Edit to change identity fields, skills, maximum resource values, or manual records. Use the plus button to create records; record descriptions are plain text. Click a pip to set the value; clicking the current pip again subtracts one. Click a skill name or Psyche to select it, then use Roll.
+5. Click Edit to change identity fields, skills, maximum resource values, or manual records. Use the plus button to create records; record descriptions are plain text. Click a pip to set the value; clicking the current pip again subtracts one. Click a skill name or Psyche to open the roll dialog, choose modifiers, then Roll or Cancel.
 
 ## Smoke test
 - Open a new test character and confirm all five tabs render.
 - Edit its name, XID, CAT, skill rating, burst maximum, and current value; close and reopen the sheet.
-- Roll a normal skill, a zero-dice skill, and a hard roll; verify chat output, then verify Pathos consumption/gain.
+- Roll a normal skill, a zero-dice skill, and a hard roll; verify chat output, then verify Divine Agony consumption/gain.
 - Create a blasphemy with a power and an agenda with an ability; add a talisman and change its segment count. Close and reopen the sheet and reload the world.
 - Switch back to the original CAIN sheet. Verify the native character values remain and the original sheet still works.
 

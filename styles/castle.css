@@ -71,12 +71,6 @@
 .cain-castle .castle-skill .castle-pips{margin:0;gap:8px;}
 .cain-castle .castle-skill .castle-pip{width:16px;height:16px;}
 .cain-castle .castle-extra-rank{border-style:dashed!important;}
-.cain-castle .castle-roll{margin-top:14px;}
-.cain-castle .castle-roll-row{display:flex;gap:6px;}
-.cain-castle .castle-roll-row select{flex:1;min-width:0;}
-.cain-castle .castle-form .castle-primary{background:#782424;border-color:#a43535;padding:6px 15px;}
-.cain-castle .castle-roll-options{display:flex;flex-wrap:wrap;gap:5px 12px;font-size:12px;margin-top:8px;}
-.cain-castle .castle-roll-options input[type=number]{width:48px;padding:2px 4px;}
 .cain-castle .castle-adv{display:flex;justify-content:space-between;gap:5px;align-items:center;flex-wrap:wrap;padding:4px 0;}
 .cain-castle .castle-adv .castle-pips{margin:0;}
 .cain-castle .castle-adv .castle-pip{width:12px;height:12px;min-width:12px;}
@@ -122,12 +116,25 @@
 .cain-castle .castle-form select option,.cain-castle .castle-form select optgroup{color:#ded4c2;background-color:#242526;}
 .cain-castle .castle-form select option:checked{color:#fff1dd;background-color:#782424;}
 
-/* Native checkbox retains keyboard, label and checked-state behavior; draw the box separately. */
-.cain-castle .castle-roll-options .castle-check{position:relative;display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap;line-height:1.35;}
-.cain-castle .castle-roll-options .castle-check > input[type="checkbox"]{position:absolute!important;opacity:0!important;width:18px!important;height:18px!important;margin:0!important;left:0;top:50%;transform:translateY(-50%);padding:0!important;}
-.cain-castle .castle-roll-options .castle-check > input[type="checkbox"]::before,.cain-castle .castle-roll-options .castle-check > input[type="checkbox"]::after{content:none!important;display:none!important;}
-.cain-castle .castle-roll-options .castle-check-box{position:relative;display:inline-block;flex:0 0 18px;width:18px;height:18px;border:1px solid #8c7d67;border-radius:3px;background:#151617;pointer-events:none;}
-.cain-castle .castle-roll-options .castle-check > input:checked + .castle-check-box{border-color:#ad5d57;background:#291b1c;}
-.cain-castle .castle-roll-options .castle-check > input:checked + .castle-check-box::after{content:"";position:absolute;left:6px;top:2px;width:5px;height:10px;box-sizing:border-box;border:solid #e16b65;border-width:0 2px 2px 0;transform:rotate(45deg);}
-.cain-castle .castle-roll-options .castle-check > input:focus-visible + .castle-check-box{outline:2px solid #d8c8ae;outline-offset:2px;}
-.cain-castle .castle-roll-options .castle-check:hover > .castle-check-box{border-color:#c7a78d;}
+/* Roll dialog, opened from a skill or Psyche. It is its own window, so it repeats the palette. */
+.castle-roll-dialog{--castle-bg:#111213;--castle-ink:#ded4c2;--castle-muted:#a9a093;}
+.castle-roll-dialog .window-content{background:var(--castle-bg);color:var(--castle-ink);font:14px/1.45 Georgia,'Times New Roman',serif;}
+.castle-roll-dialog .castle-roll-description{margin:0 0 10px;font-style:italic;color:var(--castle-muted);}
+.castle-roll-dialog .castle-roll-options{display:grid;gap:2px;}
+.castle-roll-dialog .castle-roll-options label{position:relative;display:flex;align-items:center;gap:8px;min-height:30px;border-bottom:1px solid #403b34;cursor:pointer;}
+.castle-roll-dialog .castle-chips{display:flex;gap:5px;margin-left:auto;}
+.castle-roll-dialog .castle-chip{padding:1px 8px;border:1px solid #665d4f;border-radius:10px;background:#242526;color:var(--castle-ink);font-size:11px;line-height:1.5;white-space:nowrap;}
+.castle-roll-dialog input:checked ~ .castle-chips .castle-chip{border-color:#ad5d57;background:#3d2222;}
+.castle-roll-dialog .castle-roll-options .is-disabled{opacity:.5;cursor:default;}
+/* The native checkbox keeps keyboard and label behaviour; the box is drawn separately. */
+.castle-roll-dialog .castle-check input{position:absolute;opacity:0;width:18px;height:18px;margin:0;}
+.castle-roll-dialog .castle-check-box{position:relative;flex:0 0 18px;width:18px;height:18px;border:1px solid #8c7d67;border-radius:3px;background:#151617;}
+.castle-roll-dialog .castle-check:not(.is-disabled):hover .castle-check-box{border-color:#c7a78d;}
+.castle-roll-dialog input:checked + .castle-check-box{border-color:#ad5d57;background:#291b1c;}
+.castle-roll-dialog input:checked + .castle-check-box::after{content:"";position:absolute;left:5px;top:1px;width:5px;height:10px;box-sizing:border-box;border:solid #e16b65;border-width:0 2px 2px 0;transform:rotate(45deg);}
+.castle-roll-dialog input:focus-visible + .castle-check-box{outline:2px solid #d8c8ae;outline-offset:2px;}
+.castle-roll-dialog .castle-extra input{flex:0 0 60px;width:60px;height:26px;margin-left:auto;padding:2px 6px;text-align:center;color:var(--castle-ink);background:#151617;border:1px solid #514a40;border-radius:3px;}
+.castle-roll-dialog .castle-pool{margin:12px 0 4px;text-align:center;font-size:18px;}
+.castle-roll-dialog .form-footer button{color:var(--castle-ink);background:#151617;border:1px solid #514a40;border-radius:3px;}
+.castle-roll-dialog .form-footer button[data-action=roll]{background:#782424;border-color:#a43535;}
+.castle-roll-dialog .form-footer button:hover{border-color:#b59e83;}
