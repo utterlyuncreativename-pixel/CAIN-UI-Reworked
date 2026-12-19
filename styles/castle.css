@@ -34,9 +34,7 @@
 .cain-castle .castle-rail .castle-cat>small{color:#e0bfae;}
 .cain-castle .castle-rail .castle-cat>select{width:66px;padding:3px 6px;font-size:18px;}
 .cain-castle .castle-pips .castle-pip:focus-visible{outline:1px solid #d8c8ae;outline-offset:1px;}
-/* Five boxes a row gives Sin (10) two even rows; six fits Execution (6) on one. */
-.cain-castle .castle-rail .castle-pips{display:grid;grid-template-columns:repeat(5,15px);gap:6px;}
-.cain-castle .castle-rail .castle-resource-stress .castle-pips{grid-template-columns:repeat(6,15px);}
+.cain-castle .castle-rail .castle-pips{display:grid;grid-template-columns:repeat(6,15px);gap:6px;}
 .cain-castle .castle-resource{background:#191a1b;border:1px solid #514a40;border-radius:4px;min-width:0;padding:8px 7px;}
 .cain-castle .castle-resource-stress{background:linear-gradient(125deg,#3d2222,#1a1717);border-color:#784646;}
 .cain-castle .castle-resource-head{font-size:11px;text-transform:uppercase;letter-spacing:.06em;display:flex;justify-content:space-between;gap:3px;flex-wrap:wrap;}
