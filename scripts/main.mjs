@@ -1,5 +1,6 @@
 import {CainActorSheet} from "../../../systems/cain/module/sheets/actor-sheet.mjs";
 import {askRollOptions} from "./roll-dialog.mjs";
+import {activateItemSearch} from "./item-search.mjs";
 const ID = "cain-castle";
 const TEMPLATE = `modules/${ID}/templates/exorcist.hbs`;
 const groups = [
@@ -9,7 +10,7 @@ const groups = [
   {id:"talismans", title:"Talismans", tracker:true, initial:4},
   {id:"blasphemies", title:"Blasphemies", parentLabel:"Blasphemy", childLabel:"Power"},
   {id:"agendas", title:"Agendas", parentLabel:"Agenda", childLabel:"Ability"},
-  {id:"equipment", title:"Kit and items"}
+  {id:"equipment", title:"Legacy equipment notes", legacy:true}
 ];
 const resourceDefs = [
   ["psycheBurst","Burst","dot",0,5], ["stress","Execution","strike",1,15],
@@ -40,7 +41,8 @@ Hooks.once("init", () => {
     class CastleExorcistSheet extends CainActorSheet {
       static get defaultOptions(){return foundry.utils.mergeObject(super.defaultOptions,{
         classes:["cain-castle","sheet","actor"],width:880,height:800,resizable:true,
-        tabs:[{navSelector:".castle-tabs",contentSelector:".castle-body",initial:"overview"}]
+        tabs:[{navSelector:".castle-tabs",contentSelector:".castle-body",initial:"overview"}],
+        dragDrop:[{dragSelector:"[data-item-id]",dropSelector:null}]
       });}
       get template(){return TEMPLATE;}
       _getHeaderButtons(){return coreSheet._getHeaderButtons.call(this);}
@@ -95,6 +97,21 @@ Hooks.once("init", () => {
         }
         if(!foundry.utils.isEmpty(changes))await this.actor.update(changes,{render:false});
       }
+      // Called for drops and for search picks. Other types have no list on this sheet yet, and
+      // the core handler would embed them where nobody can see or remove them.
+      async _onDropItemCreate(itemData,event){
+        const data=itemData instanceof Array?itemData:[itemData];
+        const supported=data.filter(d=>d.type==="item");
+        if(supported.length<data.length)ui.notifications.warn("This sheet can only take kit and items so far. Use the original CAIN sheet for the rest.");
+        const last=this._castleLastSort();
+        return supported.length?super._onDropItemCreate(supported.map((d,i)=>({...d,sort:last+(i+1)*CONST.SORT_INTEGER_DENSITY})),event):[];
+      }
+      // New items go to the end. With tied sort values, drag reordering lands in the wrong place.
+      _castleLastSort(){return Math.max(0,...this.actor.items.map(i=>i.sort));}
+      async _castleItemToChat(item){
+        const name=foundry.utils.escapeHTML?.(item.name)??Handlebars.escapeExpression(item.name);
+        await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor:this.actor}),content:`<h3>${name}</h3>${item.system.description??""}`});
+      }
       async _castleRoll(skill){
         if(skill!=="psyche"&&!this.actor.system.skills[skill])return;
         const o=await askRollOptions(this.actor,skill);
@@ -124,11 +141,14 @@ Hooks.once("init", () => {
           cats:roman.map((label,value)=>({label,value,on:number(s.CATLEVEL?.value)===value})),
           overviewGroups:["hooks","afflictions","sinMarks","talismans"].map(id=>makeGroup(this.actor,id)),
           blasphemies:makeGroup(this.actor,"blasphemies"),agendas:makeGroup(this.actor,"agendas"),equipment:makeGroup(this.actor,"equipment"),
-          nativeItems:this.actor.items.filter(i=>i.type==="item").map(i=>({id:i.id,name:i.name}))
+          gear:this.actor.items.filter(i=>i.type==="item").sort((a,b)=>a.sort-b.sort).map(i=>({id:i.id,name:i.name,img:i.img,
+            type:i.system.type,scrip:i.system.scripValue,kit:i.system.kitPoint,quantity:i.system.quantity>1?i.system.quantity:null}))
         };
       }
       activateListeners(html){
         coreSheet.activateListeners.call(this,html);
+        // Viewing an item needs no edit rights on the character.
+        html.on("click","[data-item-open]",ev=>{ev.preventDefault();this.actor.items.get(ev.currentTarget.dataset.itemOpen)?.sheet.render(true);});
         if(!this.isEditable)return;
         const root=html[0];
         this._castleRestoreScroll(html);
@@ -153,7 +173,16 @@ Hooks.once("init", () => {
           await this.actor.update({[`system.skills.${key}.value`]:n===current?n-1:n});
         });
         act("[data-roll-skill]",el=>this._castleRoll(el.dataset.rollSkill));
-        act("[data-native-item]",async el=>this.actor.items.get(el.dataset.nativeItem)?.sheet.render(true));
+        activateItemSearch(root,{
+          onPick:item=>guarded(()=>this._onDropItemCreate(item.toObject()))(),
+          detail:item=>`${item.system.type} / ${item.system.kitPoint} KP / ${item.system.scripValue} scrip`
+        });
+        act("[data-item-create]",async el=>{
+          const [item]=await this.actor.createEmbeddedDocuments("Item",[{name:"New item",type:el.dataset.itemCreate,sort:this._castleLastSort()+CONST.SORT_INTEGER_DENSITY}]);
+          item?.sheet.render(true);
+        });
+        act("[data-item-chat]",async el=>{const item=this.actor.items.get(el.dataset.itemChat);if(item)await this._castleItemToChat(item);});
+        act("[data-item-delete]",async el=>{await this.actor.items.get(el.dataset.itemDelete)?.deleteDialog();});
         const mutate=async(el,fn)=>{const group=el.dataset.group;if(!groups.some(g=>g.id===group))return;const list=readRecords(this.actor,group);await fn(list,groups.find(g=>g.id===group));if(el.dataset.recordField && el.dataset.recordField!=="max" || el.dataset.childField){await this.actor.update({[`flags.${ID}.${group}`]:list},{render:false});}else{await this.actor.setFlag(ID,group,list);}};
         act("[data-record-add]",el=>{this._castleEdit=true;return mutate(el,(list,g)=>list.push(newRecord(g)));});
         act("[data-record-remove]",el=>mutate(el,list=>{const i=list.findIndex(r=>r.id===el.dataset.recordRemove);if(i>=0)list.splice(i,1);}));

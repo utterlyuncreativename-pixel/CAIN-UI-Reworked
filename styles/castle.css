@@ -91,6 +91,21 @@
 .cain-castle .castle-secondary{font-size:12px!important;}
 .cain-castle .castle-scrip{display:flex;gap:8px;align-items:center;margin-top:8px;}
 .cain-castle .castle-scrip input{max-width:100px;}
+/* Real items: search box and gear list. */
+.cain-castle .castle-search{margin-bottom:8px;}
+.cain-castle .castle-search-results{display:grid;max-height:230px;overflow:auto;}
+.cain-castle .castle-search-results:not(:empty){border:1px solid #514a40;border-top:0;padding:4px;}
+.cain-castle .castle-form .castle-search-result{display:flex;align-items:center;gap:8px;width:100%;min-height:32px;padding:3px 6px;border-color:transparent;background:none;text-align:left;}
+.cain-castle .castle-search-result img,.cain-castle .castle-gear-row img{width:26px;height:26px;object-fit:cover;border:1px solid #514a40;border-radius:3px;}
+.cain-castle .castle-search-result small{margin-left:auto;}
+.cain-castle .castle-gear-row{display:grid;grid-template-columns:26px minmax(0,1fr) 110px 48px 36px 64px;align-items:center;gap:8px;min-height:36px;padding:3px 4px;border-bottom:1px solid #403b34;}
+.cain-castle .castle-gear-row:not(.castle-gear-head):hover{background:#242526;}
+.cain-castle .castle-gear-head{min-height:22px;font:10px monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--castle-muted);}
+.cain-castle .castle-gear-row>a{color:var(--castle-ink);overflow-wrap:anywhere;}
+.cain-castle .castle-gear-row>a:hover{color:#fff1dd;text-shadow:none;text-decoration:underline;}
+.cain-castle .castle-gear-row>span:nth-child(4),.cain-castle .castle-gear-row>span:nth-child(5){text-align:center;}
+.cain-castle .castle-item-controls{display:flex;gap:4px;justify-content:flex-end;}
+.cain-castle .castle-form .castle-item-controls button{padding:4px 7px;font-size:12px;}
 /* Dossier: compact vitals beside appearance, biography editor below. */
 .cain-castle .castle-dossier-top{display:grid;grid-template-columns:190px minmax(0,1fr);gap:14px;}
 .cain-castle .castle-vitals{display:grid;gap:5px;align-content:start;}

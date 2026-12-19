@@ -7,7 +7,7 @@ An optional dark exorcist sheet for the CAIN Foundry system. Based on the public
 2. Extract `cain-castle` into your Foundry user data `Data/modules/` directory. `Data/modules/cain-castle/module.json` must exist directly.
 3. Restart Foundry, open a CAIN test world, and enable CAIN: CASTLE Character Sheet in Manage Modules.
 4. Open a test character, select the sheet configuration control in the title bar, and choose CAIN: CASTLE (Experimental). Do not make it the world default until tested.
-5. Click Edit to change identity fields, skills, maximum resource values, or manual records. Use the plus button to create records; record descriptions are plain text. Click a pip to set the value; clicking the current pip again subtracts one. Click a skill name or Psyche to open the roll dialog, choose modifiers, then Roll or Cancel.
+5. Click Edit to change identity fields, skills, maximum resource values, or manual records. On Equipment, search for a world item, drag one in, or use the plus button to create a real item. Elsewhere the plus button creates records; record descriptions are plain text. Click a pip to set the value; clicking the current pip again subtracts one. Click a skill name or Psyche to open the roll dialog, choose modifiers, then Roll or Cancel.
 
 ## Smoke test
 - Open a new test character and confirm all five tabs render.
