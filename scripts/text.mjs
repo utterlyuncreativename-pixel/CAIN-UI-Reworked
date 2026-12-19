@@ -1,24 +1,89 @@
 /** The field that holds each item type's rules text. */
-const TEXT_FIELD = {
+export const TEXT_FIELD = {
   agendaAbility: "abilityDescription", agendaTask: "task", blasphemyPower: "powerDescription", item: "description"
 };
 
+/** Types whose text the system already stores and shows as HTML. */
+const HTML_TYPES = ["item"];
+
+/*
+ * CAIN stores rules text as plain text: line breaks, <b>, <i>, and codes such as {<CAT> people 0}.
+ * The rich editor needs HTML, where an unescaped <CAT> would be taken for a tag and deleted.
+ * So text is converted on the way in, and on the way out it goes back to CAIN's format whenever
+ * that loses nothing. Only text with lists, headings, links and so on is stored as HTML.
+ */
+const RICH = /<(p|div|h[1-6]|ul|ol|li|table|blockquote|pre|hr|img|a|span|section|details|figure|u|s|code|sup|sub)\b/i;
+const RAW_CODE = /\{<(CAT(?:[/*+-]\d+)?)>([^<>{}]*)\}/g;
+const ESCAPED_CODE = /\{&lt;(CAT(?:[/*+-]\d+)?)&gt;([^<>{}]*)\}/g;
+
 const rawText = item => item ? item.system[TEXT_FIELD[item.type]] ?? "" : "";
+const escapeCodes = html => html.replace(RAW_CODE, "{&lt;$1&gt;$2}");
 
-/** CAIN text with CAT values filled in. The system's formatter escapes all HTML except bold and italic. */
-const format = (actor, item) => window.formatCatText(rawText(item), actor.system.CATLEVEL.value);
+/** Stored text as HTML, with CAT codes left in as visible text. */
+export function toHtml(text) {
+  if (!text?.trim()) return "";
+  if (RICH.test(text)) return escapeCodes(text);
+  const inline = Handlebars.escapeExpression(text.replace(/\r\n?/g, "\n").trim()).replace(/&lt;(\/?[bi])&gt;/g, "<$1>");
+  return inline.split(/\n{2,}/).map(paragraph => `<p>${paragraph.replace(/\n/g, "<br>")}</p>`).join("");
+}
 
-/** An item's rules text for the sheet, with inline rolls and links. */
+const PLAIN_TAGS = { B: "b", STRONG: "b", I: "i", EM: "i" };
+
+/** A node in CAIN's plain format, or null when that format cannot express it. */
+function plainInline(node) {
+  let out = "";
+  for (const child of node.childNodes) {
+    if (child.nodeType === Node.TEXT_NODE) {
+      if (/<\/?[bi]>/i.test(child.data)) return null;
+      out += child.data.replace(/\u00a0/g, " ");
+    } else if (child.nodeName === "BR") out += child.classList.contains("ProseMirror-trailingBreak") ? "" : "\n";
+    else {
+      const tag = PLAIN_TAGS[child.nodeName];
+      const inner = tag && !child.attributes.length ? plainInline(child) : null;
+      if (inner === null) return null;
+      out += `<${tag}>${inner}</${tag}>`;
+    }
+  }
+  return out;
+}
+
+/** An item's text as HTML for the editor. */
+export const editorHtml = item => HTML_TYPES.includes(item?.type) ? escapeCodes(rawText(item)) : toHtml(rawText(item));
+
+/** Editor HTML as it should be stored for an item type. */
+export function toStored(html, type) {
+  if (HTML_TYPES.includes(type)) return html === "<p></p>" ? "" : html;
+  const template = document.createElement("template");
+  template.innerHTML = html;
+  const blocks = [...template.content.childNodes];
+  const plain = blocks.map(block => block.nodeName === "P" && !block.attributes.length ? plainInline(block) : null);
+  if (!plain.includes(null)) {
+    const text = plain.join("\n\n").replace(/\n{3,}/g, "\n\n").trim();
+    if (!RICH.test(text)) return text;
+  }
+  return html.replace(ESCAPED_CODE, "{<$1>$2}");
+}
+
+/** Rules text as HTML, with CAT codes replaced by the system's values. */
+function format(actor, item) {
+  let html = editorHtml(item);
+  // Players write this text and others see it.
+  html = foundry.utils.cleanHTML?.(html) ?? html;
+  return html.replace(ESCAPED_CODE, (code, cat, rest) =>
+    window.formatCatText(`{<${cat}>${rest.replace(/&nbsp;/g, " ")}}`, actor?.system.CATLEVEL?.value));
+}
+
+/** An item's rules text for a sheet, with inline rolls and links. */
 export async function describe(actor, item) {
   const TextEditor = foundry.applications?.ux?.TextEditor?.implementation ?? globalThis.TextEditor;
-  return TextEditor.enrichHTML(format(actor, item), { rollData: actor.getRollData(), relativeTo: actor });
+  return TextEditor.enrichHTML(format(actor, item), { rollData: actor?.getRollData() ?? {}, relativeTo: actor ?? item });
 }
 
 /** An item as a chat message. Foundry adds the inline rolls when it shows the message. */
 export function chatContent(actor, item) {
-  if (item.type === "agendaTask") return `<h3>Agenda task</h3><p>${item.system.isBold ? `<b>${format(actor, item)}</b>` : format(actor, item)}</p>`;
-  const body = item.type === "item" ? rawText(item) : `<p>${format(actor, item)}</p>`;
-  return `<h3>${Handlebars.escapeExpression(item.name)}</h3>${body}`;
+  const body = format(actor, item);
+  if (item.type !== "agendaTask") return `<h3>${Handlebars.escapeExpression(item.name)}</h3>${body}`;
+  return `<h3>Agenda task</h3>${item.system.isBold ? `<div style="font-weight:bold">${body}</div>` : body}`;
 }
 
 export function toChat(actor, content) {

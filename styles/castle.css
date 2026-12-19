@@ -111,7 +111,7 @@
 .cain-castle .castle-agenda-name img{width:40px;height:40px;object-fit:contain;border:0;}
 .cain-castle .castle-agenda-name .castle-item-controls,.cain-castle .castle-task .castle-item-controls,.cain-castle .castle-entry .castle-item-controls{flex:none;align-items:center;margin-left:auto;}
 .cain-castle .castle-task{display:flex;align-items:center;gap:10px;min-height:34px;padding:3px 4px;border-bottom:1px solid #403b34;}
-.cain-castle .castle-task.is-bold>span:first-child{font-weight:bold;}
+.cain-castle .castle-task.is-bold .castle-task-text{font-weight:bold;}
 .cain-castle .castle-entry{border-bottom:1px solid #403b34;}
 .cain-castle .castle-entry summary{display:flex;align-items:center;gap:8px;min-height:34px;padding:3px 4px;cursor:pointer;font-weight:bold;}
 .cain-castle .castle-entry summary::before{content:"\25B8";color:var(--castle-muted);}
@@ -129,6 +129,21 @@
 .cain-castle .castle-use + .castle-item-controls{margin-left:0;}
 .cain-castle .castle-available{border-bottom:0;margin-top:6px;}
 .cain-castle .castle-available>.castle-entry{margin-left:14px;}
+.cain-castle .castle-task-text,.cain-castle .castle-entry-text{overflow-wrap:anywhere;}
+.cain-castle :is(.castle-task-text,.castle-entry-text) p{margin:0 0 .6em;}
+.cain-castle :is(.castle-task-text,.castle-entry-text) p:last-child{margin-bottom:0;}
+/* Window for editing a power, ability or task. */
+.cain-castle .castle-item-head{display:flex;align-items:center;gap:10px;font-size:18px;}
+.cain-castle .castle-item-head img{flex:0 0 48px;width:48px;height:48px;object-fit:contain;border:1px solid #514a40;background:#242526;}
+.cain-castle .castle-item-options{display:flex;flex-wrap:wrap;gap:6px 16px;}
+.cain-castle .castle-item-options label{display:flex;align-items:center;gap:6px;cursor:pointer;}
+.cain-castle .castle-item-options input{width:16px;height:16px;margin:0;accent-color:#a43535;color-scheme:dark;}
+.cain-castle .castle-item-fields{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px;}
+.cain-castle .castle-item-fields label{display:grid;gap:3px;}
+.cain-castle .castle-item-keywords{display:flex;align-items:center;gap:10px;}
+.cain-castle .castle-item-form .castle-rich{flex:1 0 auto;margin:0;}
+.cain-castle .castle-item-form .castle-contents{flex:none;margin:0;}
+.cain-castle .castle-form .castle-save{position:sticky;bottom:-14px;z-index:2;flex:none;padding:7px;background:#782424;border-color:#a43535;}
 /* Dossier: compact vitals beside appearance, biography editor below. */
 .cain-castle .castle-dossier-top{display:grid;grid-template-columns:190px minmax(0,1fr);gap:14px;}
 .cain-castle .castle-vitals{display:grid;gap:5px;align-content:start;}
@@ -137,13 +152,13 @@
 .cain-castle .castle-form .castle-vitals input{padding:3px 6px;}
 .cain-castle .castle-appearance{display:flex;flex-direction:column;gap:4px;}
 .cain-castle .castle-form .castle-appearance textarea{flex:1;min-height:130px;}
-.cain-castle .castle-biography .editor{position:relative;height:auto;min-height:220px;overflow:visible;color:var(--castle-ink);}
-.cain-castle .castle-biography .editor-content{position:relative;min-height:170px;height:auto;padding:4px 6px;color:var(--castle-ink);overflow-wrap:anywhere;}
-.cain-castle .castle-biography .editor-edit{position:absolute;top:2px;right:2px;display:block;width:auto;height:auto;padding:4px 8px;border:1px solid #514a40;border-radius:3px;background:#151617;color:var(--castle-ink);box-shadow:none;z-index:1;}
-.cain-castle .castle-biography .editor-container{position:relative;height:auto;}
+.cain-castle .castle-rich .editor{position:relative;height:auto;min-height:220px;overflow:visible;color:var(--castle-ink);}
+.cain-castle .castle-rich .editor-content{position:relative;min-height:170px;height:auto;padding:4px 6px;color:var(--castle-ink);overflow-wrap:anywhere;}
+.cain-castle .castle-rich .editor-edit{position:absolute;top:2px;right:2px;display:block;width:auto;height:auto;padding:4px 8px;border:1px solid #514a40;border-radius:3px;background:#151617;color:var(--castle-ink);box-shadow:none;z-index:1;}
+.cain-castle .castle-rich .editor-container{position:relative;height:auto;}
 /* The CAIN system forces a white toolbar with !important. In v13+ a system layer's !important
    always beats a module's, so darken the toolbar with a filter instead of colours. */
-.cain-castle .castle-biography .editor-menu{filter:invert(.88) sepia(.2);}
+.cain-castle .castle-rich .editor-menu{filter:invert(.88) sepia(.2);}
 .cain-castle .castle-body :is(a.inline-roll,a.content-link){background:#302725;border:1px solid #665d4f;color:var(--castle-ink);}
 .cain-castle .castle-body :is(a.inline-roll,a.content-link)>i{color:var(--castle-muted);}
 .cain-castle .castle-footer{border-top:1px solid #782424;padding-top:8px;margin-top:auto;}

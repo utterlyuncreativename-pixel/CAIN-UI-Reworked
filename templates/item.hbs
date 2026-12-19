@@ -1,0 +1,25 @@
+<form class="castle-form castle-item-form" autocomplete="off">
+  <header class="castle-item-head">
+    <img src="{{item.img}}" data-edit="img" alt="" {{#if editable}}data-tooltip="Change image"{{/if}}>
+    {{#if isTask}}<strong>Agenda task</strong>{{else if readOnlyName}}<strong>{{item.name}}</strong>{{else}}<input type="text" name="name" value="{{item.name}}" placeholder="Name" aria-label="Name" {{#unless editable}}disabled{{/unless}}>{{/if}}
+  </header>
+  {{#if isTask}}<div class="castle-item-options"><label><input type="checkbox" name="system.isBold" {{#if system.isBold}}checked{{/if}} {{#unless editable}}disabled{{/unless}}> Bold task</label></div>{{/if}}
+  {{#if isPower}}
+  <div class="castle-item-options">
+    <label><input type="checkbox" name="system.isPassive" {{#if system.isPassive}}checked{{/if}} {{#unless editable}}disabled{{/unless}}> Passive</label>
+    {{#each burst}}<label><input type="checkbox" name="system.{{key}}" {{#if on}}checked{{/if}} {{#unless @root.editable}}disabled{{/unless}}> {{label}}</label>{{/each}}
+    <label><input type="checkbox" name="system.isHighBlasphemy" {{#if system.isHighBlasphemy}}checked{{/if}} {{#unless editable}}disabled{{/unless}}> High blasphemy</label>
+  </div>
+  <label class="castle-item-keywords"><span>Keywords</span><input type="text" name="system.keywords" value="{{keywords}}" placeholder="Separate with commas" {{#unless editable}}disabled{{/unless}}></label>
+  {{/if}}
+  {{#if isGear}}<div class="castle-item-fields">
+    <label><span>Type</span><input type="text" name="system.type" value="{{system.type}}" {{#unless editable}}disabled{{/unless}}></label>
+    {{#each numbers}}<label><span>{{label}}</span><input type="number" name="system.{{key}}" value="{{value}}" min="{{min}}" step="any" {{#unless @root.editable}}disabled{{/unless}}></label>{{/each}}
+  </div>{{/if}}
+  {{#each sections}}<section class="castle-panel castle-contents"><h2>{{title}}</h2>
+    {{#each rows}}{{#if isTask}}<div class="castle-task {{#if bold}}is-bold{{/if}}"><div class="castle-task-text">{{{text}}}</div>{{#if personal}}<i class="fas fa-user-pen castle-personal" data-tooltip="This character's own version"></i>{{/if}}</div>
+    {{else}}<details class="castle-entry" open><summary><span>{{name}}</span><span class="castle-chips">{{#each chips}}<span class="castle-chip">{{this}}</span>{{/each}}</span>{{#if personal}}<i class="fas fa-user-pen castle-personal" data-tooltip="This character's own version"></i>{{/if}}</summary><div class="castle-entry-text">{{#if keywords}}<small>{{keywords}}</small>{{/if}}<div>{{{text}}}</div></div></details>{{/if}}{{/each}}
+  </section>{{/each}}
+  {{#if hasText}}<div class="castle-panel castle-rich">{{editor description target=target engine="prosemirror" button=false editable=editable}}</div>{{else}}{{#unless sections.length}}<p class="castle-empty">Nothing listed. Add entries on the character sheet.</p>{{/unless}}{{/if}}
+  {{#if showSave}}<button type="button" class="castle-save" data-save-close><i class="fas fa-check"></i> Save and close</button>{{/if}}
+</form>

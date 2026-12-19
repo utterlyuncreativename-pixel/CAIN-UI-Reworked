@@ -1,11 +1,12 @@
 import {CainActorSheet} from "../../../systems/cain/module/sheets/actor-sheet.mjs";
 import {askRollOptions} from "./roll-dialog.mjs";
 import {activateItemSearch} from "./item-search.mjs";
-import {edit,registerNameSync,removeFrom,resolve} from "./links.mjs";
+import {edit,openItem,registerNameSync,removeFrom,resolve,withOurWindow} from "./links.mjs";
 import {chatContent,toChat} from "./text.mjs";
 import {ABILITIES,AGENDA_TYPES,BOLD,PLAIN,agendaContext,attachAgendaItem,createAgendaItem,registerAgendaHooks,removeAgenda} from "./agenda.mjs";
 import {BLASPHEMIES,BLASPHEMY_TYPES,POWERS,attachBlasphemyItem,blasphemyContext,createBlasphemyItem,removeBlasphemy} from "./blasphemy.mjs";
 import {usePsycheBurst} from "./burst-dialog.mjs";
+import {registerItemWindow,showDetails} from "./item-window.mjs";
 const ID = "cain-castle";
 // Actor fields whose ids the sheet's buttons may edit or remove.
 const LINK_FIELDS = ["currentAgenda",PLAIN,BOLD,ABILITIES,BLASPHEMIES,POWERS];
@@ -127,7 +128,7 @@ Hooks.once("init", () => {
         if(supported.length+linked.length<data.length)ui.notifications.warn("This sheet can only take gear, agendas and blasphemies so far. Use the original CAIN sheet for the rest.");
         for(const d of linked)await (AGENDA_TYPES.includes(d.type)?attachAgendaItem:attachBlasphemyItem)(this.actor,d);
         const last=this._castleLastSort();
-        return supported.length?super._onDropItemCreate(supported.map((d,i)=>({...d,sort:last+(i+1)*CONST.SORT_INTEGER_DENSITY})),event):[];
+        return supported.length?super._onDropItemCreate(supported.map((d,i)=>({...withOurWindow(d),sort:last+(i+1)*CONST.SORT_INTEGER_DENSITY})),event):[];
       }
       // New items go to the end. With tied sort values, drag reordering lands in the wrong place.
       _castleLastSort(){return Math.max(0,...this.actor.items.map(i=>i.sort));}
@@ -168,7 +169,7 @@ Hooks.once("init", () => {
       activateListeners(html){
         coreSheet.activateListeners.call(this,html);
         // Viewing an item needs no edit rights on the character.
-        html.on("click","[data-item-open]",ev=>{ev.preventDefault();this.actor.items.get(ev.currentTarget.dataset.itemOpen)?.sheet.render(true);});
+        html.on("click","[data-item-open]",ev=>{ev.preventDefault();const item=this.actor.items.get(ev.currentTarget.dataset.itemOpen);if(item)openItem(item);});
         if(!this.isEditable)return;
         const root=html[0];
         this._castleRestoreScroll(html);
@@ -203,6 +204,7 @@ Hooks.once("init", () => {
         });
         const link=(selector,fn)=>act(selector,async el=>{if(LINK_FIELDS.includes(el.dataset.field))await fn(el.dataset.field,el.dataset.link);});
         link("[data-link-edit]",(field,id)=>edit(this.actor,field,id));
+        act("[data-link-details]",async el=>{const item=resolve(this.actor,el.dataset.linkDetails);if(item)showDetails(this.actor,item);});
         link("[data-link-remove]",(field,id)=>removeFrom(this.actor,field,id));
         link("[data-link-chat]",async(field,id)=>{
           const item=resolve(this.actor,id);
@@ -217,8 +219,8 @@ Hooks.once("init", () => {
         act("[data-add]",async el=>{const item=resolve(this.actor,el.dataset.add);if(item)await this._onDropItemCreate(item.toObject());});
         act("[data-use-burst]",el=>usePsycheBurst(this.actor,el.dataset.useBurst));
         act("[data-item-create]",async el=>{
-          const [item]=await this.actor.createEmbeddedDocuments("Item",[{name:"New item",type:el.dataset.itemCreate,sort:this._castleLastSort()+CONST.SORT_INTEGER_DENSITY}]);
-          item?.sheet.render(true);
+          const [item]=await this.actor.createEmbeddedDocuments("Item",[withOurWindow({name:"New item",type:el.dataset.itemCreate,sort:this._castleLastSort()+CONST.SORT_INTEGER_DENSITY})]);
+          if(item)await openItem(item);
         });
         act("[data-item-chat]",async el=>{const item=this.actor.items.get(el.dataset.itemChat);if(item)await toChat(this.actor,chatContent(this.actor,item));});
         act("[data-item-delete]",async el=>{await this.actor.items.get(el.dataset.itemDelete)?.deleteDialog();});
@@ -239,6 +241,7 @@ Hooks.once("init", () => {
     const registry=foundry.documents?.collections?.Actors ?? globalThis.Actors;
     const options={types:["character"],makeDefault:false,label:"CAIN: CASTLE (Experimental)"};
     registry.registerSheet(ID,CastleExorcistSheet,options);
+    registerItemWindow();
     registerNameSync();
     registerAgendaHooks();
     console.info(`${ID} | Registered CASTLE character sheet`);

@@ -1,4 +1,4 @@
-import { confirm, createIn, deleteCopies, embed, entry, holds, ids, linkId, originId, resolve } from "./links.mjs";
+import { confirm, createIn, deleteCopies, embed, entry, holds, ids, linkId, openItem, originId, resolve } from "./links.mjs";
 import { describe } from "./text.mjs";
 
 export const BLASPHEMIES = "currentBlasphemies";
@@ -11,7 +11,7 @@ const PARENT = "flags.cain-castle.blasphemy";
 
 const catalogue = blasphemy => blasphemy?.system.powers ?? [];
 
-function belongsTo(blasphemy, power) {
+export function belongsTo(blasphemy, power) {
   return catalogue(blasphemy).includes(originId(power))
     || foundry.utils.getProperty(power, PARENT) === originId(blasphemy);
 }
@@ -22,6 +22,10 @@ const ownedPowers = actor => ids(actor, POWERS).map(id => ({ id, item: resolve(a
 export const burstPowers = actor => ownedPowers(actor).map(power => power.item)
   .filter(item => item && (item.system.psycheBurstCost || item.system.psycheBurstNoCost || item.system.psycheBurstMultCost));
 
+/** A power's costs as short labels. */
+export const powerChips = ({ system: s }) => [s.psycheBurstNoCost && "Free mode", s.psycheBurstCost && "1 burst",
+  s.psycheBurstMultCost && "Multiple bursts", s.isHighBlasphemy && "High blasphemy"].filter(Boolean);
+
 export async function blasphemyContext(actor, toggled) {
   const powerEntry = async (id, owned) => {
     const item = resolve(actor, id);
@@ -29,8 +33,7 @@ export async function blasphemyContext(actor, toggled) {
     return {
       ...entry(actor, POWERS, id), open: owned && toggled.has(id), passive: !!s.isPassive,
       usesBurst: !!(s.psycheBurstCost || s.psycheBurstNoCost || s.psycheBurstMultCost),
-      chips: [s.psycheBurstNoCost && "Free mode", s.psycheBurstCost && "1 burst", s.psycheBurstMultCost && "Multiple bursts",
-        s.isHighBlasphemy && "High blasphemy"].filter(Boolean),
+      chips: item ? powerChips(item) : [],
       keywords: (s.keywords ?? []).join(", "), description: await describe(actor, item)
     };
   };
@@ -124,7 +127,7 @@ export async function removeBlasphemy(actor, id) {
 export async function createBlasphemyItem(actor, type, parentId) {
   if (type === "blasphemy") {
     const id = await addBlasphemy(actor, { type, name: "New blasphemy", system: { blasphemyName: "New blasphemy" } });
-    actor.items.get(id)?.sheet.render(true);
+    if (actor.items.has(id)) await openItem(actor.items.get(id));
     return;
   }
   const data = { type, name: "New power", system: { powerName: "New power", powerDescription: "" } };

@@ -1,4 +1,4 @@
-import { confirm, createIn, deleteCopies, entry, holds, ids, linkId, originId, resolve } from "./links.mjs";
+import { confirm, createIn, deleteCopies, entry, holds, ids, isCustom, linkId, openItem, originId, resolve } from "./links.mjs";
 import { describe } from "./text.mjs";
 
 const NONE = "INVALID";
@@ -11,18 +11,18 @@ export const AGENDA_TYPES = ["agenda", "agendaTask", "agendaAbility"];
 export async function agendaContext(actor, toggled) {
   const currentId = actor.system.currentAgenda;
   const agenda = currentId === NONE ? null : resolve(actor, currentId);
-  const task = (field, bold) => ids(actor, field).map(id => ({
-    ...entry(actor, field, id), bold, text: resolve(actor, id)?.system.task ?? "Missing task"
-  }));
+  const task = async (field, id, bold) => ({
+    ...entry(actor, field, id), bold, text: resolve(actor, id) ? await describe(actor, resolve(actor, id)) : "Missing task"
+  });
   const ability = async (id, owned) => ({
     ...entry(actor, ABILITIES, id), open: owned && !toggled.has(id),
     description: await describe(actor, resolve(actor, id))
   });
   const available = (agenda?.system.abilities ?? []).filter(id => resolve(actor, id) && !holds(actor, ABILITIES, id));
   return {
-    current: agenda ? { id: currentId, name: agenda.name, img: agenda.img } : null,
+    current: agenda ? { id: currentId, name: agenda.name, img: agenda.img, personal: isCustom(actor, currentId) } : null,
     missing: currentId !== NONE && !agenda,
-    tasks: [...task(PLAIN, false), ...task(BOLD, true)],
+    tasks: await Promise.all([...ids(actor, PLAIN).map(id => task(PLAIN, id, false)), ...ids(actor, BOLD).map(id => task(BOLD, id, true))]),
     abilities: await Promise.all(ids(actor, ABILITIES).map(id => ability(id, true))),
     available: await Promise.all(available.map(id => ability(id, false)))
   };
@@ -86,7 +86,7 @@ export async function createAgendaItem(actor, type) {
   }
   const before = new Set(actor.items.keys());
   await setAgenda(actor, { type, name: "New agenda", system: { agendaName: "New agenda" } });
-  if (!before.has(actor.system.currentAgenda)) actor.items.get(actor.system.currentAgenda)?.sheet.render(true);
+  if (!before.has(actor.system.currentAgenda)) await openItem(actor.items.get(actor.system.currentAgenda));
 }
 
 /** Keep the two task lists right however a personal copy is edited. */
