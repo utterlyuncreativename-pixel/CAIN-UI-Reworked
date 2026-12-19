@@ -16,7 +16,7 @@ function plainName(text) {
 }
 
 /**
- * Everything an agenda, blasphemy or sin mark offers, as the vanilla windows list it.
+ * Everything an agenda, blasphemy, sin mark or bond offers, as the vanilla windows list it.
  * Where the character has its own version of an entry, that version is shown.
  */
 async function contents(item, actor) {
@@ -45,6 +45,12 @@ async function contents(item, actor) {
   } else if (item.type === "sinMark") {
     const written = actor?.items.filter(own => own.type === "sinMarkAbility" && !s.abilities.includes(originId(own)) && isAbilityOf(item, own)) ?? [];
     sections = [{ title: "Abilities", rows: await rows([...s.abilities, ...written.map(own => own.id)]) }];
+  } else if (item.type === "bond") {
+    sections = [
+      { title: "Strictures", rows: s.strictures.map(text => ({ isTask: true, text: Handlebars.escapeExpression(text) })) },
+      { title: "Abilities", rows: await rows(s.abilities, ability => ({ chips: [`Level ${ability.system.bondLevel}`] })) },
+      { title: "High blasphemy", rows: await rows([s.highBlasphemy], power => ({ chips: powerChips(power) })) }
+    ];
   }
   return sections.filter(section => section.rows.length);
 }

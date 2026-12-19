@@ -16,6 +16,10 @@ export function belongsTo(blasphemy, power) {
     || foundry.utils.getProperty(power, PARENT) === originId(blasphemy);
 }
 
+/** The bond that gives a power, if this character has it. */
+const bondOf = (actor, power) => (actor.system.bonds ?? []).map(({ bondId }) => resolve(actor, bondId))
+  .find(bond => bond?.system.highBlasphemy === originId(power));
+
 const ownedPowers = actor => ids(actor, POWERS).map(id => ({ id, item: resolve(actor, id) }));
 
 /** Powers that can spend bursts, for the psyche burst dialog. */
@@ -30,10 +34,11 @@ export async function blasphemyContext(actor, toggled) {
   const powerEntry = async (id, owned) => {
     const item = resolve(actor, id);
     const s = item?.system ?? {};
+    const bond = owned && item && bondOf(actor, item);
     return {
       ...entry(actor, POWERS, id), open: owned && toggled.has(id), passive: !!s.isPassive,
       usesBurst: !!(s.psycheBurstCost || s.psycheBurstNoCost || s.psycheBurstMultCost),
-      chips: item ? powerChips(item) : [],
+      chips: item ? [...(bond ? [`Bond: ${bond.name}`] : []), ...powerChips(item)] : [],
       keywords: (s.keywords ?? []).join(", "), description: await describe(actor, item)
     };
   };

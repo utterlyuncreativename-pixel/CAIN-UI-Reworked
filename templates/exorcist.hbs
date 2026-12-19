@@ -104,6 +104,23 @@
         {{#if equipment.records.length}}{{> castleRecordGroup equipment}}{{/if}}
       </div>
       <div class="tab" data-group="primary" data-tab="dossier">
+        <div class="castle-panel"><h2>Bonds</h2>
+          {{#unless bonds.list.length}}<p class="castle-empty">No bonds yet.</p>{{/unless}}
+          {{#if editable}}{{#if bonds.addable.length}}<details class="castle-entry castle-available" data-entry="available-bonds" data-start="closed" {{#if bonds.addableOpen}}open{{/if}}><summary><span>Add a bond ({{bonds.addable.length}} available)</span></summary>
+            {{#each bonds.addable}}<div class="castle-task"><span>{{name}}</span><span class="castle-item-controls"><button type="button" data-link-details="{{id}}" data-tooltip="Details" aria-label="Details of {{name}}"><i class="fas fa-magnifying-glass"></i></button><button type="button" data-add="{{id}}" aria-label="Add {{name}}">Add</button></span></div>{{/each}}
+          </details>{{/if}}{{/if}}
+        </div>
+        {{#each bonds.list}}<div class="castle-panel castle-blasphemy castle-bond {{#if active}}is-active{{/if}}">
+          <div class="castle-agenda-name">{{#if img}}<img src="{{img}}" alt="">{{/if}}<strong>{{name}}{{#if virtue}} <small>{{virtue}}</small>{{/if}}</strong>
+            <span class="castle-bond-level"><small>Level {{level}}</small><span class="castle-pips dot">{{#each pips}}<button type="button" class="castle-pip {{#if on}}is-on{{/if}}" data-bond="{{../id}}" data-bond-pip="{{n}}" aria-label="{{../name}} level {{n}}" {{#unless @root.editMode}}disabled{{/unless}}></button>{{/each}}</span></span>
+            {{#if @root.editable}}<span class="castle-item-controls">{{#unless missing}}<button type="button" data-bond-active="{{id}}" data-tooltip="{{#if active}}Stop bonding{{else}}Bond with this virtue for the mission{{/if}}">{{#if active}}Bonding{{else}}Bond{{/if}}</button><button type="button" data-link-details="{{id}}" data-tooltip="Details" aria-label="Details of {{name}}"><i class="fas fa-magnifying-glass"></i></button>{{/unless}}<button type="button" data-bond-remove="{{id}}" data-tooltip="Remove" aria-label="Remove {{name}}"><i class="fas fa-trash"></i></button></span>{{/if}}</div>
+          {{#if strictures.length}}<div class="castle-strictures"><h3>Strictures</h3><ul>{{#each strictures}}<li>{{this}}</li>{{/each}}</ul></div>{{/if}}
+          {{#if active}}{{#if @root.editable}}<div class="castle-psyche-actions"><button type="button" data-bond-break data-tooltip="Ignore a stricture for one action roll"><i class="fas fa-link-slash"></i> Ignore stricture (1d3 stress)</button><button type="button" data-bond-survived="{{id}}" data-tooltip="{{#if isMax}}Already at the highest level{{else}}Raises the bond by one level and ends the bonding{{/if}}" {{#if isMax}}disabled{{/if}}><i class="fas fa-flag-checkered"></i> Mission survived</button></div>{{/if}}{{/if}}
+          {{#each unlocked}}<details class="castle-entry" data-entry="{{id}}" data-start="open" {{#if open}}open{{/if}}><summary><span>{{name}}</span>{{#if cost}}<span class="castle-chips"><span class="castle-chip">{{cost}}</span></span>{{/if}}{{#if @root.editable}}{{#if cost}}<button type="button" class="castle-use" data-bond-use="{{id}}" data-tooltip="Spend the bursts and use" aria-label="Use {{name}}"><i class="fas fa-bolt"></i></button>{{/if}}<span class="castle-item-controls"><button type="button" data-bond-chat="{{id}}" data-tooltip="Send to chat" aria-label="Send {{name}} to chat"><i class="fas fa-comment"></i></button></span>{{/if}}</summary><div class="castle-entry-text">{{{description}}}</div></details>{{/each}}
+          {{#if locked.length}}<details class="castle-entry castle-available" data-entry="locked-{{id}}" data-start="closed" {{#if lockedOpen}}open{{/if}}><summary><span>Locked ({{locked.length}})</span></summary>
+            {{#each locked}}<details class="castle-entry is-available"><summary><span>{{name}}</span><span class="castle-chips"><span class="castle-chip">Level {{level}}</span></span></summary><div class="castle-entry-text">{{{description}}}</div></details>{{/each}}
+          </details>{{/if}}
+        </div>{{/each}}
         <div class="castle-panel"><h2>Personal dossier</h2>
           <div class="castle-dossier-top">
             <div class="castle-vitals">{{#each vitals}}<label><span>{{label}}</span><input type="text" name="system.{{key}}" value="{{value}}" {{#unless @root.editable}}disabled{{/unless}}></label>{{/each}}</div>

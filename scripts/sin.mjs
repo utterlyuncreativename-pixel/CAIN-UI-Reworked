@@ -108,7 +108,7 @@ export async function clearMarks(actor) {
   await deleteCopies(actor, removed);
 }
 
-const roll = async formula => {
+export const roll = async formula => {
   const result = new Roll(formula);
   await result.evaluate();
   return result;
@@ -120,7 +120,7 @@ const rollCard = (actor, rolls, content) =>
 
 // A second click while dice are being rolled could hand out the same ability twice.
 const rolling = new Set();
-async function once(actor, fn) {
+export async function once(actor, fn) {
   if (rolling.has(actor.uuid)) return;
   rolling.add(actor.uuid);
   try { await fn(); } finally { rolling.delete(actor.uuid); }

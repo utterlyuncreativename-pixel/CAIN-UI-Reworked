@@ -141,6 +141,15 @@
 .cain-castle .castle-mark-look>span{font:10px monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--castle-muted);}
 .cain-castle .castle-form .castle-clear{display:block;margin:10px 0 0 auto;}
 .cain-castle .castle-form .castle-item-controls button:disabled{opacity:.45;}
+/* Bonds. Strictures only apply while bonding, so they are dimmed otherwise. */
+.cain-castle .castle-bond.is-active{border-color:#a43535;}
+.cain-castle .castle-bond.is-active [data-bond-active]{background:#782424;border-color:#a43535;}
+.cain-castle .castle-bond-level{flex:none;display:flex;align-items:center;gap:8px;white-space:nowrap;}
+.cain-castle .castle-bond-level .castle-pips{margin:0;flex-wrap:nowrap;}
+.cain-castle .castle-strictures{margin-bottom:8px;padding:6px 10px;border-left:3px solid #514a40;opacity:.65;}
+.cain-castle .castle-bond.is-active .castle-strictures{border-color:#a43535;opacity:1;}
+.cain-castle .castle-strictures h3{margin:0 0 3px;}
+.cain-castle .castle-strictures ul{margin:0;padding-left:18px;}
 /* Window for editing a power, ability or task. */
 .cain-castle .castle-item-head{display:flex;align-items:center;gap:10px;font-size:18px;}
 .cain-castle .castle-item-head img{flex:0 0 48px;width:48px;height:48px;object-fit:contain;border:1px solid #514a40;background:#242526;}

@@ -6,12 +6,13 @@ import {chatContent,toChat} from "./text.mjs";
 import {ABILITIES,AGENDA_TYPES,BOLD,PLAIN,agendaContext,attachAgendaItem,createAgendaItem,registerAgendaHooks,removeAgenda} from "./agenda.mjs";
 import {BLASPHEMIES,BLASPHEMY_TYPES,POWERS,attachBlasphemyItem,blasphemyContext,createBlasphemyItem,removeBlasphemy} from "./blasphemy.mjs";
 import {AFFLICTIONS,MARKS,MARK_ABILITIES,SIN_TYPES,attachSinItem,clearMarks,createSinItem,evolveMark,removeMark,rollMark,rollResist,rollSin,sinContext} from "./sin.mjs";
+import {BOND_TYPES,attachBond,bondAbilityToChat,bondContext,breakStricture,removeBond,setBondLevel,surviveMission,toggleActiveBond,useBondAbility} from "./bonds.mjs";
 import {usePsycheBurst} from "./burst-dialog.mjs";
 import {registerItemWindow,showDetails} from "./item-window.mjs";
 const ID = "cain-castle";
 // Actor fields whose ids the sheet's buttons may edit or remove.
 const LINK_FIELDS = ["currentAgenda",PLAIN,BOLD,ABILITIES,BLASPHEMIES,POWERS,AFFLICTIONS,MARKS,MARK_ABILITIES];
-const attachers = [[AGENDA_TYPES,attachAgendaItem],[BLASPHEMY_TYPES,attachBlasphemyItem],[SIN_TYPES,attachSinItem]];
+const attachers = [[AGENDA_TYPES,attachAgendaItem],[BLASPHEMY_TYPES,attachBlasphemyItem],[SIN_TYPES,attachSinItem],[BOND_TYPES,attachBond]];
 const attacherOf = type => attachers.find(([types])=>types.includes(type))?.[1];
 const TEMPLATE = `modules/${ID}/templates/exorcist.hbs`;
 const groups = [
@@ -128,7 +129,7 @@ Hooks.once("init", () => {
       async _onDropItemCreate(itemData,event){
         const data=itemData instanceof Array?itemData:[itemData];
         const supported=data.filter(d=>d.type==="item"),linked=data.filter(d=>attacherOf(d.type));
-        if(supported.length+linked.length<data.length)ui.notifications.warn("This sheet cannot take bonds or domains yet. Use the original CAIN sheet for the rest.");
+        if(supported.length+linked.length<data.length)ui.notifications.warn("This sheet has no place for some of these items. Bond abilities come with their bond.");
         for(const d of linked)await attacherOf(d.type)(this.actor,d);
         const last=this._castleLastSort();
         return supported.length?super._onDropItemCreate(supported.map((d,i)=>({...withOurWindow(d),sort:last+(i+1)*CONST.SORT_INTEGER_DENSITY})),event):[];
@@ -166,6 +167,7 @@ Hooks.once("init", () => {
           overviewGroups:["hooks","talismans"].map(id=>makeGroup(this.actor,id)),
           blasphemy:await blasphemyContext(this.actor,this._castleToggled??=new Set()),bursts:number(s.psycheBurst.value),blasphemies:makeGroup(this.actor,"blasphemies"),
           sin:await sinContext(this.actor,this._castleToggled),afflictionNotes:makeGroup(this.actor,"afflictions"),sinMarkNotes:makeGroup(this.actor,"sinMarks"),sinMarkCount:s.sinMarks.length,
+          bonds:await bondContext(this.actor,this._castleToggled),
           agenda:await agendaContext(this.actor,this._castleToggled),agendas:makeGroup(this.actor,"agendas"),equipment:makeGroup(this.actor,"equipment"),
           gear:this.actor.items.filter(i=>i.type==="item").sort((a,b)=>a.sort-b.sort).map(i=>({id:i.id,name:i.name,img:i.img,
             type:i.system.type,scrip:i.system.scripValue,kit:i.system.kitPoint,quantity:i.system.quantity>1?i.system.quantity:null}))
@@ -217,6 +219,17 @@ Hooks.once("init", () => {
         });
         act("[data-agenda-remove]",()=>removeAgenda(this.actor));
         act("[data-blasphemy-remove]",el=>removeBlasphemy(this.actor,el.dataset.blasphemyRemove));
+        act("[data-bond-pip]",async el=>{
+          if(!this._castleEdit)return;
+          const id=el.dataset.bond,n=number(el.dataset.bondPip),bond=this.actor.system.bonds.find(b=>b.bondId===id);
+          if(bond)await setBondLevel(this.actor,id,n===bond.currentLevel?n-1:n);
+        });
+        act("[data-bond-remove]",el=>removeBond(this.actor,el.dataset.bondRemove));
+        act("[data-bond-active]",el=>toggleActiveBond(this.actor,el.dataset.bondActive));
+        act("[data-bond-survived]",el=>surviveMission(this.actor,el.dataset.bondSurvived));
+        act("[data-bond-break]",()=>breakStricture(this.actor));
+        act("[data-bond-chat]",el=>bondAbilityToChat(this.actor,el.dataset.bondChat));
+        act("[data-bond-use]",el=>useBondAbility(this.actor,el.dataset.bondUse));
         act("[data-mark-remove]",el=>removeMark(this.actor,el.dataset.markRemove));
         act("[data-mark-evolve]",el=>evolveMark(this.actor,el.dataset.markEvolve));
         act("[data-mark-roll]",()=>rollMark(this.actor));
