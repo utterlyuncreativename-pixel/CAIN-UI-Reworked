@@ -106,6 +106,20 @@
 .cain-castle .castle-gear-row>span:nth-child(4),.cain-castle .castle-gear-row>span:nth-child(5){text-align:center;}
 .cain-castle .castle-item-controls{display:flex;gap:4px;justify-content:flex-end;}
 .cain-castle .castle-form .castle-item-controls button{padding:4px 7px;font-size:12px;}
+/* Agenda: linked tasks and abilities. */
+.cain-castle .castle-agenda-name{display:flex;align-items:center;gap:10px;font-size:18px;}
+.cain-castle .castle-agenda-name img{width:40px;height:40px;object-fit:contain;border:0;}
+.cain-castle .castle-agenda-name .castle-item-controls,.cain-castle .castle-task .castle-item-controls,.cain-castle .castle-entry .castle-item-controls{flex:none;align-items:center;margin-left:auto;}
+.cain-castle .castle-task{display:flex;align-items:center;gap:10px;min-height:34px;padding:3px 4px;border-bottom:1px solid #403b34;}
+.cain-castle .castle-task.is-bold>span:first-child{font-weight:bold;}
+.cain-castle .castle-entry{border-bottom:1px solid #403b34;}
+.cain-castle .castle-entry summary{display:flex;align-items:center;gap:8px;min-height:34px;padding:3px 4px;cursor:pointer;font-weight:bold;}
+.cain-castle .castle-entry summary::before{content:"\25B8";color:var(--castle-muted);}
+.cain-castle .castle-entry[open]>summary::before{content:"\25BE";}
+.cain-castle .castle-entry.is-available summary{font-weight:normal;}
+.cain-castle .castle-entry-text{padding:0 4px 8px 20px;color:#c9c1b6;overflow-wrap:anywhere;}
+.cain-castle .castle-personal{color:var(--castle-muted);font-size:11px;margin-right:4px;}
+.cain-castle .castle-entry + .castle-search{margin-top:10px;}
 /* Dossier: compact vitals beside appearance, biography editor below. */
 .cain-castle .castle-dossier-top{display:grid;grid-template-columns:190px minmax(0,1fr);gap:14px;}
 .cain-castle .castle-vitals{display:grid;gap:5px;align-content:start;}
@@ -121,8 +135,8 @@
 /* The CAIN system forces a white toolbar with !important. In v13+ a system layer's !important
    always beats a module's, so darken the toolbar with a filter instead of colours. */
 .cain-castle .castle-biography .editor-menu{filter:invert(.88) sepia(.2);}
-.cain-castle .castle-biography :is(a.inline-roll,a.content-link){background:#302725;border:1px solid #665d4f;color:var(--castle-ink);}
-.cain-castle .castle-biography :is(a.inline-roll,a.content-link)>i{color:var(--castle-muted);}
+.cain-castle .castle-body :is(a.inline-roll,a.content-link){background:#302725;border:1px solid #665d4f;color:var(--castle-ink);}
+.cain-castle .castle-body :is(a.inline-roll,a.content-link)>i{color:var(--castle-muted);}
 .cain-castle .castle-footer{border-top:1px solid #782424;padding-top:8px;margin-top:auto;}
 @media(max-width:650px){.cain-castle .castle-header{grid-template-columns:95px 1fr;}.cain-castle .castle-portrait{width:95px;height:115px;}.cain-castle .castle-cat{grid-column:1/-1;}.cain-castle .castle-cats{grid-template-columns:repeat(8,1fr);}.cain-castle .castle-resources{grid-template-columns:repeat(3,1fr);}.cain-castle .castle-grid{grid-template-columns:1fr;}}
 
