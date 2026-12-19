@@ -5,7 +5,6 @@ import { once } from "./sin.mjs";
 import { describe, toChat } from "./text.mjs";
 
 const escape = text => Handlebars.escapeExpression(text);
-const REST_DICE = 2;
 
 /** XP and advances after gaining some XP, or null when the advances would not fit. */
 function afterGain(actor, gained) {
@@ -99,22 +98,4 @@ export const endSession = actor => once(actor, async () => {
   const { xp, advancements } = actor.system;
   await toChat(actor, `<h3>End of session</h3><ul>${result.answers.map(([label, amount]) => `<li>${label}: ${amount} XP</li>`).join("")}</ul>
     <p><strong>${summary}</strong></p><p>XP ${xp.value}/${xp.max}, advances ${advancements.value}/${advancements.max}</p>`);
-});
-
-export const restDice = actor => REST_DICE + (actor.system.restDiceModifier || 0);
-
-export const rollRest = actor => once(actor, async () => {
-  const dice = restDice(actor);
-  if (dice < 1) {
-    ui.notifications.warn(`${actor.name} has no rest dice: the modifier is ${actor.system.restDiceModifier}.`);
-    return;
-  }
-  const roll = await new Roll(`${dice}d3`).evaluate();
-  await roll.toMessage({
-    speaker: ChatMessage.getSpeaker({ actor }),
-    flavor: `<h3>Rest: ${roll.dice[0].results.map(die => die.result).join(", ")}</h3>
-      <p>Exorcists rest as a group, and pressure rises by 1. Assign each die to one of these. The same one may be picked twice.</p>
-      <ul><li>Regain that many psyche bursts</li><li>Recover that much stress</li><li>Erase that many slashes on a hook</li></ul>
-      <p>Resting also ends or resets some powers and abilities.</p>`
-  });
 });

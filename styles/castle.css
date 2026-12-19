@@ -226,4 +226,4 @@
 .castle-roll-dialog .castle-burst-count button{flex:none;width:auto;height:30px;min-height:0;padding:2px 14px;color:var(--castle-ink);background:#151617;border:1px solid #514a40;border-radius:3px;}
 .castle-roll-dialog .castle-burst-count button:hover{border-color:#b59e83;}
 .castle-roll-dialog .castle-fields :is(option,optgroup){color:var(--castle-ink);background:#242526;}
-.castle-roll-dialog .form-footer button:is([data-action=use],[data-action=award]){background:#782424;border-color:#a43535;}
+.castle-roll-dialog .form-footer button:is([data-action=use],[data-action=award],[data-action=apply]){background:#782424;border-color:#a43535;}
