@@ -1,91 +1,94 @@
-<form class="castle-form" autocomplete="off">
-  <div class="castle-mast"><span>CAIN / CASTLE</span><span class="castle-classified">RESTRICTED PERSONNEL RECORD</span>{{#if editable}}<button type="button" data-edit-toggle title="Toggle configuration"><i class="fas fa-pen"></i> {{#if editMode}}Done{{else}}Edit{{/if}}</button>{{/if}}</div>
-  <header class="castle-header">
-    <img class="castle-portrait" src="{{actor.img}}" data-edit="img" title="{{actor.name}}" />
-    <div class="castle-identity"><div class="castle-kicker">REGISTERED EXORCIST</div>
-      {{#if editMode}}<input name="name" value="{{actor.name}}" aria-label="Character name">{{else}}<h1>{{actor.name}}</h1>{{/if}}
-      <div class="castle-id-grid">
-        <label>XID</label>{{#if editMode}}<input name="system.XID" value="{{system.XID}}">{{else}}<span>{{system.XID}}</span>{{/if}}
-        <label>AGENDA</label>{{#if editMode}}<input name="system.agenda" value="{{system.agenda}}">{{else}}<span>{{system.agenda}}</span>{{/if}}
-        <label>BLASPHEMY</label>{{#if editMode}}<input name="system.blasphemy" value="{{system.blasphemy}}">{{else}}<span>{{system.blasphemy}}</span>{{/if}}
-      </div>
-    </div>
-    <div class="castle-cat"><h2>CAT</h2><small>CATEGORY RATING SYSTEM</small><div class="castle-cats">{{#each cats}}<button type="button" class="castle-cat-pip {{#if on}}is-on{{/if}}" data-cat="{{value}}" {{#unless @root.editMode}}disabled{{/unless}} title="CAT {{label}}">{{label}}</button>{{/each}}</div></div>
-  </header>
-  <div class="castle-resources">
-    <div class="castle-resource"><div class="castle-resource-head">PSYCHE</div><button type="button" class="castle-psyche" data-roll-skill="psyche" data-tooltip="{{psycheTooltip}}" aria-label="Roll Psyche">{{psyche}}D</button></div>
+<form class="castle-form castle-sheet" autocomplete="off">
+  <aside class="castle-rail">
+    <div class="castle-rating castle-cat"><span>CAT</span>{{#if editMode}}<select data-cat aria-label="Category rating">{{#each cats}}<option value="{{value}}" {{#if on}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{else}}<strong>{{cat}}</strong>{{/if}}<small>Category rating system</small></div>
+    <div class="castle-rating"><span>Psyche</span><strong>{{psyche}}D</strong></div>
     {{#each resources}}<div class="castle-resource castle-resource-{{key}}"><div class="castle-resource-head">{{label}} <small>{{value}}/{{max}}</small></div><div class="castle-pips {{kind}}">{{#each segments}}<button type="button" class="castle-pip {{#if on}}is-on{{/if}}" data-resource-pip="{{../key}}" data-n="{{n}}" aria-label="{{../label}} {{n}}" {{#unless @root.editable}}disabled{{/unless}}></button>{{/each}}</div>{{#if @root.editMode}}<label class="castle-max">Max <input type="number" data-resource-max="{{key}}" value="{{max}}" min="{{min}}" max="{{cap}}"></label>{{/if}}</div>{{/each}}
+  </aside>
+  <div class="castle-main">
+    <div class="castle-head">
+      <nav class="castle-tabs tabs" data-group="primary">
+        <a class="item" data-tab="overview"><i class="fas fa-eye"></i> Overview</a><a class="item" data-tab="blasphemy"><i class="fas fa-fire"></i> Blasphemy</a><a class="item" data-tab="agenda"><i class="fas fa-scroll"></i> Agenda</a><a class="item" data-tab="equipment"><i class="fas fa-briefcase"></i> Equipment</a><a class="item" data-tab="dossier"><i class="fas fa-folder"></i> Dossier</a>
+      </nav>
+      {{#if editable}}<button type="button" data-edit-toggle data-tooltip="{{#if editMode}}Finish editing{{else}}Edit the character{{/if}}" aria-label="{{#if editMode}}Finish editing{{else}}Edit the character{{/if}}"><i class="fas {{#if editMode}}fa-check{{else}}fa-pen{{/if}}"></i></button>{{/if}}
+    </div>
+    <section class="castle-body">
+      <div class="tab" data-group="primary" data-tab="overview">
+        <header class="castle-header">
+          <img class="castle-portrait" src="{{actor.img}}" data-edit="img" title="{{actor.name}}" />
+          <div class="castle-identity"><div class="castle-kicker">REGISTERED EXORCIST</div>
+            {{#if editMode}}<input name="name" value="{{actor.name}}" aria-label="Character name">{{else}}<h1>{{actor.name}}</h1>{{/if}}
+            <div class="castle-id-grid">
+              <label>XID</label>{{#if editMode}}<input name="system.XID" value="{{system.XID}}">{{else}}<span>{{system.XID}}</span>{{/if}}
+              <label>AGENDA</label>{{#if editMode}}<input name="system.agenda" value="{{system.agenda}}">{{else}}<span>{{system.agenda}}</span>{{/if}}
+              <label>BLASPHEMY</label>{{#if editMode}}<input name="system.blasphemy" value="{{system.blasphemy}}">{{else}}<span>{{system.blasphemy}}</span>{{/if}}
+            </div>
+          </div>
+        </header>
+        <div class="castle-grid">
+          <div class="castle-panel"><h2>Registered skills</h2><div class="castle-skill-list">{{#each skills}}<div class="castle-skill"><button type="button" data-roll-skill="{{key}}" data-tooltip="{{tooltip}}">{{label}}</button><div class="castle-pips dot">{{#each segments}}<button type="button" class="castle-pip {{#if on}}is-on{{/if}}" data-skill-pip="{{../key}}" data-n="{{n}}" aria-label="{{../label}} {{n}}" {{#unless @root.editMode}}disabled{{/unless}}></button>{{/each}}{{#if @root.editMode}}{{#if (eq value 3)}}<button type="button" class="castle-pip castle-extra-rank" data-skill-pip="{{key}}" data-n="4" title="Optional fourth rank"></button>{{/if}}{{/if}}</div></div>{{/each}}</div>
+          </div>
+          <div class="castle-side"><div class="castle-panel"><h2>Advancement</h2>{{#each advancement}}<div class="castle-adv"><span>{{label}} <small>{{value}}/{{max}}</small></span><div class="castle-pips dot">{{#each segments}}<button type="button" class="castle-pip {{#if on}}is-on{{/if}}" data-resource-pip="{{../key}}" data-n="{{n}}" {{#unless @root.editable}}disabled{{/unless}} aria-label="{{../label}} {{n}}"></button>{{/each}}</div>{{#if @root.editMode}}<label class="castle-max">Max <input type="number" data-resource-max="{{key}}" value="{{max}}" min="{{min}}" max="{{cap}}"></label>{{/if}}</div>{{/each}}</div>
+          {{#each overviewGroups}}{{> castleRecordGroup this}}{{/each}}</div>
+        </div>
+      </div>
+      <div class="tab" data-group="primary" data-tab="blasphemy">
+        <div class="castle-panel"><h2>Blasphemies {{#if editable}}<button type="button" class="castle-add" data-create="blasphemy" data-tooltip="Write a new blasphemy" aria-label="Write a new blasphemy">+</button>{{/if}}</h2>
+          {{#if editable}}<div class="castle-psyche-actions"><button type="button" data-roll-skill="psyche"><i class="fas fa-dice"></i> Roll Psyche ({{psyche}}D)</button><button type="button" data-use-burst><i class="fas fa-bolt"></i> Use psyche burst ({{bursts}} left)</button></div>
+          {{> castleItemSearch type="blasphemy" placeholder="Search world blasphemies, or drag one onto the sheet"}}{{/if}}
+          {{#unless blasphemy.list.length}}<p class="castle-empty">No blasphemy yet.</p>{{/unless}}
+        </div>
+        {{#each blasphemy.list}}<div class="castle-panel castle-blasphemy">
+          <div class="castle-agenda-name">{{#if img}}<img src="{{img}}" alt="">{{/if}}<strong>{{name}}</strong>{{#if @root.editable}}<span class="castle-item-controls"><button type="button" data-create="blasphemyPower" data-parent="{{id}}" data-tooltip="Write a new power" aria-label="Write a new power for {{name}}"><i class="fas fa-plus"></i></button>{{#unless missing}}{{#if personal}}<button type="button" data-link-edit data-field="{{field}}" data-link="{{id}}" data-tooltip="Details, name and image" aria-label="Open {{name}}"><i class="fas fa-pen"></i></button>{{else}}<button type="button" data-link-details="{{id}}" data-tooltip="Details" aria-label="Details of {{name}}"><i class="fas fa-list"></i></button>{{/if}}{{/unless}}<button type="button" data-blasphemy-remove="{{id}}" data-tooltip="Remove" aria-label="Remove {{name}}"><i class="fas fa-trash"></i></button></span>{{/if}}</div>
+          {{#each powers}}{{> castlePower this}}{{else}}<p class="castle-empty">No powers yet.</p>{{/each}}
+          {{#if @root.editable}}{{#if available.length}}<details class="castle-entry castle-available" data-entry="available-{{id}}" data-start="closed" {{#if availableOpen}}open{{/if}}><summary><span>Add powers ({{available.length}} available)</span></summary>
+            {{#each available}}<details class="castle-entry is-available"><summary><span>{{name}}</span>{{> castlePowerChips this}}<span class="castle-item-controls"><button type="button" data-add="{{id}}" aria-label="Add {{name}}">Add</button></span></summary><div class="castle-entry-text">{{#if keywords}}<small>{{keywords}}</small>{{/if}}<div>{{{description}}}</div></div></details>{{/each}}
+          </details>{{/if}}{{/if}}
+        </div>{{/each}}
+        <div class="castle-panel"><h2>Other powers {{#if editable}}<button type="button" class="castle-add" data-create="blasphemyPower" data-tooltip="Write a new power" aria-label="Write a new power">+</button>{{/if}}</h2>
+          {{#each blasphemy.other}}{{> castlePower this}}{{else}}<p class="castle-empty">No powers outside your blasphemies.</p>{{/each}}
+          {{#if editable}}{{> castleItemSearch type="blasphemyPower" placeholder="Search all powers"}}{{/if}}
+        </div>
+        {{#if blasphemies.records.length}}{{> castleRecordGroup blasphemies}}{{/if}}
+      </div>
+      <div class="tab" data-group="primary" data-tab="agenda">
+        <div class="castle-panel"><h2>Agenda {{#if editable}}<button type="button" class="castle-add" data-create="agenda" data-tooltip="Write a new agenda" aria-label="Write a new agenda">+</button>{{/if}}</h2>
+          {{#if editable}}{{> castleItemSearch type="agenda" placeholder="Search world agendas, or drag one onto the sheet"}}{{/if}}
+          {{#with agenda.current}}<div class="castle-agenda-name"><img src="{{img}}" alt=""><strong>{{name}}</strong>{{#if @root.editable}}<span class="castle-item-controls">{{#if personal}}<button type="button" data-link-edit data-field="currentAgenda" data-link="{{id}}" data-tooltip="Details, name and image" aria-label="Open {{name}}"><i class="fas fa-pen"></i></button>{{else}}<button type="button" data-link-details="{{id}}" data-tooltip="Details" aria-label="Details of {{name}}"><i class="fas fa-list"></i></button>{{/if}}<button type="button" data-agenda-remove data-tooltip="Remove" aria-label="Remove {{name}}"><i class="fas fa-trash"></i></button></span>{{/if}}</div>
+          {{else}}{{#if agenda.missing}}<div class="castle-agenda-name"><strong>Missing agenda</strong>{{#if editable}}<span class="castle-item-controls"><button type="button" data-agenda-remove aria-label="Remove the missing agenda"><i class="fas fa-trash"></i></button></span>{{/if}}</div>{{else}}<p class="castle-empty">No agenda yet.</p>{{/if}}{{/with}}
+        </div>
+        <div class="castle-panel"><h2>Tasks {{#if editable}}<button type="button" class="castle-add" data-create="agendaTask" data-tooltip="Write a new task" aria-label="Write a new task">+</button>{{/if}}</h2>
+          {{#each agenda.tasks}}<div class="castle-task {{#if bold}}is-bold{{/if}}"><div class="castle-task-text">{{{text}}}</div>{{> castleLinkControls this}}</div>{{else}}<p class="castle-empty">No tasks yet. An agenda brings its own.</p>{{/each}}
+        </div>
+        <div class="castle-panel"><h2>Abilities {{#if editable}}<button type="button" class="castle-add" data-create="agendaAbility" data-tooltip="Write a new ability" aria-label="Write a new ability">+</button>{{/if}}</h2>
+          {{#each agenda.abilities}}<details class="castle-entry" data-entry="{{id}}" data-start="open" {{#if open}}open{{/if}}><summary><span>{{name}}</span>{{> castleLinkControls this}}</summary><div class="castle-entry-text">{{{description}}}</div></details>{{else}}<p class="castle-empty">No abilities yet.</p>{{/each}}
+          {{#if editable}}{{#if agenda.available.length}}<h3>Available from {{agenda.current.name}}</h3>
+          {{#each agenda.available}}<details class="castle-entry is-available"><summary><span>{{name}}</span><span class="castle-item-controls"><button type="button" data-add="{{id}}" aria-label="Add {{name}}">Add</button></span></summary><div class="castle-entry-text">{{{description}}}</div></details>{{/each}}{{/if}}
+          {{> castleItemSearch type="agendaAbility" placeholder="Search abilities from other agendas"}}{{/if}}
+        </div>
+        {{#if agendas.records.length}}{{> castleRecordGroup agendas}}{{/if}}
+      </div>
+      <div class="tab" data-group="primary" data-tab="equipment"><div class="castle-panel castle-equipment-head"><h2>Requisition ledger</h2>{{#each kit}}<div class="castle-adv"><span>{{label}} {{value}}/{{max}}</span><div class="castle-pips dot">{{#each segments}}<button type="button" class="castle-pip {{#if on}}is-on{{/if}}" data-resource-pip="{{../key}}" data-n="{{n}}" {{#unless @root.editable}}disabled{{/unless}} aria-label="Kit point {{n}}"></button>{{/each}}</div>{{#if @root.editMode}}<label class="castle-max">Max <input type="number" data-resource-max="{{key}}" value="{{max}}" min="{{min}}" max="{{cap}}"></label>{{/if}}</div>{{/each}}<label class="castle-scrip">Scrip {{#if editable}}<input type="number" name="system.scrip" value="{{system.scrip}}" min="0" max="1000" data-dtype="Number">{{else}}{{system.scrip}}{{/if}}</label></div>
+        <div class="castle-panel castle-gear"><h2>Kit and items {{#if editable}}<button type="button" class="castle-add" data-item-create="item" data-tooltip="Create a new item" aria-label="Create a new item">+</button>{{/if}}</h2>
+          {{#if editable}}{{> castleItemSearch type="item" placeholder="Search world items, or drag one onto the sheet"}}{{/if}}
+          {{#if gear.length}}<div class="castle-gear-row castle-gear-head"><span></span><span>Name</span><span>Type</span><span>Scrip</span><span>Kit</span><span></span></div>{{/if}}
+          {{#each gear}}<div class="castle-gear-row" data-item-id="{{id}}">
+            <img src="{{img}}" alt=""><a data-item-open="{{id}}">{{name}}{{#if quantity}} <small>x{{quantity}}</small>{{/if}}</a><span>{{type}}</span><span>{{scrip}}</span><span>{{kit}}</span>
+            <span class="castle-item-controls">{{#if @root.editable}}<button type="button" data-item-chat="{{id}}" data-tooltip="Send to chat" aria-label="Send {{name}} to chat"><i class="fas fa-comment"></i></button><button type="button" data-item-delete="{{id}}" data-tooltip="Delete" aria-label="Delete {{name}}"><i class="fas fa-trash"></i></button>{{/if}}</span>
+          </div>{{else}}<p class="castle-empty">No items yet.</p>{{/each}}
+        </div>
+        {{#if equipment.records.length}}{{> castleRecordGroup equipment}}{{/if}}
+      </div>
+      <div class="tab" data-group="primary" data-tab="dossier">
+        <div class="castle-panel"><h2>Personal dossier</h2>
+          <div class="castle-dossier-top">
+            <div class="castle-vitals">{{#each vitals}}<label><span>{{label}}</span><input type="text" name="system.{{key}}" value="{{value}}" {{#unless @root.editable}}disabled{{/unless}}></label>{{/each}}</div>
+            <label class="castle-appearance"><span>Appearance</span><textarea name="flags.cain-castle.appearance" {{#unless editable}}disabled{{/unless}}>{{appearance}}</textarea></label>
+          </div>
+        </div>
+        <div class="castle-panel castle-rich"><h2>Biography</h2>{{editor enrichedBiography target="system.biography" engine="prosemirror" button=true editable=editable}}</div>
+      </div>
+    </section>
   </div>
-  <nav class="castle-tabs tabs" data-group="primary">
-    <a class="item" data-tab="overview"><i class="fas fa-eye"></i> Overview</a><a class="item" data-tab="blasphemy"><i class="fas fa-fire"></i> Blasphemy</a><a class="item" data-tab="agenda"><i class="fas fa-scroll"></i> Agenda</a><a class="item" data-tab="equipment"><i class="fas fa-briefcase"></i> Equipment</a><a class="item" data-tab="dossier"><i class="fas fa-folder"></i> Dossier</a>
-  </nav>
-  <section class="castle-body">
-    <div class="tab" data-group="primary" data-tab="overview">
-      <div class="castle-grid">
-        <div class="castle-panel"><h2>Registered skills</h2><div class="castle-skill-list">{{#each skills}}<div class="castle-skill"><button type="button" data-roll-skill="{{key}}" data-tooltip="{{tooltip}}">{{label}}</button><div class="castle-pips dot">{{#each segments}}<button type="button" class="castle-pip {{#if on}}is-on{{/if}}" data-skill-pip="{{../key}}" data-n="{{n}}" aria-label="{{../label}} {{n}}" {{#unless @root.editMode}}disabled{{/unless}}></button>{{/each}}{{#if @root.editMode}}{{#if (eq value 3)}}<button type="button" class="castle-pip castle-extra-rank" data-skill-pip="{{key}}" data-n="4" title="Optional fourth rank"></button>{{/if}}{{/if}}</div></div>{{/each}}</div>
-        </div>
-        <div class="castle-side"><div class="castle-panel"><h2>Advancement</h2>{{#each advancement}}<div class="castle-adv"><span>{{label}} <small>{{value}}/{{max}}</small></span><div class="castle-pips dot">{{#each segments}}<button type="button" class="castle-pip {{#if on}}is-on{{/if}}" data-resource-pip="{{../key}}" data-n="{{n}}" {{#unless @root.editable}}disabled{{/unless}} aria-label="{{../label}} {{n}}"></button>{{/each}}</div>{{#if @root.editMode}}<label class="castle-max">Max <input type="number" data-resource-max="{{key}}" value="{{max}}" min="{{min}}" max="{{cap}}"></label>{{/if}}</div>{{/each}}</div>
-        {{#each overviewGroups}}{{> castleRecordGroup this}}{{/each}}</div>
-      </div>
-    </div>
-    <div class="tab" data-group="primary" data-tab="blasphemy">
-      <div class="castle-panel"><h2>Blasphemies {{#if editable}}<button type="button" class="castle-add" data-create="blasphemy" data-tooltip="Write a new blasphemy" aria-label="Write a new blasphemy">+</button>{{/if}}</h2>
-        {{#if editable}}<div class="castle-psyche-actions"><button type="button" data-roll-skill="psyche"><i class="fas fa-dice"></i> Roll Psyche ({{psyche}}D)</button><button type="button" data-use-burst><i class="fas fa-bolt"></i> Use psyche burst ({{bursts}} left)</button></div>
-        {{> castleItemSearch type="blasphemy" placeholder="Search world blasphemies, or drag one onto the sheet"}}{{/if}}
-        {{#unless blasphemy.list.length}}<p class="castle-empty">No blasphemy yet.</p>{{/unless}}
-      </div>
-      {{#each blasphemy.list}}<div class="castle-panel castle-blasphemy">
-        <div class="castle-agenda-name">{{#if img}}<img src="{{img}}" alt="">{{/if}}<strong>{{name}}</strong>{{#if @root.editable}}<span class="castle-item-controls"><button type="button" data-create="blasphemyPower" data-parent="{{id}}" data-tooltip="Write a new power" aria-label="Write a new power for {{name}}"><i class="fas fa-plus"></i></button>{{#unless missing}}{{#if personal}}<button type="button" data-link-edit data-field="{{field}}" data-link="{{id}}" data-tooltip="Details, name and image" aria-label="Open {{name}}"><i class="fas fa-pen"></i></button>{{else}}<button type="button" data-link-details="{{id}}" data-tooltip="Details" aria-label="Details of {{name}}"><i class="fas fa-list"></i></button>{{/if}}{{/unless}}<button type="button" data-blasphemy-remove="{{id}}" data-tooltip="Remove" aria-label="Remove {{name}}"><i class="fas fa-trash"></i></button></span>{{/if}}</div>
-        {{#each powers}}{{> castlePower this}}{{else}}<p class="castle-empty">No powers yet.</p>{{/each}}
-        {{#if @root.editable}}{{#if available.length}}<details class="castle-entry castle-available" data-entry="available-{{id}}" data-start="closed" {{#if availableOpen}}open{{/if}}><summary><span>Add powers ({{available.length}} available)</span></summary>
-          {{#each available}}<details class="castle-entry is-available"><summary><span>{{name}}</span>{{> castlePowerChips this}}<span class="castle-item-controls"><button type="button" data-add="{{id}}" aria-label="Add {{name}}">Add</button></span></summary><div class="castle-entry-text">{{#if keywords}}<small>{{keywords}}</small>{{/if}}<div>{{{description}}}</div></div></details>{{/each}}
-        </details>{{/if}}{{/if}}
-      </div>{{/each}}
-      <div class="castle-panel"><h2>Other powers {{#if editable}}<button type="button" class="castle-add" data-create="blasphemyPower" data-tooltip="Write a new power" aria-label="Write a new power">+</button>{{/if}}</h2>
-        {{#each blasphemy.other}}{{> castlePower this}}{{else}}<p class="castle-empty">No powers outside your blasphemies.</p>{{/each}}
-        {{#if editable}}{{> castleItemSearch type="blasphemyPower" placeholder="Search all powers"}}{{/if}}
-      </div>
-      {{#if blasphemies.records.length}}{{> castleRecordGroup blasphemies}}{{/if}}
-    </div>
-    <div class="tab" data-group="primary" data-tab="agenda">
-      <div class="castle-panel"><h2>Agenda {{#if editable}}<button type="button" class="castle-add" data-create="agenda" data-tooltip="Write a new agenda" aria-label="Write a new agenda">+</button>{{/if}}</h2>
-        {{#if editable}}{{> castleItemSearch type="agenda" placeholder="Search world agendas, or drag one onto the sheet"}}{{/if}}
-        {{#with agenda.current}}<div class="castle-agenda-name"><img src="{{img}}" alt=""><strong>{{name}}</strong>{{#if @root.editable}}<span class="castle-item-controls">{{#if personal}}<button type="button" data-link-edit data-field="currentAgenda" data-link="{{id}}" data-tooltip="Details, name and image" aria-label="Open {{name}}"><i class="fas fa-pen"></i></button>{{else}}<button type="button" data-link-details="{{id}}" data-tooltip="Details" aria-label="Details of {{name}}"><i class="fas fa-list"></i></button>{{/if}}<button type="button" data-agenda-remove data-tooltip="Remove" aria-label="Remove {{name}}"><i class="fas fa-trash"></i></button></span>{{/if}}</div>
-        {{else}}{{#if agenda.missing}}<div class="castle-agenda-name"><strong>Missing agenda</strong>{{#if editable}}<span class="castle-item-controls"><button type="button" data-agenda-remove aria-label="Remove the missing agenda"><i class="fas fa-trash"></i></button></span>{{/if}}</div>{{else}}<p class="castle-empty">No agenda yet.</p>{{/if}}{{/with}}
-      </div>
-      <div class="castle-panel"><h2>Tasks {{#if editable}}<button type="button" class="castle-add" data-create="agendaTask" data-tooltip="Write a new task" aria-label="Write a new task">+</button>{{/if}}</h2>
-        {{#each agenda.tasks}}<div class="castle-task {{#if bold}}is-bold{{/if}}"><div class="castle-task-text">{{{text}}}</div>{{> castleLinkControls this}}</div>{{else}}<p class="castle-empty">No tasks yet. An agenda brings its own.</p>{{/each}}
-      </div>
-      <div class="castle-panel"><h2>Abilities {{#if editable}}<button type="button" class="castle-add" data-create="agendaAbility" data-tooltip="Write a new ability" aria-label="Write a new ability">+</button>{{/if}}</h2>
-        {{#each agenda.abilities}}<details class="castle-entry" data-entry="{{id}}" data-start="open" {{#if open}}open{{/if}}><summary><span>{{name}}</span>{{> castleLinkControls this}}</summary><div class="castle-entry-text">{{{description}}}</div></details>{{else}}<p class="castle-empty">No abilities yet.</p>{{/each}}
-        {{#if editable}}{{#if agenda.available.length}}<h3>Available from {{agenda.current.name}}</h3>
-        {{#each agenda.available}}<details class="castle-entry is-available"><summary><span>{{name}}</span><span class="castle-item-controls"><button type="button" data-add="{{id}}" aria-label="Add {{name}}">Add</button></span></summary><div class="castle-entry-text">{{{description}}}</div></details>{{/each}}{{/if}}
-        {{> castleItemSearch type="agendaAbility" placeholder="Search abilities from other agendas"}}{{/if}}
-      </div>
-      {{#if agendas.records.length}}{{> castleRecordGroup agendas}}{{/if}}
-    </div>
-    <div class="tab" data-group="primary" data-tab="equipment"><div class="castle-panel castle-equipment-head"><h2>Requisition ledger</h2>{{#each kit}}<div class="castle-adv"><span>{{label}} {{value}}/{{max}}</span><div class="castle-pips dot">{{#each segments}}<button type="button" class="castle-pip {{#if on}}is-on{{/if}}" data-resource-pip="{{../key}}" data-n="{{n}}" {{#unless @root.editable}}disabled{{/unless}} aria-label="Kit point {{n}}"></button>{{/each}}</div>{{#if @root.editMode}}<label class="castle-max">Max <input type="number" data-resource-max="{{key}}" value="{{max}}" min="{{min}}" max="{{cap}}"></label>{{/if}}</div>{{/each}}<label class="castle-scrip">Scrip {{#if editable}}<input type="number" name="system.scrip" value="{{system.scrip}}" min="0" max="1000" data-dtype="Number">{{else}}{{system.scrip}}{{/if}}</label></div>
-      <div class="castle-panel castle-gear"><h2>Kit and items {{#if editable}}<button type="button" class="castle-add" data-item-create="item" data-tooltip="Create a new item" aria-label="Create a new item">+</button>{{/if}}</h2>
-        {{#if editable}}{{> castleItemSearch type="item" placeholder="Search world items, or drag one onto the sheet"}}{{/if}}
-        {{#if gear.length}}<div class="castle-gear-row castle-gear-head"><span></span><span>Name</span><span>Type</span><span>Scrip</span><span>Kit</span><span></span></div>{{/if}}
-        {{#each gear}}<div class="castle-gear-row" data-item-id="{{id}}">
-          <img src="{{img}}" alt=""><a data-item-open="{{id}}">{{name}}{{#if quantity}} <small>x{{quantity}}</small>{{/if}}</a><span>{{type}}</span><span>{{scrip}}</span><span>{{kit}}</span>
-          <span class="castle-item-controls">{{#if @root.editable}}<button type="button" data-item-chat="{{id}}" data-tooltip="Send to chat" aria-label="Send {{name}} to chat"><i class="fas fa-comment"></i></button><button type="button" data-item-delete="{{id}}" data-tooltip="Delete" aria-label="Delete {{name}}"><i class="fas fa-trash"></i></button>{{/if}}</span>
-        </div>{{else}}<p class="castle-empty">No items yet.</p>{{/each}}
-      </div>
-      {{#if equipment.records.length}}{{> castleRecordGroup equipment}}{{/if}}
-    </div>
-    <div class="tab" data-group="primary" data-tab="dossier">
-      <div class="castle-panel"><h2>Personal dossier</h2>
-        <div class="castle-dossier-top">
-          <div class="castle-vitals">{{#each vitals}}<label><span>{{label}}</span><input type="text" name="system.{{key}}" value="{{value}}" {{#unless @root.editable}}disabled{{/unless}}></label>{{/each}}</div>
-          <label class="castle-appearance"><span>Appearance</span><textarea name="flags.cain-castle.appearance" {{#unless editable}}disabled{{/unless}}>{{appearance}}</textarea></label>
-        </div>
-      </div>
-      <div class="castle-panel castle-rich"><h2>Biography</h2>{{editor enrichedBiography target="system.biography" engine="prosemirror" button=true editable=editable}}</div>
-    </div>
-  </section>
-  <footer class="castle-footer"><span>CASTLE // INTERNAL USE ONLY</span><span>AS ABOVE, SO BELOW</span></footer>
 </form>
 {{#*inline "castleRecordGroup"}}
 <div class="castle-panel castle-record-group"><h2>{{title}} {{#unless legacy}}{{#if @root.editable}}<button type="button" class="castle-add" data-record-add data-group="{{id}}" title="Add record">+</button>{{/if}}{{/unless}}</h2>

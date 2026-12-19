@@ -48,7 +48,7 @@ Hooks.once("init", () => {
     const coreSheet=Object.getPrototypeOf(CainActorSheet.prototype);
     class CastleExorcistSheet extends CainActorSheet {
       static get defaultOptions(){return foundry.utils.mergeObject(super.defaultOptions,{
-        classes:["cain-castle","sheet","actor"],width:880,height:800,resizable:true,
+        classes:["cain-castle","sheet","actor"],width:960,height:800,resizable:true,
         tabs:[{navSelector:".castle-tabs",contentSelector:".castle-body",initial:"overview"}],
         dragDrop:[{dragSelector:"[data-item-id]",dropSelector:null}]
       });}
@@ -56,7 +56,7 @@ Hooks.once("init", () => {
       _getHeaderButtons(){return coreSheet._getHeaderButtons.call(this);}
       _castleSaveScroll(root){
         this._castleScroll = {};
-        for(const selector of ['.castle-form','.castle-body']){
+        for(const selector of ['.castle-rail','.castle-body']){
           const el=root?.matches?.(selector)?root:root?.querySelector?.(selector);
           if(el)this._castleScroll[selector]=el.scrollTop;
         }
@@ -156,8 +156,9 @@ Hooks.once("init", () => {
         return {...ctx,actor:this.actor,system:s,editable:this.isEditable,enrichedBiography,
           // The CAIN character schema has no appearance field, so it lives in a module flag.
           appearance:this.actor.getFlag(ID,"appearance")??"",vitals:vitalDefs.map(([key,label])=>({key,label,value:s[key]})),
-          editMode:!!this._castleEdit,skills,psyche:s.psyche,psycheTooltip:game.i18n.localize("CAIN.Skill.psyche.description"),resources:resources.filter(r=>!["xp","advancements","kitPoints"].includes(r.key)),
+          editMode:!!this._castleEdit,skills,psyche:s.psyche,resources:resources.filter(r=>!["xp","advancements","kitPoints"].includes(r.key)),
           advancement:resources.filter(r=>["xp","advancements"].includes(r.key)),kit:resources.filter(r=>r.key==="kitPoints"),
+          cat:roman[number(s.CATLEVEL?.value)]??s.CATLEVEL?.value,
           cats:roman.map((label,value)=>({label,value,on:number(s.CATLEVEL?.value)===value})),
           overviewGroups:["hooks","afflictions","sinMarks","talismans"].map(id=>makeGroup(this.actor,id)),
           blasphemy:await blasphemyContext(this.actor,this._castleToggled??=new Set()),bursts:number(s.psycheBurst.value),blasphemies:makeGroup(this.actor,"blasphemies"),
@@ -177,7 +178,7 @@ Hooks.once("init", () => {
         const act=(selector,fn)=>html.on("click",selector,guarded(async ev=>{ev.preventDefault();if(!this.actor.isOwner)return;await fn(ev.currentTarget,ev);}));
         const change=(selector,fn)=>html.on("change",selector,guarded(async ev=>{if(!this.actor.isOwner)return;await fn(ev.currentTarget,ev);}));
         act("[data-edit-toggle]",async()=>{this._castleEdit=!this._castleEdit;this.render(false);});
-        act("[data-cat]",async el=>this.actor.update({"system.CATLEVEL.value":number(el.dataset.cat)}));
+        change("[data-cat]",async el=>this.actor.update({"system.CATLEVEL.value":clamp(el.value,0,roman.length-1)}));
         act("[data-resource-pip]",async el=>{
           const key=el.dataset.resourcePip;if(!resourceDefs.some(r=>r[0]===key))return;
           const n=number(el.dataset.n),current=number(this.actor.system[key].value);
