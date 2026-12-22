@@ -40,11 +40,8 @@
 .cain-castle .castle-form small{color:var(--castle-muted);font-size:11px;}
 .cain-castle .castle-pips{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:6px;}
 .cain-castle .castle-pips .castle-pip{position:relative;width:15px;height:15px;min-width:15px;padding:0;border:1px solid #a99b87;background:#191a1b;flex:0 0 auto;}
-.cain-castle .castle-pips.dot .castle-pip,.cain-castle .castle-pips.star .castle-pip{border-radius:50%;}
+.cain-castle .castle-pips.dot .castle-pip{border-radius:50%;}
 .cain-castle .castle-pips.dot .castle-pip.is-on{background:#d4c5ae;}
-.cain-castle .castle-pips.star .castle-pip:after{content:'✦';color:#7d7061;position:absolute;inset:-3px 0 0;text-align:center;font-size:15px;}
-.cain-castle .castle-pips.star .castle-pip.is-on{background:#782424;border-color:#d4c5ae;}
-.cain-castle .castle-pips.star .castle-pip.is-on:after{color:#e3d4bc;}
 .cain-castle .castle-pips.strike .castle-pip{border-radius:2px;border-color:#766454;}
 /* Struck segments retain the same graphite fill. The blood mark may extend beyond the border. */
 .cain-castle .castle-pips.strike .castle-pip{background:#191a1b;overflow:visible;}
@@ -88,7 +85,28 @@
 .cain-castle .castle-pips.wound .castle-pip.is-fresh::after{animation:castle-bleed .9s ease-out calc((var(--fresh) - 1)*.15s + .2s) backwards;}
 @keyframes castle-tear{from{transform:rotate(-27deg) scaleY(.12) rotate(27deg);}to{transform:rotate(-27deg) scaleY(1) rotate(27deg);}}
 @keyframes castle-bleed{from{clip-path:inset(0 0 45% 0);}to{clip-path:inset(0);}}
-@media (prefers-reduced-motion:reduce){.cain-castle .castle-pips.eye img,.cain-castle .castle-pips.wound .castle-pip.is-fresh::before,.cain-castle .castle-rail .castle-pips .castle-pip.is-fresh::after{animation:none;}}
+/* Burst and Divine Agony: the system's ink art, used as a mask so it takes our colours. */
+.cain-castle .castle-rail .castle-pips:is(.burst,.agony){grid-template-columns:repeat(5,minmax(0,26px));gap:3px 0;}
+.cain-castle .castle-rail .castle-pips.agony{grid-template-columns:repeat(4,minmax(0,32px));gap:3px 0;}
+.cain-castle .castle-pips:is(.burst,.agony) .castle-pip,.cain-castle .castle-pips:is(.burst,.agony) .castle-pip:not(:disabled):hover{width:auto;height:31px;min-width:0;border:0;background:none;}
+.cain-castle .castle-pips.agony .castle-pip,.cain-castle .castle-pips.agony .castle-pip:not(:disabled):hover{height:27px;}
+.cain-castle .castle-pips:is(.burst,.agony) .castle-pip::before,.cain-castle .castle-pips:is(.burst,.agony) .castle-pip::after{position:absolute;inset:0;pointer-events:none;background:#6f6455;mask:var(--art) center / contain no-repeat luminance;}
+.cain-castle .castle-pips:is(.burst,.agony) .castle-pip::before,.cain-castle .castle-pips.burst .castle-pip:is(.is-on,.is-gone)::after,.cain-castle .castle-pips.agony .castle-pip.is-fresh::after{content:'';}
+.cain-castle .castle-pips:is(.burst,.agony) .castle-pip:not(:disabled):hover::before{filter:brightness(1.35);}
+.cain-castle .castle-pips.burst .castle-pip::before{--art:url('../../../systems/cain/assets/psyche/Psyche.png');}
+.cain-castle .castle-pips.burst .castle-pip::after{--art:url('../../../systems/cain/assets/psyche/PsycheAll.png');background:radial-gradient(circle,#fff6e4 0,#d4c5ae 55%);}
+.cain-castle .castle-pips.burst .castle-pip.is-on{filter:drop-shadow(0 0 3px #d4c5ae73);}
+.cain-castle .castle-pips.burst .castle-pip.is-gone::after{opacity:0;animation:castle-flare .45s ease-out calc((var(--fresh) - 1)*.12s) backwards;}
+.cain-castle .castle-pips.burst .castle-pip.is-fresh::after{animation:castle-gather .3s ease-out calc((var(--fresh) - 1)*.12s) backwards;}
+.cain-castle .castle-pips.agony .castle-pip::before,.cain-castle .castle-pips.agony .castle-pip::after{--art:url('../../../systems/cain/assets/items/divine agony.png');mask-size:auto 150%;}
+.cain-castle .castle-pips.agony .castle-pip.is-on::before,.cain-castle .castle-pips.agony .castle-pip.is-fresh::after{background:#d8473f;}
+.cain-castle .castle-pips.agony .castle-pip.is-on{filter:drop-shadow(0 0 4px #a43535);}
+.cain-castle .castle-pips.agony .castle-pip.is-fresh::before{animation:castle-ignite .5s ease-out calc((var(--fresh) - 1)*.15s) backwards;}
+.cain-castle .castle-pips.agony .castle-pip.is-fresh::after{opacity:0;animation:castle-flare .6s ease-out calc((var(--fresh) - 1)*.15s) backwards;}
+@keyframes castle-flare{from{opacity:1;transform:none;}to{opacity:0;transform:scale(1.9);}}
+@keyframes castle-gather{from{opacity:0;transform:scale(.2) rotate(-45deg);}}
+@keyframes castle-ignite{from{background:#6f6455;}35%{background:#ffe3cf;}}
+@media (prefers-reduced-motion:reduce){.cain-castle .castle-pips.eye img,.cain-castle .castle-rail .castle-pips .castle-pip::before,.cain-castle .castle-rail .castle-pips .castle-pip::after{animation:none!important;}}
 
 .cain-castle .castle-max{display:flex;align-items:center;gap:4px;font:10px monospace;margin-top:7px;}
 .cain-castle .castle-max input{max-width:52px;padding:2px 4px!important;}
