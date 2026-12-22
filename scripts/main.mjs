@@ -49,7 +49,7 @@ const newRecord = (g) => ({id:foundry.utils.randomID(),name:"",description:"",..
 function readRecords(actor, group) {const v=actor.getFlag(ID,group);return Array.isArray(v)?clone(v):[];}
 function makeGroup(actor,id) {
   const g=groups.find(x=>x.id===id);
-  return {...g,records:readRecords(actor,id).map(r=>({...r,segments:pips(r.value,r.max),group:id,legacy:g.legacy,tracker:g.tracker,childLabel:g.childLabel,children:(r.children??[]).map(c=>({...c,group:id,parent:r.id}))}))};
+  return {...g,records:readRecords(actor,id).map(r=>({...r,segments:pips(r.value,r.max),full:g.tracker&&r.value>=r.max,group:id,legacy:g.legacy,tracker:g.tracker,childLabel:g.childLabel,children:(r.children??[]).map(c=>({...c,group:id,parent:r.id}))}))};
 }
 Hooks.once("init", () => {
   if(game.system.id!=="cain") return;
@@ -205,6 +205,9 @@ Hooks.once("init", () => {
         });
         const skills=Object.entries(s.skills??{}).map(([key,v])=>({key,label:game.i18n.localize(`CAIN.Skill.${key}.long`),tooltip:game.i18n.localize(`CAIN.Skill.${key}.description`),value:number(v.value),segments:this._castleChanges(`skill-${key}`,number(v.value),pips(v.value,4)),max:4}));
         const enrichedBiography=await enrich(biographyHtml(s.biography),{secrets:this.actor.isOwner,rollData:this.actor.getRollData(),relativeTo:this.actor});
+        const hooks=makeGroup(this.actor,"hooks"),talismans=talismanContext(this.actor);
+        for(const hook of hooks.records)this._castleChanges(`hook-${hook.id}`,number(hook.value),hook.segments);
+        for(const talisman of talismans)this._castleChanges(`talisman-${talisman.index}-${talisman.name}`,talisman.value,talisman.segments);
         return {...ctx,actor:this.actor,system:s,editable:this.isEditable,enrichedBiography,
           // The CAIN character schema has no appearance field, so it lives in a module flag.
           appearance:this.actor.getFlag(ID,"appearance")??"",vitals:vitalDefs.map(([key,label])=>({key,label,value:s[key]})),
@@ -212,7 +215,7 @@ Hooks.once("init", () => {
           advancement:resources.filter(r=>["xp","advancements"].includes(r.key)),kit:resources.filter(r=>r.key==="kitPoints"),
           cat:roman[number(s.CATLEVEL?.value)]??s.CATLEVEL?.value,
           cats:roman.map((label,value)=>({label:this._castleCatLabel(label,value),value,on:number(s.CATLEVEL?.value)===value})),
-          hooks:makeGroup(this.actor,"hooks"),talismans:talismanContext(this.actor),talismanNotes:makeGroup(this.actor,"talismans"),
+          hooks,talismans,talismanNotes:makeGroup(this.actor,"talismans"),
           rest:{dice:Math.max(0,restDice(this.actor)),modifier:s.restDiceModifier},
           blasphemy:await blasphemyContext(this.actor,this._castleToggled??=new Set()),bursts:number(s.psycheBurst.value),blasphemies:makeGroup(this.actor,"blasphemies"),
           sin:await sinContext(this.actor,this._castleToggled),afflictionNotes:makeGroup(this.actor,"afflictions"),sinMarkNotes:makeGroup(this.actor,"sinMarks"),sinMarkCount:s.sinMarks.length,
@@ -250,7 +253,8 @@ Hooks.once("init", () => {
         change("[data-rest-modifier]",el=>this.actor.update({"system.restDiceModifier":clamp(el.value,-3,3)}));
         act("[data-talisman-add]",()=>{this._castleEdit=true;return addTalisman(this.actor);});
         act("[data-talisman-remove]",el=>removeTalisman(this.actor,number(el.dataset.talismanRemove)));
-        act("[data-talisman-pip]",el=>markTalisman(this.actor,number(el.dataset.talisman),number(el.dataset.talismanPip)));
+        act("[data-talisman-mark]",el=>markTalisman(this.actor,number(el.dataset.talismanMark),1));
+        html.on("contextmenu","[data-talisman-mark]",guarded(async ev=>{ev.preventDefault();if(this.actor.isOwner)await markTalisman(this.actor,number(ev.currentTarget.dataset.talismanMark),-1);}));
         change("[data-talisman-name]",el=>renameTalisman(this.actor,number(el.dataset.talismanName),el.value));
         change("[data-talisman-max]",el=>resizeTalisman(this.actor,number(el.dataset.talismanMax),el.value));
         act("[data-skill-pip]",async el=>{

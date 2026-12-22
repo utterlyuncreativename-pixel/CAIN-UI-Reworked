@@ -135,7 +135,7 @@
 @keyframes castle-flare{from{opacity:1;transform:none;}to{opacity:0;transform:scale(1.9);}}
 @keyframes castle-gather{from{opacity:0;transform:scale(.2) rotate(-45deg);}}
 @keyframes castle-ignite{from{background:#6f6455;}35%{background:#ffe3cf;}}
-@media (prefers-reduced-motion:reduce){.cain-castle .castle-tabs .item::after{transition:none;}.cain-castle .castle-pips.chevron .castle-pip::before,.cain-castle .castle-pips.bar .castle-pip::after,.cain-castle .castle-skill .castle-pip::after,.cain-castle .castle-pips.eye img,.cain-castle .castle-rail .castle-pips .castle-pip::before,.cain-castle .castle-rail .castle-pips .castle-pip::after{animation:none!important;}}
+@media (prefers-reduced-motion:reduce){.cain-castle .castle-cut,.cain-castle .castle-pips.hook,.cain-castle .castle-pips.hook .castle-pip::before{animation:none!important;}.cain-castle .castle-tabs .item::after{transition:none;}.cain-castle .castle-pips.chevron .castle-pip::before,.cain-castle .castle-pips.bar .castle-pip::after,.cain-castle .castle-skill .castle-pip::after,.cain-castle .castle-pips.eye img,.cain-castle .castle-rail .castle-pips .castle-pip::before,.cain-castle .castle-rail .castle-pips .castle-pip::after{animation:none!important;}}
 
 .cain-castle .castle-max{display:flex;align-items:center;gap:4px;font:10px monospace;margin-top:7px;}
 .cain-castle .castle-max input{max-width:52px;padding:2px 4px!important;}
@@ -156,7 +156,7 @@
 .cain-castle .castle-panel{background:rgba(27,28,29,.85);border:1px solid #514a40;border-radius:5px;padding:11px;min-width:0;margin-bottom:10px;}
 .cain-castle .castle-side .castle-panel{margin-bottom:0;}
 /* Lacquer's capital S reads as a B or a dollar sign. Its lower case is drawn as small capitals, so use that. */
-.cain-castle .castle-form :is(h1,h2,h3),.cain-castle .castle-resource-head,.cain-castle .castle-rating>small,.cain-castle :is(.castle-agenda-name,.castle-real-talisman) strong,.cain-castle .castle-record summary{text-transform:lowercase;}
+.cain-castle .castle-form :is(h1,h2,h3),.cain-castle .castle-resource-head,.cain-castle .castle-rating>small,.cain-castle :is(.castle-agenda-name,.castle-hanger) strong,.cain-castle .castle-record summary{text-transform:lowercase;}
 .cain-castle :is(.castle-resource-head,.castle-agenda-name strong) small{text-transform:none;}
 /* Headings look scratched into the page, by hand. */
 .cain-castle .castle-panel h2{--scratch:#6f6455;position:relative;font-size:20px;letter-spacing:.03em;min-height:32px;padding:0 2px 7px;margin:-3px 0 9px;display:flex;align-items:center;justify-content:space-between;gap:6px;}
@@ -190,9 +190,35 @@
 .cain-castle .castle-talisman .castle-pips{flex:1;gap:2px;margin:0;}
 .cain-castle .castle-talisman .castle-pip{flex:1 1 12px;min-width:7px;height:18px;}
 .cain-castle .castle-talisman input{max-width:55px;}
-.cain-castle .castle-real-talisman{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #403b34;}
-.cain-castle .castle-real-talisman:last-child{border-bottom:0;}
-.cain-castle .castle-real-talisman>img{width:44px;height:70px;object-fit:contain;border:0;}
+/* Talismans hang two to a row, and are the tracker themselves. */
+.cain-castle .castle-hangers{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 23px;max-width:287px;margin:0 auto;padding-top:4px;}
+.cain-castle .castle-hanger{display:flex;flex-direction:column;align-items:center;flex:0 0 calc(50% - 11.5px);min-width:0;text-align:center;}
+.cain-castle .castle-hanger strong{width:100%;font-size:16px;line-height:1.15;overflow-wrap:anywhere;}
+.cain-castle .castle-hanger small{font-size:12px;font-variant-numeric:lining-nums;}
+.cain-castle .castle-hanger-edit{display:flex;gap:4px;width:100%;margin-top:4px;}
+.cain-castle .castle-form .castle-hanger input{padding:3px 6px;text-align:center;}
+.cain-castle .castle-form .castle-hung,.cain-castle .castle-form .castle-hung:not(:disabled):hover{position:relative;width:84px;height:126px;margin-bottom:5px;padding:0;border:0;background:none;}
+.cain-castle .castle-hanger:nth-child(odd) .castle-hung{rotate:-2deg;}
+.cain-castle .castle-hanger:nth-child(even) .castle-hung{rotate:1.5deg;}
+.cain-castle .castle-hung img{display:block;width:84px;height:126px;object-fit:contain;border:0;pointer-events:none;filter:sepia(.35) brightness(.88);transition:filter .15s;}
+.cain-castle .castle-hung:not(:disabled):hover img{filter:sepia(.35) brightness(1);}
+.cain-castle .castle-cut{position:absolute;left:49%;width:66px;height:10px;translate:-50% -50%;rotate:var(--tilt);pointer-events:none;background:url('../assets/icons/cut.svg') center / 100% 100% no-repeat;}
+.cain-castle .castle-cut.is-fresh{animation:castle-strike .16s ease-in calc((var(--fresh,1) - 1)*.09s) backwards;}
+/* Hooks sink in one by one. A full one takes effect, so it stands out. */
+.cain-castle .castle-pips.hook .castle-pip,.cain-castle .castle-pips.hook .castle-pip:not(:disabled):hover{flex:0 0 26px;width:26px;height:30px;min-width:26px;border:0;background:none;}
+.cain-castle .castle-pips.hook .castle-pip::before{content:'';position:absolute;inset:0;pointer-events:none;background:#6f6455;mask:url('../../../systems/cain/assets/items/hook.png') center / 155% no-repeat luminance;}
+.cain-castle .castle-pips.hook .castle-pip.is-on::before{background:#c23a3a;}
+.cain-castle .castle-pips.hook .castle-pip:not(:disabled):hover::before{filter:brightness(1.35);}
+.cain-castle .castle-pips.hook .castle-pip.is-fresh::before{animation:castle-sink .28s cubic-bezier(.3,1.7,.6,1) calc((var(--fresh,1) - 1)*.12s) backwards;}
+@keyframes castle-sink{from{opacity:0;transform:translateY(-12px) rotate(-14deg);}}
+.cain-castle .castle-group-hooks .castle-record:not(:has(.castle-record-head)){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:start;}
+.cain-castle .castle-group-hooks .castle-record:not(:has(.castle-record-head)) .castle-talisman{max-width:190px;margin:0;}
+.cain-castle .castle-group-hooks .castle-record summary{line-height:30px;}
+.cain-castle .castle-group-hooks .castle-talisman small{font-variant-numeric:lining-nums;}
+.cain-castle .castle-group-hooks .castle-pips{justify-content:flex-end;}
+.cain-castle .castle-group-hooks .castle-record.is-full summary,.cain-castle .castle-hanger.is-full strong{color:#d0605a;}
+.cain-castle .castle-group-hooks .castle-record.is-full .castle-pips{animation:castle-throb 1.8s ease-in-out infinite;}
+@keyframes castle-throb{0%,100%{filter:drop-shadow(0 0 1px #c23a3a00);}50%{filter:drop-shadow(0 0 5px #c23a3a);}}
 .cain-castle .castle-top .castle-advance-actions{margin:auto 0 0;padding-top:8px;}
 .cain-castle .castle-adv small{font-variant-numeric:lining-nums;}
 /* Buttons on a torn paper tag. The paper sits behind the text, so the focus outline is not clipped. */
@@ -223,9 +249,9 @@
 .cain-castle .castle-item-controls{display:flex;gap:4px;justify-content:flex-end;}
 .cain-castle .castle-form .castle-item-controls button{padding:4px 7px;font-size:12px;}
 /* Names of what the character carries: blasphemies, agendas, sin marks, bonds, talismans and hooks. */
-.cain-castle :is(.castle-agenda-name,.castle-real-talisman) strong,.cain-castle .castle-record summary{font-family:var(--castle-display);font-weight:normal;letter-spacing:.03em;}
+.cain-castle :is(.castle-agenda-name,.castle-hanger) strong,.cain-castle .castle-record summary{font-family:var(--castle-display);font-weight:normal;letter-spacing:.03em;}
 .cain-castle .castle-agenda-name strong{font-size:22px;}
-.cain-castle .castle-real-talisman strong,.cain-castle .castle-record summary{font-size:17px;}
+.cain-castle .castle-record summary{font-size:17px;}
 .cain-castle .castle-agenda-name strong small,.cain-castle .castle-resource-head small{font-family:Georgia,'Times New Roman',serif;font-variant-numeric:lining-nums;letter-spacing:0;}
 /* Agenda: linked tasks and abilities. */
 .cain-castle .castle-agenda-name{display:flex;align-items:center;gap:10px;font-size:18px;}
