@@ -1,4 +1,4 @@
-.cain-castle {--castle-bg:#111213;--castle-panel:#1b1c1d;--castle-ink:#ded4c2;--castle-muted:#a9a093;--castle-red:#782424;--castle-line:#665d4f;--castle-accent:#a43535;--castle-eye-filter:saturate(.55) hue-rotate(25deg) brightness(.85);}
+.cain-castle {--castle-bg:#111213;--castle-panel:#1b1c1d;--castle-ink:#ded4c2;--castle-muted:#a9a093;--castle-red:#782424;--castle-line:#665d4f;--castle-accent:#a43535;--castle-display:Lacquer,'Courier New',monospace;--castle-eye-filter:saturate(.55) hue-rotate(25deg) brightness(.85);}
 .cain-castle .window-content{background:var(--castle-bg)!important;color:var(--castle-ink);padding:0!important;overflow:hidden;}
 .cain-castle .castle-form{display:flex;flex-direction:column;min-height:0;height:100%;overflow:auto;background:radial-gradient(ellipse at top,#242526 0%,#151617 48%,#111213 100%);color:var(--castle-ink);font:14px/1.45 Georgia,'Times New Roman',serif;padding:14px;gap:12px;}
 .cain-castle .castle-form *{box-sizing:border-box;}
@@ -9,11 +9,11 @@
 .cain-castle .castle-form input:not([type=checkbox]),.cain-castle .castle-form select,.cain-castle .castle-form textarea{padding:6px 8px;width:100%;height:auto;}
 
 .cain-castle .castle-form textarea{resize:vertical;min-height:70px;}
-.cain-castle .castle-form h1,.cain-castle .castle-form h2,.cain-castle .castle-form h3{color:var(--castle-ink);border:0;margin:0;text-shadow:none;line-height:1.25;}
+.cain-castle .castle-form h1,.cain-castle .castle-form h2,.cain-castle .castle-form h3{font-family:var(--castle-display);font-weight:normal;color:var(--castle-ink);border:0;margin:0;text-shadow:none;line-height:1.25;}
 .cain-castle .castle-header{display:grid;grid-template-columns:90px minmax(0,1fr);gap:14px;align-items:center;margin-bottom:12px;}
 .cain-castle .castle-portrait{width:90px;height:108px;object-fit:cover;object-position:center;border:3px solid #a29580;background:#242526;padding:2px;}
 .cain-castle .castle-kicker{font-size:11px;letter-spacing:.17em;color:var(--castle-muted);margin-bottom:4px;}
-.cain-castle .castle-identity h1{font-size:27px;margin-bottom:8px;overflow-wrap:anywhere;}
+.cain-castle .castle-identity h1{font-size:30px;margin-bottom:8px;overflow-wrap:anywhere;}
 .cain-castle .castle-identity>input{margin-bottom:6px;}
 .cain-castle .castle-id-grid{display:grid;grid-template-columns:80px minmax(0,1fr);gap:4px 9px;align-items:center;}
 .cain-castle .castle-id-grid label{font:10px monospace;letter-spacing:.08em;color:var(--castle-muted);}
@@ -120,9 +120,12 @@
 .cain-castle .castle-side{display:grid;gap:10px;}
 .cain-castle .castle-panel{background:rgba(27,28,29,.85);border:1px solid #514a40;border-radius:5px;padding:11px;min-width:0;margin-bottom:10px;}
 .cain-castle .castle-side .castle-panel{margin-bottom:0;}
-.cain-castle .castle-panel h2{font-size:17px;text-transform:uppercase;letter-spacing:.08em;padding:6px 8px;margin:-3px -3px 9px;background:linear-gradient(90deg,#473e33,#282626 95%);display:flex;align-items:center;justify-content:space-between;gap:6px;}
-.cain-castle .castle-skills>h2{background:linear-gradient(90deg,#782424,#322021 90%);}
-.cain-castle .castle-panel h3{font-size:14px;letter-spacing:.05em;margin:6px 0;}
+/* Headings look scratched into the page, by hand. */
+.cain-castle .castle-panel h2{--scratch:#6f6455;position:relative;font-size:20px;letter-spacing:.03em;min-height:32px;padding:0 2px 7px;margin:-3px 0 9px;display:flex;align-items:center;justify-content:space-between;gap:6px;}
+.cain-castle .castle-panel h2::after{content:'';position:absolute;inset:auto 0 0;height:7px;background:var(--scratch);mask:url('../assets/icons/scratch.svg') center / 100% 100% no-repeat;}
+.cain-castle .castle-panel h2>button{font-family:Georgia,'Times New Roman',serif;}
+.cain-castle .castle-skills>h2{--scratch:#a43535;color:#d0605a;}
+.cain-castle .castle-panel h3{font-size:16px;letter-spacing:.03em;margin:6px 0;}
 .cain-castle .castle-skill{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid #403b34;min-height:31px;}
 .cain-castle .castle-skill:last-child{border-bottom:0;}
 .cain-castle .castle-skill>button{border:0;background:none;text-align:left;text-transform:uppercase;letter-spacing:.04em;font-size:12px;padding:5px 0;}

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 8" preserveAspectRatio="none">
+  <!-- The line under headings, scratched twice. Used as a mask, so CSS sets the colour. -->
+  <path d="M0 3.4L38 2.2 92 3.1 151 1.9 214 2.8 262 1.7 300 2.6 261 3.2 213 4.3 150 3.3 93 4.5 40 3.5Z"/>
+  <path d="M9 6.6L70 5.4 128 6.1 176 5.2 231 5.9 176 6.3 127 7.2 69 6.4Z" opacity=".7"/>
+</svg>
