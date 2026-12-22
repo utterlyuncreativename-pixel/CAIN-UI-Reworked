@@ -148,7 +148,12 @@
 .cain-castle .castle-real-talisman:last-child{border-bottom:0;}
 .cain-castle .castle-real-talisman>img{width:44px;height:70px;object-fit:contain;border:0;}
 .cain-castle .castle-advance-actions{margin:8px 0 0;}
-.cain-castle .castle-rest button{width:100%;margin-top:6px;font-size:12px;}
+/* The rest button is a torn paper tag. The paper sits behind it, so the focus outline is not clipped. */
+.cain-castle .castle-rail .castle-rest [data-rest-roll],.cain-castle .castle-rail .castle-rest [data-rest-roll]:hover{position:relative;isolation:isolate;width:100%;height:28px;margin-top:6px;padding:0;border:0;background:none;color:#2a211b;font-size:13px;font-weight:bold;}
+.cain-castle .castle-rest [data-rest-roll]::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(#d4c5ae73 0 0),url('../../../systems/cain/assets/backgrounds/paper2.jpg') 0 70% / 420px auto,#d4c5ae;background-blend-mode:normal,multiply;clip-path:polygon(2% 0,98% 4%,100% 30%,98.5% 60%,100% 96%,3% 100%,0 70%,1.5% 38%);}
+.cain-castle .castle-rest [data-rest-roll]:hover::before{filter:brightness(1.12);}
+.cain-castle .castle-rest [data-rest-roll]:active{translate:0 1px;}
+.cain-castle .castle-rest [data-rest-roll]:focus-visible{outline:1px solid #d8c8ae;outline-offset:2px;}
 .cain-castle .castle-children{border-left:1px solid #665d4f;padding-left:10px;margin:8px 0 2px 5px;}
 .cain-castle .castle-child{margin:8px 0;}
 .cain-castle .castle-secondary{font-size:12px!important;}
