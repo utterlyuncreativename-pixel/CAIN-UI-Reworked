@@ -1,9 +1,9 @@
 <form class="castle-form castle-sheet" autocomplete="off">
   <aside class="castle-rail">
-    <div class="castle-rating castle-cat"><strong aria-label="CAT {{cat}}">{{cat}}</strong><small>Category rating system</small>{{#if editMode}}<select data-cat aria-label="Category rating">{{#each cats}}<option value="{{value}}" {{#if on}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{/if}}</div>
+    <div class="castle-rating castle-cat" data-level="{{system.CATLEVEL.value}}"><strong aria-label="CAT {{cat}}">{{cat}}</strong><small>Category rating system</small>{{#if editMode}}<select data-cat aria-label="Category rating">{{#each cats}}<option value="{{value}}" {{#if on}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{/if}}</div>
     <div class="castle-rating castle-psyche"><strong>{{psyche}}D</strong><small>Psyche</small></div>
     {{#each resources}}<div class="castle-resource castle-resource-{{key}}"><div class="castle-resource-head">{{label}} <small>{{value}}/{{max}}</small></div><div class="castle-pips {{kind}}">{{#each segments}}<button type="button" class="castle-pip {{#if on}}is-on{{/if}} {{change}}" {{#if change}}style="--fresh:{{order}}"{{/if}} data-resource-pip="{{../key}}" data-n="{{n}}" aria-label="{{../label}} {{n}}" {{#unless @root.editable}}disabled{{/unless}}>{{#if eye}}<img src="{{eye.src}}" alt="" {{#if on}}class="sin-icon-anim-{{eye.index}}"{{/if}}>{{/if}}</button>{{/each}}</div>{{#if @root.editMode}}<label class="castle-max">Max <input type="number" data-resource-max="{{key}}" value="{{max}}" min="{{min}}" max="{{cap}}"></label>{{/if}}</div>{{/each}}
-    <div class="castle-resource castle-rest"><div class="castle-resource-head">Rest <small>{{rest.dice}}D3</small></div>{{#if editable}}<button type="button" data-rest-roll>Roll rest</button>{{/if}}{{#if editMode}}<label class="castle-max">Modifier <input type="number" data-rest-modifier value="{{rest.modifier}}" min="-3" max="3"></label>{{/if}}</div>
+    <div class="castle-resource castle-rest"><div class="castle-resource-head">Rest <small>{{rest.dice}}D3</small></div>{{#if editable}}<button type="button" class="castle-paper" data-rest-roll>Roll rest</button>{{/if}}{{#if editMode}}<label class="castle-max">Modifier <input type="number" data-rest-modifier value="{{rest.modifier}}" min="-3" max="3"></label>{{/if}}</div>
   </aside>
   <div class="castle-main">
     <div class="castle-head">
@@ -16,18 +16,18 @@
       <div class="tab" data-group="primary" data-tab="overview">
         <div class="castle-grid castle-top">
           <div class="castle-panel"><h2>Registered exorcist</h2><header class="castle-header">
-            <img class="castle-portrait" src="{{actor.img}}" data-edit="img" title="{{actor.name}}" />
+            <div class="castle-photo"><img class="castle-portrait" src="{{actor.img}}" data-edit="img" title="{{actor.name}}" />{{#if system.XID}}<span class="castle-stamp" style="--length:{{system.XID.length}}" title="XID {{system.XID}}">{{system.XID}}</span>{{/if}}</div>
             <div class="castle-identity">
               {{#if editMode}}<input name="name" value="{{actor.name}}" aria-label="Character name">{{else}}<h1>{{actor.name}}</h1>{{/if}}
               <div class="castle-id-grid">
-                <label>XID</label>{{#if editMode}}<input name="system.XID" value="{{system.XID}}">{{else}}<span>{{system.XID}}</span>{{/if}}
-                <label>AGENDA</label>{{#if editMode}}<input name="system.agenda" value="{{system.agenda}}">{{else}}<span>{{system.agenda}}</span>{{/if}}
-                <label>BLASPHEMY</label>{{#if editMode}}<input name="system.blasphemy" value="{{system.blasphemy}}">{{else}}<span>{{system.blasphemy}}</span>{{/if}}
+                {{#if editMode}}<label>XID</label><input name="system.XID" value="{{system.XID}}">{{/if}}
+                <label>Agenda</label>{{#if editMode}}<input name="system.agenda" value="{{system.agenda}}">{{else}}<span>{{system.agenda}}</span>{{/if}}
+                <label>Blasphemy</label>{{#if editMode}}<input name="system.blasphemy" value="{{system.blasphemy}}">{{else}}<span>{{system.blasphemy}}</span>{{/if}}
               </div>
             </div>
           </header></div>
-          <div class="castle-panel"><h2>Advancement</h2>{{#each advancement}}<div class="castle-adv"><span>{{label}} <small>{{value}}/{{max}}</small></span><div class="castle-pips dot">{{#each segments}}<button type="button" class="castle-pip {{#if on}}is-on{{/if}}" data-resource-pip="{{../key}}" data-n="{{n}}" {{#unless @root.editable}}disabled{{/unless}} aria-label="{{../label}} {{n}}"></button>{{/each}}</div>{{#if @root.editMode}}<label class="castle-max">Max <input type="number" data-resource-max="{{key}}" value="{{max}}" min="{{min}}" max="{{cap}}"></label>{{/if}}</div>{{/each}}
-            {{#if editable}}<div class="castle-psyche-actions castle-advance-actions"><button type="button" data-xp-gain><i class="fas fa-plus"></i> Gain 1 XP</button><button type="button" data-session-end><i class="fas fa-flag-checkered"></i> End session</button></div>{{/if}}</div>
+          <div class="castle-panel"><h2>Advancement</h2>{{#each advancement}}<div class="castle-adv"><span>{{label}} <small>{{value}}/{{max}}</small></span><div class="castle-pips {{kind}}">{{#each segments}}<button type="button" class="castle-pip {{#if on}}is-on{{/if}} {{change}}" data-resource-pip="{{../key}}" data-n="{{n}}" {{#unless @root.editable}}disabled{{/unless}} aria-label="{{../label}} {{n}}"></button>{{/each}}</div>{{#if @root.editMode}}<label class="castle-max">Max <input type="number" data-resource-max="{{key}}" value="{{max}}" min="{{min}}" max="{{cap}}"></label>{{/if}}</div>{{/each}}
+            {{#if editable}}<div class="castle-psyche-actions castle-advance-actions"><button type="button" class="castle-paper" data-xp-gain>Gain 1 XP</button><button type="button" class="castle-paper" data-session-end>End session</button></div>{{/if}}</div>
         </div>
         <div class="castle-grid">
           <div class="castle-side"><div class="castle-panel castle-skills"><h2>Registered skills</h2><div class="castle-skill-list">{{#each skills}}<div class="castle-skill"><button type="button" data-roll-skill="{{key}}" data-tooltip="{{tooltip}}">{{label}}</button><div class="castle-pips dot">{{#each segments}}<button type="button" class="castle-pip {{#if on}}is-on{{/if}} {{change}}" data-skill-pip="{{../key}}" data-n="{{n}}" aria-label="{{../label}} {{n}}" {{#unless @root.editMode}}disabled{{/unless}}></button>{{/each}}</div></div>{{/each}}</div>

@@ -31,8 +31,8 @@ const groups = [
 const resourceDefs = [
   ["psycheBurst","Burst","burst",0,5], ["divineAgony","Divine Agony","agony",1,10],
   ["injuries","Injuries","wound",1,10], ["stress","Stress","paper",1,15],
-  ["sinOverflow","Sin","eye",1,20], ["xp","XP","dot",4,10],
-  ["advancements","Advances","dot",0,4], ["kitPoints","Kit points","dot",0,10]
+  ["sinOverflow","Sin","eye",1,20], ["xp","XP","bar",4,10],
+  ["advancements","Advances","chevron",0,4], ["kitPoints","Kit points","dot",0,10]
 ];
 const vitalDefs = [["sex","Sex"],["height","Height"],["weight","Weight"],["hair","Hair"],["eyes","Eyes"]];
 // v13+ namespaces these; v12 exposes them as globals.

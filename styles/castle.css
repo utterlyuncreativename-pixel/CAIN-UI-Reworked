@@ -10,13 +10,18 @@
 
 .cain-castle .castle-form textarea{resize:vertical;min-height:70px;}
 .cain-castle .castle-form h1,.cain-castle .castle-form h2,.cain-castle .castle-form h3{font-family:var(--castle-display);font-weight:normal;color:var(--castle-ink);border:0;margin:0;text-shadow:none;line-height:1.25;}
-.cain-castle .castle-header{display:grid;grid-template-columns:90px minmax(0,1fr);gap:12px;align-items:center;}
-.cain-castle .castle-portrait{width:90px;height:108px;object-fit:cover;object-position:center;border:3px solid #a29580;background:#242526;padding:2px;}
+.cain-castle .castle-header{display:grid;grid-template-columns:114px minmax(0,1fr);gap:14px;align-items:center;}
+/* The portrait is a torn photo, with the XID stamped across it. */
+.cain-castle .castle-photo{position:relative;width:106px;margin-left:4px;}
+.cain-castle .castle-portrait{display:block;width:106px;height:128px;object-fit:cover;object-position:center;border:0;background:#26272a;clip-path:polygon(3% 2%,30% 0,62% 3%,98% 1%,100% 30%,97% 58%,100% 97%,70% 100%,40% 97%,2% 100%,0 66%,3% 34%);}
+/* A long XID gets smaller letters: a Courier letter is .6em wide, and 106px are free. */
+.cain-castle .castle-stamp{position:absolute;left:50%;bottom:6px;width:max-content;max-width:120px;padding:0 5px;translate:-50%;rotate:-9deg;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:2px solid #b03a3a;background:#1b1c1df2;font:bold clamp(9px,calc(106px / (var(--length) * .6)),16px)/1.1 'Courier New',monospace;text-transform:uppercase;color:#dc5a53;}
 .cain-castle .castle-identity h1{font-size:30px;margin-bottom:8px;overflow-wrap:anywhere;}
 .cain-castle .castle-identity>input{margin-bottom:6px;}
 .cain-castle .castle-id-grid{display:grid;grid-template-columns:80px minmax(0,1fr);gap:4px 9px;align-items:center;}
-.cain-castle .castle-id-grid label{font:10px monospace;letter-spacing:.08em;color:var(--castle-muted);}
-.cain-castle .castle-id-grid span{border-bottom:1px solid #4a443b;min-height:20px;overflow-wrap:anywhere;}
+.cain-castle .castle-id-grid label{font:14px/1.2 var(--castle-display);text-transform:lowercase;letter-spacing:.02em;color:var(--castle-muted);}
+.cain-castle .castle-id-grid span{position:relative;min-height:26px;padding-bottom:5px;overflow-wrap:anywhere;}
+.cain-castle .castle-id-grid span::after{content:'';position:absolute;inset:auto 0 0;height:5px;background:#5c5345;mask:url('../assets/icons/scratch.svg') center / 100% 100% no-repeat;}
 /* Sheet layout: a full-height column of trackers, and the tabs with their content beside it. */
 .cain-castle .castle-sheet{flex-direction:row;overflow:hidden;}
 .cain-castle .castle-rail{flex:0 0 150px;display:flex;flex-direction:column;gap:7px;min-height:0;overflow:hidden auto;scrollbar-width:thin;}
@@ -30,7 +35,12 @@
 .cain-castle .castle-rail .castle-rating>small{font:11.5px/1.1 var(--castle-display);letter-spacing:-.02em;white-space:nowrap;color:var(--castle-ink);}
 .cain-castle .castle-rail .castle-psyche>small{font-size:15px;letter-spacing:.03em;}
 .cain-castle .castle-rating>strong{position:relative;isolation:isolate;display:grid;place-items:center;width:64px;height:40px;font-size:14px;line-height:1;font-variant-numeric:lining-nums;}
-.cain-castle .castle-rail .castle-cat{--stripe:#782424;--stripe-gap:#26191a;}
+.cain-castle .castle-rail .castle-cat{--sign:#8a2a2a;--stripe:#782424;--stripe-gap:#26191a;}
+/* As on the vanilla sheet, the sign is red up to IV and turns towards purple above it. */
+.cain-castle .castle-rail .castle-cat[data-level="5"]{--sign:#96245f;--stripe:#7d2252;--stripe-gap:#271921;}
+.cain-castle .castle-rail .castle-cat[data-level="6"]{--sign:#942a8c;--stripe:#7b2675;--stripe-gap:#251926;}
+.cain-castle .castle-rail .castle-cat[data-level="7"]{--sign:#6a35a6;--stripe:#583089;--stripe-gap:#1f1a28;}
+.cain-castle .castle-cat>strong::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--sign);mask:url('../assets/icons/cat-fill.svg') center / contain no-repeat;}
 .cain-castle .castle-cat>strong{padding-top:14px;color:#fff1dd;background:url('../assets/icons/cat-sign.svg') center / contain no-repeat;}
 .cain-castle .castle-rail .castle-cat>select{width:100%;min-width:0;margin-top:4px;padding:3px 6px;font-size:14px;}
 .cain-castle .castle-psyche>strong{font-size:16px;background:url('../assets/icons/psyche-die.svg') center / contain no-repeat;}
@@ -72,6 +82,24 @@
 .cain-castle .castle-pips.paper .castle-pip.is-on::after{content:'';position:absolute;left:50%;top:50%;width:32px;height:44px;transform:translate(-50%,-50%);z-index:1;pointer-events:none;background:url('../assets/icons/blood-slash.svg') center / 100% 100% no-repeat;}
 .cain-castle .castle-pips.paper .castle-pip.is-fresh::after{animation:castle-slash .16s ease-in calc((var(--fresh) - 1)*.09s) backwards;}
 @keyframes castle-slash{from{clip-path:inset(0 0 100% 0);}to{clip-path:inset(0);}}
+/* XP fills a scratched bar, one cell each. Advances are chevrons. */
+.cain-castle .castle-adv{min-height:30px;}
+.cain-castle .castle-pips.bar{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0;width:164px;height:20px;}
+.cain-castle .castle-pips.bar::before{content:'';position:absolute;inset:0;pointer-events:none;background:#7d7061;mask:url('../assets/icons/bar-frame.svg') center / 100% 100% no-repeat;}
+.cain-castle .castle-pips.bar .castle-pip,.cain-castle .castle-pips.bar .castle-pip:not(:disabled):hover{width:auto;height:20px;min-width:0;border:0;background:none;}
+.cain-castle .castle-pips.bar .castle-pip:not(:first-child)::before{content:'';position:absolute;left:0;top:3px;bottom:3px;width:1px;rotate:3deg;background:#7d7061;}
+.cain-castle .castle-pips.bar .castle-pip::after{content:'';position:absolute;inset:3px 1px 3px 2px;pointer-events:none;background:#b03a3a;mask:url('../assets/icons/bar-hatch.svg') center / 100% 100% no-repeat;opacity:0;}
+.cain-castle .castle-pips.bar .castle-pip:not(:disabled):hover::after{opacity:.35;}
+.cain-castle .castle-pips.bar .castle-pip.is-on::after{opacity:1;}
+.cain-castle .castle-pips.bar .castle-pip.is-fresh::after{animation:castle-strike .25s ease-out calc((var(--fresh,1) - 1)*.12s) backwards;}
+.cain-castle .castle-pips.chevron{gap:7px;}
+.cain-castle .castle-pips.chevron .castle-pip,.cain-castle .castle-pips.chevron .castle-pip:not(:disabled):hover{width:26px;height:25px;min-width:26px;border:0;background:none;}
+.cain-castle .castle-pips.chevron .castle-pip::before{content:'';position:absolute;inset:0;pointer-events:none;background:#6f6455;mask:url('../assets/icons/chevron-empty.svg') center / contain no-repeat;}
+.cain-castle .castle-pips.chevron .castle-pip.is-on::before{background:#b03a3a;mask-image:url('../assets/icons/chevron.svg');}
+.cain-castle .castle-pips.chevron .castle-pip:not(:disabled):hover::before{filter:brightness(1.35);}
+.cain-castle .castle-pips.chevron .castle-pip.is-fresh::before{animation:castle-rise .3s ease-out backwards;}
+@keyframes castle-strike{from{clip-path:inset(0 100% 0 0);}to{clip-path:inset(0);}}
+@keyframes castle-rise{from{opacity:0;transform:translateY(9px);}}
 /* Injuries: a stitched scar that tears open and bleeds. */
 .cain-castle .castle-rail .castle-pips.wound{grid-template-columns:repeat(3,minmax(0,42px));gap:4px;}
 .cain-castle .castle-pips.wound .castle-pip,.cain-castle .castle-pips.wound .castle-pip:not(:disabled):hover{width:auto;height:auto;min-width:0;aspect-ratio:44/36;border:0;background:none;}
@@ -107,7 +135,7 @@
 @keyframes castle-flare{from{opacity:1;transform:none;}to{opacity:0;transform:scale(1.9);}}
 @keyframes castle-gather{from{opacity:0;transform:scale(.2) rotate(-45deg);}}
 @keyframes castle-ignite{from{background:#6f6455;}35%{background:#ffe3cf;}}
-@media (prefers-reduced-motion:reduce){.cain-castle .castle-tabs .item::after{transition:none;}.cain-castle .castle-skill .castle-pip::after,.cain-castle .castle-pips.eye img,.cain-castle .castle-rail .castle-pips .castle-pip::before,.cain-castle .castle-rail .castle-pips .castle-pip::after{animation:none!important;}}
+@media (prefers-reduced-motion:reduce){.cain-castle .castle-tabs .item::after{transition:none;}.cain-castle .castle-pips.chevron .castle-pip::before,.cain-castle .castle-pips.bar .castle-pip::after,.cain-castle .castle-skill .castle-pip::after,.cain-castle .castle-pips.eye img,.cain-castle .castle-rail .castle-pips .castle-pip::before,.cain-castle .castle-rail .castle-pips .castle-pip::after{animation:none!important;}}
 
 .cain-castle .castle-max{display:flex;align-items:center;gap:4px;font:10px monospace;margin-top:7px;}
 .cain-castle .castle-max input{max-width:52px;padding:2px 4px!important;}
@@ -167,12 +195,13 @@
 .cain-castle .castle-real-talisman>img{width:44px;height:70px;object-fit:contain;border:0;}
 .cain-castle .castle-top .castle-advance-actions{margin:auto 0 0;padding-top:8px;}
 .cain-castle .castle-adv small{font-variant-numeric:lining-nums;}
-/* The rest button is a torn paper tag. The paper sits behind it, so the focus outline is not clipped. */
-.cain-castle .castle-rail .castle-rest [data-rest-roll],.cain-castle .castle-rail .castle-rest [data-rest-roll]:hover{position:relative;isolation:isolate;width:100%;height:28px;margin-top:6px;padding:0;border:0;background:none;color:#2a211b;font-size:13px;font-weight:bold;}
-.cain-castle .castle-rest [data-rest-roll]::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(#d4c5ae73 0 0),url('../../../systems/cain/assets/backgrounds/paper2.jpg') 0 70% / 420px auto,#d4c5ae;background-blend-mode:normal,multiply;clip-path:polygon(2% 0,98% 4%,100% 30%,98.5% 60%,100% 96%,3% 100%,0 70%,1.5% 38%);}
-.cain-castle .castle-rest [data-rest-roll]:hover::before{filter:brightness(1.12);}
-.cain-castle .castle-rest [data-rest-roll]:active{translate:0 1px;}
-.cain-castle .castle-rest [data-rest-roll]:focus-visible{outline:1px solid #d8c8ae;outline-offset:2px;}
+/* Buttons on a torn paper tag. The paper sits behind the text, so the focus outline is not clipped. */
+.cain-castle .castle-form button.castle-paper,.cain-castle .castle-form button.castle-paper:not(:disabled):hover{position:relative;isolation:isolate;height:28px;padding:0;border:0;background:none;color:#2a211b;font-size:13px;font-weight:bold;font-variant-numeric:lining-nums;}
+.cain-castle .castle-rest .castle-paper{width:100%;margin-top:6px;}
+.cain-castle .castle-paper::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(#d4c5ae73 0 0),url('../../../systems/cain/assets/backgrounds/paper2.jpg') 0 70% / 420px auto,#d4c5ae;background-blend-mode:normal,multiply;clip-path:polygon(2% 0,98% 4%,100% 30%,98.5% 60%,100% 96%,3% 100%,0 70%,1.5% 38%);}
+.cain-castle .castle-paper:hover::before{filter:brightness(1.12);}
+.cain-castle .castle-paper:active{translate:0 1px;}
+.cain-castle .castle-paper:focus-visible{outline:1px solid #d8c8ae;outline-offset:2px;}
 .cain-castle .castle-children{border-left:1px solid #665d4f;padding-left:10px;margin:8px 0 2px 5px;}
 .cain-castle .castle-child{margin:8px 0;}
 .cain-castle .castle-secondary{font-size:12px!important;}

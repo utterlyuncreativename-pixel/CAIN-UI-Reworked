@@ -1,5 +1,4 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 58">
-  <!-- Hazard sign after CAIN's CAT triangles, with uneven inked edges. -->
+  <!-- Hazard sign after CAIN's CAT triangles, with uneven inked edges. cat-fill.svg colours the inside. -->
   <path d="M31.4 1.2L33.6 1.6 47.8 27 48.6 27.4 63.2 54.2 62 56.8 40 56.2 38.6 57 2.4 56.6.8 54.4 14.6 29.8 14.8 28.4Z" fill="#d4c5ae"/>
-  <path d="M32.2 5.4L45.4 28.6 46.4 31.2 58.8 53.6 38 53.2 36 53.8 5 53.4 17.2 31.4 18.6 29.8Z" fill="#8a2a2a"/>
 </svg>
