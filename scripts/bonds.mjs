@@ -136,7 +136,7 @@ export const breakStricture = actor => once(actor, async () => {
   await actor.update({ "system.stress.value": total });
   await cost.toMessage({
     speaker: ChatMessage.getSpeaker({ actor }),
-    flavor: `Stricture ignored: Execution now ${total}/${max}. This stress cannot be reduced or cause an injury.`
+    flavor: `Stricture ignored: Stress now ${total}/${max}. This stress cannot be reduced or cause an injury.`
   });
 });
 

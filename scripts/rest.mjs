@@ -14,7 +14,7 @@ function targets(actor) {
   const hooks = foundry.utils.getProperty(actor, HOOKS);
   return [
     { key: "burst", option: "Regain psyche bursts", label: "Burst", value: psycheBurst.value, room: psycheBurst.max - psycheBurst.value, step: 1 },
-    { key: "stress", option: "Recover stress", label: "Execution", value: stress.value, room: stress.value, step: -1 },
+    { key: "stress", option: "Recover stress", label: "Stress", value: stress.value, room: stress.value, step: -1 },
     ...(Array.isArray(hooks) ? hooks : []).map(hook => ({
       key: `hook-${hook.id}`, hook: hook.id, option: `Hook: ${hook.name || "Untitled"}`, label: hook.name || "Untitled hook",
       value: hook.value || 0, room: hook.value || 0, step: -1

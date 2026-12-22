@@ -30,8 +30,8 @@ const groups = [
 // The trackers on the left appear in this order, most important first.
 const resourceDefs = [
   ["psycheBurst","Burst","dot",0,5], ["divineAgony","Divine Agony","star",1,10],
-  ["injuries","Injuries","dot",1,10], ["stress","Execution","strike",1,15],
-  ["sinOverflow","Sin","strike",1,20], ["xp","XP","dot",4,10],
+  ["injuries","Injuries","dot",1,10], ["stress","Stress","paper",1,15],
+  ["sinOverflow","Sin","eye",1,20], ["xp","XP","dot",4,10],
   ["advancements","Advances","dot",0,4], ["kitPoints","Kit points","dot",0,10]
 ];
 const vitalDefs = [["sex","Sex"],["height","Height"],["weight","Weight"],["hair","Hair"],["eyes","Eyes"]];
@@ -40,6 +40,9 @@ const enrich = (html, options) => (foundry.applications?.ux?.TextEditor?.impleme
 const number = (v, fallback=0) => Number.isFinite(Number(v)) ? Math.trunc(Number(v)) : fallback;
 const clamp = (v,min,max) => Math.min(max,Math.max(min,number(v,min)));
 const pips = (value,max) => Array.from({length:clamp(max,0,60)},(_,i)=>({n:i+1,on:i<value}));
+// The system has seven sin eyes, each with its own blink. An unmarked sin is a closed one.
+const EYES = 7;
+const eye = (i,on) => ({index:i%EYES,src:`systems/cain/assets/sheet/CAIN-eye-${on?`${i%EYES}-0`:"closed"}.png`});
 const clone = v => foundry.utils.deepClone(v);
 const roman = ["0","I","II","III","IV","V","VI","VII"];
 const newRecord = (g) => ({id:foundry.utils.randomID(),name:"",description:"",...(g.tracker?{max:g.initial,value:0}:{}),...(g.childLabel?{children:[]}: {})});
@@ -185,7 +188,16 @@ Hooks.once("init", () => {
         const s=this.actor.system;
         const resources=resourceDefs.filter(([key])=>s[key] && typeof s[key]==="object" && Number.isFinite(Number(s[key].max))).map(([key,label,kind,min,cap])=>{
           const max=number(s[key].max);const value=number(s[key].value);
-          return {key,label,kind,min,cap,max,value,segments:pips(value,max)};
+          const segments=pips(value,max);
+          // As on the vanilla sheet, each sheet starts at a random eye.
+          if(kind==="eye")for(const segment of segments)segment.eye=eye(segment.n+(this.sheetConstants?.SINVisualOffset??0),segment.on);
+          // Only slashes added since the last render are drawn in, one after another.
+          if(kind==="paper"){
+            const before=this._castleStress??value;
+            for(const segment of segments)if(segment.on&&segment.n>before)segment.fresh=segment.n-before;
+            this._castleStress=value;
+          }
+          return {key,label,kind,min,cap,max,value,segments};
         });
         const skills=Object.entries(s.skills??{}).map(([key,v])=>({key,label:game.i18n.localize(`CAIN.Skill.${key}.long`),tooltip:game.i18n.localize(`CAIN.Skill.${key}.description`),value:number(v.value),segments:pips(v.value,Math.max(3,number(v.value))),max:4}));
         const enrichedBiography=await enrich(biographyHtml(s.biography),{secrets:this.actor.isOwner,rollData:this.actor.getRollData(),relativeTo:this.actor});
