@@ -25,14 +25,19 @@
 .cain-castle .castle-main{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:12px;container-type:inline-size;}
 .cain-castle .castle-head{flex:none;display:flex;align-items:stretch;gap:8px;}
 .cain-castle .castle-head .castle-tabs{flex:1;min-width:0;}
-/* CAT and Psyche are ratings, not trackers: a label and one large value. */
-.cain-castle .castle-rail .castle-rating{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 8px;padding:7px;border:1px solid #514a40;border-radius:4px;background:#191a1b;}
+/* CAT and Psyche are ratings, not trackers: a hazard sign, and a psyche star like the bursts. */
+.cain-castle .castle-rail .castle-rating{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 46px;align-items:center;gap:2px 4px;padding:5px 7px;border:1px solid #514a40;border-radius:4px;background:#191a1b;}
 .cain-castle .castle-rating>span{font-size:16px;letter-spacing:.08em;text-transform:uppercase;}
-.cain-castle .castle-rating>strong{font-size:28px;line-height:1.15;font-variant-numeric:lining-nums;}
-.cain-castle .castle-rating>small{flex-basis:100%;font:9px/1.3 monospace;letter-spacing:0;text-transform:uppercase;}
-.cain-castle .castle-rail .castle-cat{border-color:#b56d64;background:linear-gradient(180deg,#7f2d2d 0%,#582222 100%);color:#fff1dd;}
-.cain-castle .castle-rail .castle-cat>small{color:#e0bfae;}
-.cain-castle .castle-rail .castle-cat>select{flex-basis:100%;min-width:0;padding:3px 6px;font-size:14px;}
+.cain-castle .castle-rating>small{grid-column:1 / -1;grid-row:2;font:8.5px/1.25 monospace;white-space:nowrap;letter-spacing:-.03em;text-transform:uppercase;}
+.cain-castle .castle-rating>strong{position:relative;isolation:isolate;grid-column:2;grid-row:1;display:grid;place-items:center;height:44px;line-height:1;font-variant-numeric:lining-nums;}
+.cain-castle .castle-rail .castle-cat{grid-template-columns:minmax(0,1fr);padding-top:10px;overflow:hidden;text-align:center;}
+.cain-castle .castle-cat::before{content:'';position:absolute;inset:0 0 auto;height:6px;background:repeating-linear-gradient(-45deg,#782424 0 7px,#26191a 7px 14px);}
+.cain-castle .castle-cat>strong{grid-column:1;height:40px;padding-top:14px;font-size:14px;color:#fff1dd;background:url('../assets/icons/cat-sign.svg') center / contain no-repeat;}
+.cain-castle .castle-cat>small>b{color:var(--castle-ink);}
+.cain-castle .castle-rail .castle-cat>select{grid-column:1 / -1;min-width:0;margin-top:4px;padding:3px 6px;font-size:14px;}
+.cain-castle .castle-psyche>span{font-size:14px;letter-spacing:.04em;}
+.cain-castle .castle-psyche>strong{font-size:13px;color:#1b1c1d;}
+.cain-castle .castle-psyche>strong::before{content:'';position:absolute;inset:0;z-index:-1;background:#d4c5ae;mask:url('../../../systems/cain/assets/psyche/PsycheAll.png') center / contain no-repeat luminance;}
 .cain-castle .castle-pips .castle-pip:focus-visible{outline:1px solid #d8c8ae;outline-offset:1px;}
 .cain-castle .castle-rail .castle-pips{display:grid;grid-template-columns:repeat(6,15px);gap:6px;}
 .cain-castle .castle-resource{background:#191a1b;border:1px solid #514a40;border-radius:4px;min-width:0;padding:8px 7px;}
