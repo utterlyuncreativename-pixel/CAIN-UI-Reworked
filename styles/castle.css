@@ -107,7 +107,7 @@
 @keyframes castle-flare{from{opacity:1;transform:none;}to{opacity:0;transform:scale(1.9);}}
 @keyframes castle-gather{from{opacity:0;transform:scale(.2) rotate(-45deg);}}
 @keyframes castle-ignite{from{background:#6f6455;}35%{background:#ffe3cf;}}
-@media (prefers-reduced-motion:reduce){.cain-castle .castle-pips.eye img,.cain-castle .castle-rail .castle-pips .castle-pip::before,.cain-castle .castle-rail .castle-pips .castle-pip::after{animation:none!important;}}
+@media (prefers-reduced-motion:reduce){.cain-castle .castle-skill .castle-pip::after,.cain-castle .castle-pips.eye img,.cain-castle .castle-rail .castle-pips .castle-pip::before,.cain-castle .castle-rail .castle-pips .castle-pip::after{animation:none!important;}}
 
 .cain-castle .castle-max{display:flex;align-items:center;gap:4px;font:10px monospace;margin-top:7px;}
 .cain-castle .castle-max input{max-width:52px;padding:2px 4px!important;}
@@ -128,7 +128,12 @@
 .cain-castle .castle-skill>button{border:0;background:none;text-align:left;text-transform:uppercase;letter-spacing:.04em;font-size:12px;padding:5px 0;}
 .cain-castle .castle-skill .castle-pips{margin:0;gap:8px;}
 .cain-castle .castle-skill .castle-pip{width:16px;height:16px;}
-.cain-castle .castle-extra-rank{border-style:dashed!important;}
+/* The fourth rank comes from sin marks: a cracked ring, slashed open when marked. */
+.cain-castle .castle-skill .castle-pips .castle-pip:nth-child(4),.cain-castle .castle-skill .castle-pips .castle-pip:nth-child(4):not(:disabled):hover{width:22px;height:22px;margin:-3px;border:0;border-radius:0;background:url('../assets/icons/rank-ring.svg') center / contain no-repeat;}
+.cain-castle .castle-skill .castle-pips .castle-pip.is-on:nth-child(4),.cain-castle .castle-skill .castle-pips .castle-pip.is-on:nth-child(4):not(:disabled):hover{background-image:url('../assets/icons/rank-ring-broken.svg');}
+.cain-castle .castle-skill .castle-pip.is-on:nth-child(4)::after{content:'';position:absolute;inset:-1px;pointer-events:none;background:url('../assets/icons/rank-slash.svg') center / contain no-repeat;}
+.cain-castle .castle-skill .castle-pip.is-fresh:nth-child(4)::after{animation:castle-slash .22s ease-in backwards;}
+.cain-castle .castle-skill .castle-pip:nth-child(4):not(:disabled):hover{filter:brightness(1.35);}
 .cain-castle .castle-adv{display:flex;justify-content:space-between;gap:5px;align-items:center;flex-wrap:wrap;padding:4px 0;}
 .cain-castle .castle-adv .castle-pips{margin:0;}
 .cain-castle .castle-adv .castle-pip{width:12px;height:12px;min-width:12px;}

@@ -183,6 +183,16 @@ Hooks.once("init", () => {
         const missions=this.sheetConstants?.CATSessionNumbers?.[value];
         return Number.isFinite(Number(missions??NaN))?`${label} (${missions} ${missions==="1"?"mission":"missions"})`:label;
       }
+      // Only marks added or removed since the last render are animated, one after another.
+      _castleChanges(key,value,segments){
+        const seen=this._castleSeen??={},before=seen[key]??value;
+        for(const segment of segments){
+          if(segment.on&&segment.n>before)Object.assign(segment,{change:"is-fresh",order:segment.n-before});
+          else if(!segment.on&&segment.n<=before)Object.assign(segment,{change:"is-gone",order:before-segment.n+1});
+        }
+        seen[key]=value;
+        return segments;
+      }
       async getData(){
         const ctx=await coreSheet.getData.call(this);
         const s=this.actor.system;
@@ -191,16 +201,9 @@ Hooks.once("init", () => {
           const segments=pips(value,max);
           // As on the vanilla sheet, each sheet starts at a random eye.
           if(kind==="eye")for(const segment of segments)segment.eye=eye(segment.n+(this.sheetConstants?.SINVisualOffset??0),segment.on);
-          // Only marks added or removed since the last render are animated, one after another.
-          const seen=this._castleSeen??={},before=seen[key]??value;
-          for(const segment of segments){
-            if(segment.on&&segment.n>before)Object.assign(segment,{change:"is-fresh",order:segment.n-before});
-            else if(!segment.on&&segment.n<=before)Object.assign(segment,{change:"is-gone",order:before-segment.n+1});
-          }
-          seen[key]=value;
-          return {key,label,kind,min,cap,max,value,segments};
+          return {key,label,kind,min,cap,max,value,segments:this._castleChanges(key,value,segments)};
         });
-        const skills=Object.entries(s.skills??{}).map(([key,v])=>({key,label:game.i18n.localize(`CAIN.Skill.${key}.long`),tooltip:game.i18n.localize(`CAIN.Skill.${key}.description`),value:number(v.value),segments:pips(v.value,Math.max(3,number(v.value))),max:4}));
+        const skills=Object.entries(s.skills??{}).map(([key,v])=>({key,label:game.i18n.localize(`CAIN.Skill.${key}.long`),tooltip:game.i18n.localize(`CAIN.Skill.${key}.description`),value:number(v.value),segments:this._castleChanges(`skill-${key}`,number(v.value),pips(v.value,4)),max:4}));
         const enrichedBiography=await enrich(biographyHtml(s.biography),{secrets:this.actor.isOwner,rollData:this.actor.getRollData(),relativeTo:this.actor});
         return {...ctx,actor:this.actor,system:s,editable:this.isEditable,enrichedBiography,
           // The CAIN character schema has no appearance field, so it lives in a module flag.
