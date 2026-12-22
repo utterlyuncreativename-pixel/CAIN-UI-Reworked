@@ -10,9 +10,8 @@
 
 .cain-castle .castle-form textarea{resize:vertical;min-height:70px;}
 .cain-castle .castle-form h1,.cain-castle .castle-form h2,.cain-castle .castle-form h3{font-family:var(--castle-display);font-weight:normal;color:var(--castle-ink);border:0;margin:0;text-shadow:none;line-height:1.25;}
-.cain-castle .castle-header{display:grid;grid-template-columns:90px minmax(0,1fr);gap:14px;align-items:center;margin-bottom:12px;}
+.cain-castle .castle-header{display:grid;grid-template-columns:90px minmax(0,1fr);gap:12px;align-items:center;}
 .cain-castle .castle-portrait{width:90px;height:108px;object-fit:cover;object-position:center;border:3px solid #a29580;background:#242526;padding:2px;}
-.cain-castle .castle-kicker{font-size:11px;letter-spacing:.17em;color:var(--castle-muted);margin-bottom:4px;}
 .cain-castle .castle-identity h1{font-size:30px;margin-bottom:8px;overflow-wrap:anywhere;}
 .cain-castle .castle-identity>input{margin-bottom:6px;}
 .cain-castle .castle-id-grid{display:grid;grid-template-columns:80px minmax(0,1fr);gap:4px 9px;align-items:center;}
@@ -122,6 +121,9 @@
 .cain-castle .castle-body{flex:1;min-height:0;overflow:auto;}
 .cain-castle .castle-body .tab{display:none;}.cain-castle .castle-body .tab.active{display:block;}
 .cain-castle .castle-grid{display:grid;grid-template-columns:minmax(250px,1.06fr) minmax(240px,1fr);gap:12px;align-items:start;}
+/* Identity and advancement share the top row at the same height. */
+.cain-castle .castle-top{align-items:stretch;margin-bottom:10px;}
+.cain-castle .castle-top>.castle-panel{display:flex;flex-direction:column;margin-bottom:0;}
 .cain-castle .castle-side{display:grid;gap:10px;}
 .cain-castle .castle-panel{background:rgba(27,28,29,.85);border:1px solid #514a40;border-radius:5px;padding:11px;min-width:0;margin-bottom:10px;}
 .cain-castle .castle-side .castle-panel{margin-bottom:0;}
@@ -163,7 +165,8 @@
 .cain-castle .castle-real-talisman{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #403b34;}
 .cain-castle .castle-real-talisman:last-child{border-bottom:0;}
 .cain-castle .castle-real-talisman>img{width:44px;height:70px;object-fit:contain;border:0;}
-.cain-castle .castle-advance-actions{margin:8px 0 0;}
+.cain-castle .castle-top .castle-advance-actions{margin:auto 0 0;padding-top:8px;}
+.cain-castle .castle-adv small{font-variant-numeric:lining-nums;}
 /* The rest button is a torn paper tag. The paper sits behind it, so the focus outline is not clipped. */
 .cain-castle .castle-rail .castle-rest [data-rest-roll],.cain-castle .castle-rail .castle-rest [data-rest-roll]:hover{position:relative;isolation:isolate;width:100%;height:28px;margin-top:6px;padding:0;border:0;background:none;color:#2a211b;font-size:13px;font-weight:bold;}
 .cain-castle .castle-rest [data-rest-roll]::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(#d4c5ae73 0 0),url('../../../systems/cain/assets/backgrounds/paper2.jpg') 0 70% / 420px auto,#d4c5ae;background-blend-mode:normal,multiply;clip-path:polygon(2% 0,98% 4%,100% 30%,98.5% 60%,100% 96%,3% 100%,0 70%,1.5% 38%);}
