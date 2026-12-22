@@ -28,7 +28,8 @@
 /* CAT and Psyche are ratings, not trackers: a mark with the value in it, a caption, and a stripe on top. */
 .cain-castle .castle-rail .castle-rating{--stripe:#4d463b;--stripe-gap:#222120;position:relative;display:grid;justify-items:center;gap:2px;padding:10px 7px 5px;border:1px solid #514a40;border-radius:4px;background:#191a1b;overflow:hidden;}
 .cain-castle .castle-rating::before{content:'';position:absolute;inset:0 0 auto;height:6px;background:repeating-linear-gradient(-45deg,var(--stripe) 0 7px,var(--stripe-gap) 7px 14px);}
-.cain-castle .castle-rating>small{font:8.5px/1.25 monospace;white-space:nowrap;letter-spacing:-.03em;text-transform:uppercase;}
+.cain-castle .castle-rail .castle-rating>small{font:11.5px/1.1 var(--castle-display);letter-spacing:-.02em;white-space:nowrap;color:var(--castle-ink);}
+.cain-castle .castle-rail .castle-psyche>small{font-size:15px;letter-spacing:.03em;}
 .cain-castle .castle-rating>strong{position:relative;isolation:isolate;display:grid;place-items:center;width:64px;height:40px;font-size:14px;line-height:1;font-variant-numeric:lining-nums;}
 .cain-castle .castle-rail .castle-cat{--stripe:#782424;--stripe-gap:#26191a;}
 .cain-castle .castle-cat>strong{padding-top:14px;color:#fff1dd;background:url('../assets/icons/cat-sign.svg') center / contain no-repeat;}
@@ -37,7 +38,7 @@
 .cain-castle .castle-pips .castle-pip:focus-visible{outline:1px solid #d8c8ae;outline-offset:1px;}
 .cain-castle .castle-rail .castle-pips{display:grid;grid-template-columns:repeat(6,15px);gap:6px;}
 .cain-castle .castle-resource{background:#191a1b;border:1px solid #514a40;border-radius:4px;min-width:0;padding:8px 7px;}
-.cain-castle .castle-resource-head{font-size:11px;text-transform:uppercase;letter-spacing:.06em;display:flex;justify-content:space-between;gap:3px;flex-wrap:wrap;}
+.cain-castle .castle-resource-head{font:15px/1.2 var(--castle-display);letter-spacing:.03em;display:flex;align-items:baseline;justify-content:space-between;gap:3px;flex-wrap:wrap;}
 .cain-castle .castle-form small{color:var(--castle-muted);font-size:11px;}
 .cain-castle .castle-pips{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:6px;}
 .cain-castle .castle-pips .castle-pip{position:relative;width:15px;height:15px;min-width:15px;padding:0;border:1px solid #a99b87;background:#191a1b;flex:0 0 auto;}
@@ -120,6 +121,9 @@
 .cain-castle .castle-side{display:grid;gap:10px;}
 .cain-castle .castle-panel{background:rgba(27,28,29,.85);border:1px solid #514a40;border-radius:5px;padding:11px;min-width:0;margin-bottom:10px;}
 .cain-castle .castle-side .castle-panel{margin-bottom:0;}
+/* Lacquer's capital S reads as a B or a dollar sign. Its lower case is drawn as small capitals, so use that. */
+.cain-castle .castle-form :is(h1,h2,h3),.cain-castle .castle-resource-head,.cain-castle .castle-rating>small,.cain-castle :is(.castle-agenda-name,.castle-real-talisman) strong,.cain-castle .castle-record summary{text-transform:lowercase;}
+.cain-castle :is(.castle-resource-head,.castle-agenda-name strong) small{text-transform:none;}
 /* Headings look scratched into the page, by hand. */
 .cain-castle .castle-panel h2{--scratch:#6f6455;position:relative;font-size:20px;letter-spacing:.03em;min-height:32px;padding:0 2px 7px;margin:-3px 0 9px;display:flex;align-items:center;justify-content:space-between;gap:6px;}
 .cain-castle .castle-panel h2::after{content:'';position:absolute;inset:auto 0 0;height:7px;background:var(--scratch);mask:url('../assets/icons/scratch.svg') center / 100% 100% no-repeat;}
@@ -182,6 +186,11 @@
 .cain-castle .castle-gear-row>span:nth-child(4),.cain-castle .castle-gear-row>span:nth-child(5){text-align:center;}
 .cain-castle .castle-item-controls{display:flex;gap:4px;justify-content:flex-end;}
 .cain-castle .castle-form .castle-item-controls button{padding:4px 7px;font-size:12px;}
+/* Names of what the character carries: blasphemies, agendas, sin marks, bonds, talismans and hooks. */
+.cain-castle :is(.castle-agenda-name,.castle-real-talisman) strong,.cain-castle .castle-record summary{font-family:var(--castle-display);font-weight:normal;letter-spacing:.03em;}
+.cain-castle .castle-agenda-name strong{font-size:22px;}
+.cain-castle .castle-real-talisman strong,.cain-castle .castle-record summary{font-size:17px;}
+.cain-castle .castle-agenda-name strong small,.cain-castle .castle-resource-head small{font-family:Georgia,'Times New Roman',serif;font-variant-numeric:lining-nums;letter-spacing:0;}
 /* Agenda: linked tasks and abilities. */
 .cain-castle .castle-agenda-name{display:flex;align-items:center;gap:10px;font-size:18px;}
 .cain-castle .castle-agenda-name img{width:40px;height:40px;object-fit:contain;border:0;}
