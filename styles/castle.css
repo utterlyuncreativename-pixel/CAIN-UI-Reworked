@@ -108,13 +108,17 @@
 @keyframes castle-flare{from{opacity:1;transform:none;}to{opacity:0;transform:scale(1.9);}}
 @keyframes castle-gather{from{opacity:0;transform:scale(.2) rotate(-45deg);}}
 @keyframes castle-ignite{from{background:#6f6455;}35%{background:#ffe3cf;}}
-@media (prefers-reduced-motion:reduce){.cain-castle .castle-skill .castle-pip::after,.cain-castle .castle-pips.eye img,.cain-castle .castle-rail .castle-pips .castle-pip::before,.cain-castle .castle-rail .castle-pips .castle-pip::after{animation:none!important;}}
+@media (prefers-reduced-motion:reduce){.cain-castle .castle-tabs .item::after{transition:none;}.cain-castle .castle-skill .castle-pip::after,.cain-castle .castle-pips.eye img,.cain-castle .castle-rail .castle-pips .castle-pip::before,.cain-castle .castle-rail .castle-pips .castle-pip::after{animation:none!important;}}
 
 .cain-castle .castle-max{display:flex;align-items:center;gap:4px;font:10px monospace;margin-top:7px;}
 .cain-castle .castle-max input{max-width:52px;padding:2px 4px!important;}
-.cain-castle .castle-tabs{display:flex;justify-content:stretch;gap:0;border-top:1px solid #514a40;border-bottom:1px solid #665d4f;min-height:36px;flex-wrap:wrap;margin:0;}
-.cain-castle .castle-tabs .item{flex:1;text-align:center;padding:9px 6px;color:var(--castle-muted);text-shadow:none;text-transform:uppercase;font-size:11px;letter-spacing:.06em;border-right:1px solid #3e3932;white-space:nowrap;}
-.cain-castle .castle-tabs .item.active{background:linear-gradient(100deg,#782424,#492121);color:#f0dfc8;border-bottom:2px solid #a43535;}
+/* Tabs: scratched words. The line is always there but cut to nothing, so it draws itself on a switch and not on every render. */
+.cain-castle .castle-tabs{display:flex;align-items:center;justify-content:stretch;gap:0;border:0;min-height:36px;flex-wrap:wrap;margin:0;}
+.cain-castle .castle-tabs .item{position:relative;flex:1;padding:6px 4px 9px;text-align:center;white-space:nowrap;font:18px/1.2 var(--castle-display);letter-spacing:.03em;text-transform:lowercase;text-shadow:none;color:var(--castle-muted);}
+.cain-castle .castle-tabs .item:hover{color:var(--castle-ink);text-shadow:none;}
+.cain-castle .castle-tabs .item.active{color:#d0605a;}
+.cain-castle .castle-tabs .item::after{content:'';position:absolute;inset:auto 8% 0;height:8px;background:#a43535;mask:url('../assets/icons/scratch.svg') center / 100% 100% no-repeat;clip-path:inset(0 100% 0 0);transition:clip-path .2s ease-out;}
+.cain-castle .castle-tabs .item.active::after{clip-path:inset(0);}
 .cain-castle .castle-body{flex:1;min-height:0;overflow:auto;}
 .cain-castle .castle-body .tab{display:none;}.cain-castle .castle-body .tab.active{display:block;}
 .cain-castle .castle-grid{display:grid;grid-template-columns:minmax(250px,1.06fr) minmax(240px,1fr);gap:12px;align-items:start;}
@@ -260,8 +264,8 @@
 .cain-castle .castle-rich .editor-menu{filter:invert(.88) sepia(.2);}
 .cain-castle .castle-body :is(a.inline-roll,a.content-link){background:#302725;border:1px solid #665d4f;color:var(--castle-ink);}
 .cain-castle .castle-body :is(a.inline-roll,a.content-link)>i{color:var(--castle-muted);}
-/* Six tabs fit on one row in a narrow window without their icons. */
-@container (max-width:600px){.cain-castle .castle-tabs .item{padding-inline:3px;letter-spacing:0;}.cain-castle .castle-tabs .item i{display:none;}}
+/* Smaller tabs keep all six on one row in a narrow window. */
+@container (max-width:600px){.cain-castle .castle-tabs .item{flex:1 0 auto;padding-inline:2px;font-size:16px;letter-spacing:0;}}
 @container (max-width:540px){.cain-castle .castle-grid{grid-template-columns:minmax(0,1fr);}}
 
 /* Explicit native control palette: Chromium/Electron may otherwise inherit a light menu. */
