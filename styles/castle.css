@@ -74,7 +74,21 @@
 .cain-castle .castle-pips.paper .castle-pip.is-on::after{content:'';position:absolute;left:50%;top:50%;width:32px;height:44px;transform:translate(-50%,-50%);z-index:1;pointer-events:none;background:url('../assets/icons/blood-slash.svg') center / 100% 100% no-repeat;}
 .cain-castle .castle-pips.paper .castle-pip.is-fresh::after{animation:castle-slash .16s ease-in calc((var(--fresh) - 1)*.09s) backwards;}
 @keyframes castle-slash{from{clip-path:inset(0 0 100% 0);}to{clip-path:inset(0);}}
-@media (prefers-reduced-motion:reduce){.cain-castle .castle-pips.eye img,.cain-castle .castle-pips.paper .castle-pip.is-fresh::after{animation:none;}}
+/* Injuries: a stitched scar that tears open and bleeds. */
+.cain-castle .castle-rail .castle-pips.wound{grid-template-columns:repeat(3,minmax(0,42px));gap:4px;}
+.cain-castle .castle-pips.wound .castle-pip,.cain-castle .castle-pips.wound .castle-pip:not(:disabled):hover{width:auto;height:auto;min-width:0;aspect-ratio:44/36;border:0;background:none;}
+.cain-castle .castle-pips.wound .castle-pip::before,.cain-castle .castle-pips.wound .castle-pip.is-on::after{content:'';position:absolute;inset:0;pointer-events:none;background:url('../assets/icons/wound-closed.svg') center / contain no-repeat;}
+.cain-castle .castle-pips.wound .castle-pip.is-on::before{background-image:url('../assets/icons/wound-open.svg');}
+.cain-castle .castle-pips.wound .castle-pip.is-on::after{background-image:url('../assets/icons/wound-blood.svg');z-index:-1;}
+.cain-castle .castle-pips.wound .castle-pip{isolation:isolate;}
+.cain-castle .castle-pips.wound .castle-pip:nth-child(3n+2)::before{rotate:14deg;}
+.cain-castle .castle-pips.wound .castle-pip:nth-child(3n)::before{rotate:-8deg;}
+.cain-castle .castle-pips.wound .castle-pip:not(:disabled):hover::before{filter:brightness(1.25);}
+.cain-castle .castle-pips.wound .castle-pip.is-fresh::before{animation:castle-tear .28s cubic-bezier(.2,1.6,.5,1) calc((var(--fresh) - 1)*.15s) backwards;}
+.cain-castle .castle-pips.wound .castle-pip.is-fresh::after{animation:castle-bleed .9s ease-out calc((var(--fresh) - 1)*.15s + .2s) backwards;}
+@keyframes castle-tear{from{transform:rotate(-27deg) scaleY(.12) rotate(27deg);}to{transform:rotate(-27deg) scaleY(1) rotate(27deg);}}
+@keyframes castle-bleed{from{clip-path:inset(0 0 45% 0);}to{clip-path:inset(0);}}
+@media (prefers-reduced-motion:reduce){.cain-castle .castle-pips.eye img,.cain-castle .castle-pips.wound .castle-pip.is-fresh::before,.cain-castle .castle-rail .castle-pips .castle-pip.is-fresh::after{animation:none;}}
 
 .cain-castle .castle-max{display:flex;align-items:center;gap:4px;font:10px monospace;margin-top:7px;}
 .cain-castle .castle-max input{max-width:52px;padding:2px 4px!important;}

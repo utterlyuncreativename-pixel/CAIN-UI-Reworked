@@ -30,7 +30,7 @@ const groups = [
 // The trackers on the left appear in this order, most important first.
 const resourceDefs = [
   ["psycheBurst","Burst","dot",0,5], ["divineAgony","Divine Agony","star",1,10],
-  ["injuries","Injuries","dot",1,10], ["stress","Stress","paper",1,15],
+  ["injuries","Injuries","wound",1,10], ["stress","Stress","paper",1,15],
   ["sinOverflow","Sin","eye",1,20], ["xp","XP","dot",4,10],
   ["advancements","Advances","dot",0,4], ["kitPoints","Kit points","dot",0,10]
 ];
@@ -191,12 +191,10 @@ Hooks.once("init", () => {
           const segments=pips(value,max);
           // As on the vanilla sheet, each sheet starts at a random eye.
           if(kind==="eye")for(const segment of segments)segment.eye=eye(segment.n+(this.sheetConstants?.SINVisualOffset??0),segment.on);
-          // Only slashes added since the last render are drawn in, one after another.
-          if(kind==="paper"){
-            const before=this._castleStress??value;
-            for(const segment of segments)if(segment.on&&segment.n>before)segment.fresh=segment.n-before;
-            this._castleStress=value;
-          }
+          // Only marks added since the last render are animated, one after another.
+          const seen=this._castleSeen??={},before=seen[key]??value;
+          for(const segment of segments)if(segment.on&&segment.n>before)segment.fresh=segment.n-before;
+          seen[key]=value;
           return {key,label,kind,min,cap,max,value,segments};
         });
         const skills=Object.entries(s.skills??{}).map(([key,v])=>({key,label:game.i18n.localize(`CAIN.Skill.${key}.long`),tooltip:game.i18n.localize(`CAIN.Skill.${key}.description`),value:number(v.value),segments:pips(v.value,Math.max(3,number(v.value))),max:4}));
