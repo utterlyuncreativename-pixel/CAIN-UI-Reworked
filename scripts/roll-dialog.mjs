@@ -60,8 +60,8 @@ export async function askRollOptions(actor, skill) {
     <div class="castle-roll-options is-named">
       ${option("teamwork", "Teamwork", ["+1 die"])}
       ${option("setup", "Setup", ["+1 die"])}
-      ${option("agony", "Divine Agony", agony ? [`+${agony} ${agony === 1 ? "die" : "dice"}`] : ["none marked"], !agony)}
-      ${option("burst", "Psyche Burst", bursts ? [`${bursts} left`, { label: "+1 die", star: "one" }] : ["none left"], !bursts)}
+      ${option("agony", "Divine Agony", [`${agony} left`, ...(agony ? [`+${agony} ${agony === 1 ? "die" : "dice"}`] : [])], !agony)}
+      ${option("burst", "Psyche Burst", [`${bursts} left`, ...(bursts ? [{ label: "+1 die", star: "one" }] : [])], !bursts)}
       ${option("hard", "Hard", ["6 only"])}
       <label class="castle-extra"><span class="castle-check-label">Extra dice</span><input type="number" name="extra" value="0" min="0" max="30" step="1"></label>
     </div>
