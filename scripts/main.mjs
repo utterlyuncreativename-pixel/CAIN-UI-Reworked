@@ -5,7 +5,7 @@ import {edit,openItem,registerNameSync,removeFrom,resolve,withOurWindow} from ".
 import {biographyHtml,chatContent,simplest,toChat} from "./text.mjs";
 import {ABILITIES,AGENDA_TYPES,BOLD,PLAIN,agendaContext,attachAgendaItem,createAgendaItem,registerAgendaHooks,removeAgenda} from "./agenda.mjs";
 import {BLASPHEMIES,BLASPHEMY_TYPES,POWERS,attachBlasphemyItem,blasphemyContext,createBlasphemyItem,removeBlasphemy} from "./blasphemy.mjs";
-import {AFFLICTIONS,MARKS,MARK_ABILITIES,SIN_TYPES,attachSinItem,clearMarks,createSinItem,evolveMark,removeMark,rollMark,rollResist,rollSin,sinContext} from "./sin.mjs";
+import {AFFLICTIONS,MARKS,MARK_ABILITIES,SIN_TYPES,attachSinItem,clearMarks,createSinItem,evolveMark,removeMark,rollMark,rollResist,rollSin,setSin,sinContext,sinOverflow} from "./sin.mjs";
 import {BOND_TYPES,attachBond,bondAbilityToChat,bondContext,breakStricture,removeBond,setBondLevel,surviveMission,toggleActiveBond,useBondAbility} from "./bonds.mjs";
 import {endSession,gainXp} from "./progress.mjs";
 import {restDice,rollRest} from "./rest.mjs";
@@ -226,7 +226,7 @@ Hooks.once("init", () => {
           const segments=pips(value,max);
           // As on the vanilla sheet, each sheet starts at a random eye.
           if(kind==="eye")for(const segment of segments)segment.eye=eye(segment.n+(this.sheetConstants?.SINVisualOffset??0),segment.on);
-          return {key,label,kind,min,cap,max,value,segments:this._castleChanges(key,value,segments)};
+          return {key,label,kind,min,cap,max,value,overflow:key==="sinOverflow"&&value>=max,segments:this._castleChanges(key,value,segments)};
         });
         const skills=Object.entries(s.skills??{}).map(([key,v])=>({key,label:game.i18n.localize(`CAIN.Skill.${key}.long`),tooltip:game.i18n.localize(`CAIN.Skill.${key}.description`),value:number(v.value),segments:this._castleChanges(`skill-${key}`,number(v.value),pips(v.value,4)),max:4}));
         const enrichOptions={secrets:this.actor.isOwner,rollData:this.actor.getRollData(),relativeTo:this.actor};
@@ -275,6 +275,7 @@ Hooks.once("init", () => {
           // Edit mode is for corrections, so nothing asks there.
           if(key==="stress")return setStress(this.actor,next,!this._castleEdit);
           if(key==="injuries")return setInjuries(this.actor,next,!this._castleEdit);
+          if(key==="sinOverflow")return setSin(this.actor,next,!this._castleEdit);
           await this.actor.update({[`system.${key}.value`]:next});
         });
         change("[data-resource-max]",async el=>{
@@ -323,6 +324,7 @@ Hooks.once("init", () => {
         act("[data-mark-roll]",()=>rollMark(this.actor));
         act("[data-mark-clear]",()=>clearMarks(this.actor));
         act("[data-sin-roll]",()=>rollSin(this.actor));
+        act("[data-sin-overflow]",()=>sinOverflow(this.actor));
         act("[data-sin-resist]",()=>rollResist(this.actor));
         act("[data-create]",el=>{
           const type=el.dataset.create;

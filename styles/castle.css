@@ -404,6 +404,7 @@
 .cain-castle :is(.castle-row,.castle-band) .castle-mark.is-unknown .castle-star{width:auto;height:auto;background:none;mask:none;font-style:normal;}
 .cain-castle :is(.castle-row,.castle-band) .castle-mark.is-unknown .castle-star::before{content:'?';}
 .cain-castle .castle-form button.castle-icon .castle-dots{width:15px;height:15px;background:radial-gradient(circle at 48% 15%,currentColor 0 1.7px,transparent 2.1px),radial-gradient(circle at 54% 50%,currentColor 0 1.9px,transparent 2.3px),radial-gradient(circle at 46% 86%,currentColor 0 1.7px,transparent 2.1px);}
+.cain-castle .castle-form .castle-overflow{width:100%;margin-top:7px;}
 /* Purple belongs to sin. */
 .cain-castle .castle-list.is-sin>.castle-band::before{background:linear-gradient(90deg,#4b2f61,#2e2239 70%,#241d2b);}
 .cain-castle .castle-band .castle-item-controls{margin-left:auto;}

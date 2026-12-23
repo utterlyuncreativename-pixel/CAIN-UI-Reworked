@@ -1,6 +1,7 @@
 import { confirm, createIn, deleteCopies, embed, entry, holds, ids, linkId, openItem, originId, resolve } from "./links.mjs";
-import { who } from "./roll-dialog.mjs";
-import { chatContent, describe, plainText } from "./text.mjs";
+import { arrow } from "./danger.mjs";
+import { option, who } from "./roll-dialog.mjs";
+import { chatContent, describe, plainText, toChat } from "./text.mjs";
 import { TYPE_MARK, ownPicture } from "./symbols.mjs";
 
 export const AFFLICTIONS = "afflictions";
@@ -201,22 +202,139 @@ export const evolveMark = (actor, id) => once(actor, async () => {
   if (mark && ids(actor, MARKS).includes(id)) await gainAbility(actor, mark, `${mark.name} evolves`, [], "");
 });
 
-export const rollSin = actor => once(actor, async () => {
-  const gained = await roll("1d3");
+/** Set sin from the tracker. Filling it opens the overflow window. */
+export async function setSin(actor, wanted, ask = true) {
   const { value, max } = actor.system.sinOverflow;
-  const total = Math.min(max, value + gained.total);
-  await actor.update({ "system.sinOverflow.value": total });
-  const full = total >= max;
-  await gained.toMessage({
-    speaker: ChatMessage.getSpeaker({ actor }), flavor: `Sin gained: now ${total}/${max}${full ? ". At risk of sin overflow!" : ""}`
-  });
-  if (full) ui.notifications.warn(`${actor.name} is at risk of sin overflow: ${total}/${max}.`);
-});
+  await actor.update({ "system.sinOverflow.value": wanted });
+  if (ask && wanted > value && wanted >= max) await sinOverflow(actor);
+}
 
-export async function rollResist(actor) {
-  const count = ids(actor, MARKS).length;
-  const result = await roll(`1d6 + ${count}`);
-  await result.toMessage({
-    speaker: ChatMessage.getSpeaker({ actor }), flavor: `Resist roll: 1d6 + ${count} sin mark${count === 1 ? "" : "s"}`
+export async function rollSin(actor) {
+  let full = false;
+  await once(actor, async () => {
+    const gained = await roll("1d3");
+    const { value, max } = actor.system.sinOverflow;
+    const total = Math.min(max, value + gained.total);
+    await actor.update({ "system.sinOverflow.value": total });
+    full = total >= max;
+    await gained.toMessage({
+      speaker: ChatMessage.getSpeaker({ actor }), flavor: `Sin gained: now ${total}/${max}${full ? ". Sin overflows!" : ""}`
+    });
   });
+  if (full) await sinOverflow(actor);
+}
+
+const RESIST = 6, LOST_BOXES = 2;
+
+// Resist rolls that are not settled yet, with the state they were made in. As long as nothing changed the result stands,
+// and the next click goes on from there instead of rolling anew.
+const resistRolls = new Map();
+const sinState = ({ system: { sinOverflow, sinMarks } }) => `${sinOverflow.value}/${sinOverflow.max}/${sinMarks.length}`;
+const keptRoll = actor => {
+  const kept = resistRolls.get(actor.uuid);
+  return kept?.state === sinState(actor) ? kept : null;
+};
+
+/** One step of the overflow window. Returns the pressed button, or null when it was put off. */
+async function askOverflow(actor, text, buttons) {
+  const id = `castle-overflow-${actor.id}`;
+  await foundry.applications.instances.get(id)?.close();
+  const action = await foundry.applications.api.DialogV2.wait({
+    id,
+    classes: ["castle-roll-dialog"],
+    window: { title: "Sin overflow" },
+    position: { width: 400 },
+    content: `${who(actor)}${text}`,
+    rejectClose: false,
+    buttons: [...buttons, { action: "later", label: "Not now" }]
+  });
+  return action === "later" ? null : action;
+}
+
+/** Overflowing sin leaves a choice: give up to it, or resist. It is settled at the end of the scene, so it can wait. */
+export async function sinOverflow(actor) {
+  if (keptRoll(actor)) return rollResist(actor);
+  const count = ids(actor, MARKS).length;
+  const action = await askOverflow(actor, `<p class="castle-roll-description">If you give up, your exorcist turns into an Imago and you lose the character.</p>
+    <p class="castle-pool">Resist: 1d6${count ? ` + ${count}` : ""}, ${RESIST} or less</p>`, [
+    { action: "resist", label: "Resist", class: "castle-paper", default: true },
+    { action: "giveUp", label: "Give up" }
+  ]);
+  if (action === "resist") await rollResist(actor);
+  else if (action === "giveUp") await giveUp(actor);
+}
+
+// From here the character is the Admin's, so nothing on the sheet changes.
+const giveUp = actor => toChat(actor, `<h3>Sin overflow</h3><p>${escape(actor.name)} gives up to sin.</p>`);
+
+/** 1d6 + sin marks: 6 or less resists, and a natural 1 always does. */
+export async function rollResist(actor) {
+  if (!keptRoll(actor)) await once(actor, async () => {
+    const count = ids(actor, MARKS).length;
+    const result = await roll(`1d6 + ${count}`);
+    const natural = result.dice[0].total === 1, passed = natural || result.total <= RESIST;
+    await result.toMessage({
+      speaker: ChatMessage.getSpeaker({ actor }),
+      flavor: `<p>Resist roll: 1d6 + ${count} sin mark${count === 1 ? "" : "s"}, ${RESIST} or less resists</p>
+        <p><strong>${passed ? `Resisted${natural ? ", a natural 1 always does" : ""}.` : "Not resisted."}</strong></p>`
+    });
+    resistRolls.set(actor.uuid, { state: sinState(actor), passed, total: result.total });
+  });
+  const kept = keptRoll(actor);
+  if (!kept) return;
+  if (kept.passed) return settleOverflow(actor);
+  const action = await askOverflow(actor, `<p class="castle-pool castle-warning">Rolled ${kept.total}: not resisted</p>`,
+    [{ action: "giveUp", label: "Give up", class: "castle-paper", default: true }]);
+  if (action === "giveUp") await giveUp(actor);
+}
+
+/** What a resisted overflow costs. Every part can be left out. */
+async function settleOverflow(actor) {
+  const { DialogV2 } = foundry.applications.api;
+  const id = `castle-overflow-${actor.id}`;
+  await foundry.applications.instances.get(id)?.close();
+  const read = form => ({ clear: form.elements.clear.checked, boxes: form.elements.boxes.checked, mark: form.elements.mark.checked });
+  const outcome = ({ clear, boxes }) => {
+    const { value, max } = actor.system.sinOverflow;
+    const after = boxes ? Math.max(1, max - LOST_BOXES) : max;
+    return { value: clear ? 0 : Math.min(value, after), max: after };
+  };
+  const describeSin = after => {
+    const { value, max } = actor.system.sinOverflow;
+    return arrow("Sin", `${value}/${max}`, `${after.value}/${after.max}`);
+  };
+  const choice = await DialogV2.wait({
+    id,
+    classes: ["castle-roll-dialog"],
+    window: { title: "Sin resisted" },
+    position: { width: 380 },
+    content: `${who(actor)}<p class="castle-roll-description">Resisting an overflow leaves its trace.</p>
+      <div class="castle-roll-options is-named">
+        ${option("clear", "Clear all sin", [], false, true)}
+        ${option("boxes", `Lose ${LOST_BOXES} sin boxes for good`, [], false, true)}
+        ${option("mark", "Roll a sin mark", [], false, true)}
+      </div>
+      <div class="castle-pool" aria-live="polite"></div>`,
+    rejectClose: false,
+    buttons: [
+      { action: "apply", label: "Apply", class: "castle-paper", default: true, callback: (event, button) => read(button.form) },
+      { action: "cancel", label: "Not now", callback: () => null }
+    ],
+    // v13+ passes the dialog as the second argument; v12 passes its element.
+    render: (event, target) => {
+      const root = target.element ?? target;
+      const form = root.querySelector("form") ?? root.closest("form");
+      const refresh = () => { form.querySelector(".castle-pool").textContent = describeSin(outcome(read(form))); };
+      form.addEventListener("input", refresh);
+      refresh();
+    }
+  });
+  if (!choice || typeof choice !== "object") return;
+  resistRolls.delete(actor.uuid);
+  const after = outcome(choice), text = describeSin(after);
+  if (choice.clear || choice.boxes) {
+    await actor.update({ "system.sinOverflow.value": after.value, "system.sinOverflow.max": after.max });
+    await toChat(actor, `<h3>Sin resisted</h3><p>${text}</p>`);
+  }
+  if (choice.mark) await rollMark(actor);
 }

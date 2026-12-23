@@ -12,7 +12,7 @@ const TAKEN = "injuryStress";
 const MAX_LEFTOVER = 30, MIN_STRESS = 1;
 
 const taken = actor => Number(actor.getFlag(MODULE, TAKEN)) || 0;
-const arrow = (label, from, to) => `${label}: ${from} \u2192 ${to}`;
+export const arrow = (label, from, to) => `${label}: ${from} \u2192 ${to}`;
 
 /** Nobody dies by a click: the sheet only says so. */
 const atTheBrink = ({ system: { injuries } }) => injuries.value >= injuries.max;
