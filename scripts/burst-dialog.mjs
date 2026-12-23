@@ -1,4 +1,5 @@
 import { burstPowers, suggestedCost } from "./blasphemy.mjs";
+import { who } from "./roll-dialog.mjs";
 import { chatContent, toChat } from "./text.mjs";
 
 const MINOR_USES = [
@@ -27,7 +28,7 @@ export async function usePsycheBurst(actor, powerId) {
   const left = () => Number(actor.system.psycheBurst.value) || 0;
   const options = powers.map(power =>
     `<option value="${power.id}" ${power.id === powerId ? "selected" : ""}>${escape(power.name)}</option>`).join("");
-  const content = `<div class="castle-fields">
+  const content = `${who(actor)}<div class="castle-fields">
       <label><span>Use</span><select name="use">
         ${options ? `<optgroup label="Powers">${options}</optgroup>` : ""}
         <optgroup label="Minor uses">${MINOR_USES.map((use, i) => `<option value="minor-${i}">${escape(use)}</option>`).join("")}</optgroup>
@@ -46,13 +47,13 @@ export async function usePsycheBurst(actor, powerId) {
   const choice = await DialogV2.wait({
     id,
     classes: ["castle-roll-dialog"],
-    window: { title: `Psyche burst: ${actor.name}`, icon: "fas fa-bolt" },
+    window: { title: "Psyche burst" },
     position: { width: 380 },
     content,
     rejectClose: false,
     buttons: [
-      { action: "use", label: "Use", icon: "fas fa-bolt", default: true, callback: (event, button) => read(button.form) },
-      { action: "cancel", label: "Cancel", icon: "fas fa-times", callback: () => null }
+      { action: "use", label: "Use", class: "castle-paper", default: true, callback: (event, button) => read(button.form) },
+      { action: "cancel", label: "Cancel", callback: () => null }
     ],
     // v13+ passes the dialog as the second argument; v12 passes its element.
     render: (event, target) => {

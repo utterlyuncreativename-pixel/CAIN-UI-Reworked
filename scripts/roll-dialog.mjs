@@ -3,10 +3,15 @@ function baseDice(actor, skill) {
   return Number(skill === "psyche" ? actor.system.psyche : actor.system.skills[skill]?.value) || 0;
 }
 
-export function option(name, label, chips, disabled = false) {
+/** Whose dialog it is. Not in the title: the display font draws a colon like a semicolon. */
+export const who = actor => `<p class="castle-roll-who">${Handlebars.escapeExpression(actor.name)}</p>`;
+
+/** A checkbox row. Facts are labels, or { label, star } for a burst cost, shown as chips. */
+export function option(name, label, facts, disabled = false) {
+  const chip = fact => fact.star ? `<span class="is-${fact.star}"><i class="castle-star"></i>${fact.label}</span>` : `<span>${fact}</span>`;
   return `<label class="castle-check ${disabled ? "is-disabled" : ""}"><input type="checkbox" name="${name}" ${disabled ? "disabled" : ""}>
-    <span class="castle-check-box" aria-hidden="true"></span><span>${label}</span>
-    <span class="castle-chips">${chips.map(chip => `<span class="castle-chip">${chip}</span>`).join("")}</span></label>`;
+    <span class="castle-check-box" aria-hidden="true"></span><span class="castle-check-label">${label}</span>
+    ${facts.length ? `<span class="castle-facts">${facts.map(chip).join("")}</span>` : ""}</label>`;
 }
 
 function readOptions(form) {
@@ -18,12 +23,24 @@ function readOptions(form) {
   };
 }
 
+const MAX_DRAWN = 12;
+
+/** The pool as dice: bone for the skill, red for what the options add. Without dice, two hollow ones of which the lowest counts. */
+function drawDice(base, added) {
+  const total = base + added;
+  const dice = total > 0 ? Array.from({ length: Math.min(total, MAX_DRAWN) }, (_, i) => i < base ? "" : "is-added") : ["is-hollow", "is-hollow"];
+  const more = total > MAX_DRAWN ? `<small>+ ${total - MAX_DRAWN} more</small>` : "";
+  return `<div class="castle-dice" aria-hidden="true">${dice.map(kind => `<i class="${kind}"></i>`).join("")}${more}</div>`;
+}
+
 /** Mirrors the dice count in the system's _performRoll. */
 function describePool(actor, skill, o) {
-  const dice = baseDice(actor, skill) + o.extra + (o.teamwork ? 1 : 0) + (o.setup ? 1 : 0) + (o.burst ? 1 : 0)
+  const base = baseDice(actor, skill);
+  const added = o.extra + (o.teamwork ? 1 : 0) + (o.setup ? 1 : 0) + (o.burst ? 1 : 0)
     + (o.agony ? Number(actor.system.divineAgony.value) || 0 : 0);
+  const dice = base + added;
   const success = o.hard ? "success on 6" : "success on 4+";
-  return dice > 0 ? `${dice}d6, ${success}` : `2d6 keep lowest, ${success}`;
+  return `${drawDice(base, added)}<span>${dice > 0 ? `${dice}d6` : "2d6 keep lowest"}, ${success}</span>`;
 }
 
 /**
@@ -39,34 +56,34 @@ export async function askRollOptions(actor, skill) {
   const label = game.i18n.localize(`CAIN.Skill.${skill}.long`);
   const agony = Number(actor.system.divineAgony.value) || 0;
   const bursts = Number(actor.system.psycheBurst.value) || 0;
-  const content = `<p class="castle-roll-description">${game.i18n.localize(`CAIN.Skill.${skill}.description`)}</p>
-    <div class="castle-roll-options">
+  const content = `${who(actor)}<p class="castle-roll-description">${game.i18n.localize(`CAIN.Skill.${skill}.description`)}</p>
+    <div class="castle-roll-options is-named">
       ${option("teamwork", "Teamwork", ["+1 die"])}
       ${option("setup", "Setup", ["+1 die"])}
       ${option("agony", "Divine Agony", agony ? [`+${agony} ${agony === 1 ? "die" : "dice"}`] : ["none marked"], !agony)}
-      ${option("burst", "Psyche Burst", bursts ? ["+1 die", `${bursts} left`] : ["none left"], !bursts)}
-      ${option("hard", "Hard", [])}
-      <label class="castle-extra"><span>Extra dice</span><input type="number" name="extra" value="0" min="0" max="30" step="1"></label>
+      ${option("burst", "Psyche Burst", bursts ? [`${bursts} left`, { label: "+1 die", star: "one" }] : ["none left"], !bursts)}
+      ${option("hard", "Hard", ["6 only"])}
+      <label class="castle-extra"><span class="castle-check-label">Extra dice</span><input type="number" name="extra" value="0" min="0" max="30" step="1"></label>
     </div>
-    <p class="castle-pool" aria-live="polite">${describePool(actor, skill, { extra: 0 })}</p>`;
+    <div class="castle-pool" aria-live="polite">${describePool(actor, skill, { extra: 0 })}</div>`;
 
   const result = await DialogV2.wait({
     id,
     classes: ["castle-roll-dialog"],
-    window: { title: `${label} roll: ${actor.name}`, icon: "fas fa-dice" },
+    window: { title: `${label} roll` },
     position: { width: 360 },
     content,
     rejectClose: false,
     buttons: [
-      { action: "roll", label: "Roll", icon: "fas fa-dice", default: true, callback: (event, button) => readOptions(button.form) },
-      { action: "cancel", label: "Cancel", icon: "fas fa-times", callback: () => null }
+      { action: "roll", label: "Roll", class: "castle-paper", default: true, callback: (event, button) => readOptions(button.form) },
+      { action: "cancel", label: "Cancel", callback: () => null }
     ],
     // v13+ passes the dialog as the second argument; v12 passes its element.
     render: (event, target) => {
       const root = target.element ?? target;
       const form = root.querySelector("form") ?? root.closest("form");
       const pool = form.querySelector(".castle-pool");
-      form.addEventListener("input", () => { pool.textContent = describePool(actor, skill, readOptions(form)); });
+      form.addEventListener("input", () => { pool.innerHTML = describePool(actor, skill, readOptions(form)); });
     }
   });
   return result && typeof result === "object" ? result : null;

@@ -1,6 +1,6 @@
 import { PLAIN, BOLD } from "./agenda.mjs";
 import { ids, resolve } from "./links.mjs";
-import { option } from "./roll-dialog.mjs";
+import { option, who } from "./roll-dialog.mjs";
 import { once } from "./sin.mjs";
 import { describe, toChat } from "./text.mjs";
 
@@ -62,7 +62,7 @@ export const endSession = actor => once(actor, async () => {
   const tasks = (list, name) => list.length
     ? list.map((text, index) => option(`${name}-${index}`, escape(text), [])).join("")
     : `<p class="castle-roll-description">No tasks here.</p>`;
-  const content = `<div class="castle-roll-options">
+  const content = `${who(actor)}<div class="castle-roll-options">
       ${option("survival", "Did you survive?", ["1 XP"])}
       ${option("harm", "Did you take an injury or affliction?", ["1 XP"])}
       <h3>Did you follow your first agenda? <small>up to 1 XP</small></h3>${tasks(plain, "plain")}
@@ -71,13 +71,13 @@ export const endSession = actor => once(actor, async () => {
     <p class="castle-pool" aria-live="polite"></p>`;
   const result = await DialogV2.wait({
     classes: ["castle-roll-dialog"],
-    window: { title: `End of session: ${actor.name}`, icon: "fas fa-flag-checkered" },
+    window: { title: "End of session" },
     position: { width: 420 },
     content,
     rejectClose: false,
     buttons: [
-      { action: "award", label: "Add XP", icon: "fas fa-check", default: true, callback: (event, button) => readAnswers(button.form) },
-      { action: "cancel", label: "Cancel", icon: "fas fa-times", callback: () => null }
+      { action: "award", label: "Add XP", class: "castle-paper", default: true, callback: (event, button) => readAnswers(button.form) },
+      { action: "cancel", label: "Cancel", callback: () => null }
     ],
     // v13+ passes the dialog as the second argument; v12 passes its element.
     render: (event, target) => {

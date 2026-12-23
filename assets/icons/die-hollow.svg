@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round">
+  <!-- A die that only counts when it is the lower one. Used as a mask, so CSS sets the colour. -->
+  <path stroke-width="1.8" d="M3.6 7.2L17.4 3.2 21 16.8 7.2 20.8 3.4 6.8"/>
+</svg>

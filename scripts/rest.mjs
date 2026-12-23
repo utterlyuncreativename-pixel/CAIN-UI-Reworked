@@ -1,3 +1,4 @@
+import { who } from "./roll-dialog.mjs";
 import { toChat } from "./text.mjs";
 
 const REST_DICE = 2;
@@ -54,21 +55,21 @@ async function assignDice(actor, id, dice) {
   const first = suggest(list, dice);
   const options = chosen => [...list.map(target => [target.key, target.option]), [UNUSED, "Don't use"]].map(([key, text]) =>
     `<option value="${escape(key)}" ${key === chosen ? "selected" : ""}>${escape(text)}</option>`).join("");
-  const content = `<div class="castle-fields">${dice.map((die, i) =>
-    `<label><span>Die ${i + 1}: <strong>${die}</strong></span><select name="die-${i}">${options(first[i])}</select></label>`).join("")}</div>
+  const content = `${who(actor)}<div class="castle-fields">${dice.map((die, i) =>
+    `<label><span>Die ${i + 1} <strong>${die}</strong></span><select name="die-${i}">${options(first[i])}</select></label>`).join("")}</div>
     <div class="castle-pool" aria-live="polite"></div>`;
   const read = form => dice.map((_, i) => form.elements[`die-${i}`].value);
 
   return foundry.applications.api.DialogV2.wait({
     id,
     classes: ["castle-roll-dialog"],
-    window: { title: `Rest: ${actor.name}`, icon: "fas fa-bed" },
+    window: { title: "Rest" },
     position: { width: 380 },
     content,
     rejectClose: false,
     buttons: [
-      { action: "apply", label: "Apply", icon: "fas fa-check", default: true, callback: (event, button) => read(button.form) },
-      { action: "cancel", label: "Cancel", icon: "fas fa-times", callback: () => null }
+      { action: "apply", label: "Apply", class: "castle-paper", default: true, callback: (event, button) => read(button.form) },
+      { action: "cancel", label: "Cancel", callback: () => null }
     ],
     // v13+ passes the dialog as the second argument; v12 passes its element.
     render: (event, target) => {

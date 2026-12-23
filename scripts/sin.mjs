@@ -1,4 +1,5 @@
 import { confirm, createIn, deleteCopies, embed, entry, holds, ids, linkId, openItem, originId, resolve } from "./links.mjs";
+import { who } from "./roll-dialog.mjs";
 import { chatContent, describe } from "./text.mjs";
 
 export const AFFLICTIONS = "afflictions";
@@ -149,11 +150,11 @@ async function chooseMark(actor, marks) {
     `<option value="${mark.id}">${escape(mark.name)}${holds(actor, MARKS, mark.id) ? " (owned)" : ""}</option>`).join("");
   const id = await foundry.applications.api.DialogV2.wait({
     classes: ["castle-roll-dialog"],
-    window: { title: `Rolled a 6: ${actor.name}`, icon: "fas fa-skull" },
+    window: { title: "Rolled a 6" },
     position: { width: 340 },
-    content: `<div class="castle-fields"><label><span>Sin mark</span><select name="mark">${options}</select></label></div>`,
+    content: `${who(actor)}<div class="castle-fields"><label><span>Sin mark</span><select name="mark">${options}</select></label></div>`,
     rejectClose: false,
-    buttons: [{ action: "choose", label: "Choose", icon: "fas fa-check", default: true, callback: (event, button) => button.form.elements.mark.value }]
+    buttons: [{ action: "choose", label: "Choose", class: "castle-paper", default: true, callback: (event, button) => button.form.elements.mark.value }]
   });
   return marks.find(mark => mark.id === id);
 }

@@ -278,12 +278,12 @@
 .cain-castle .castle-top .castle-advance-actions{margin:auto 0 0;padding-top:8px;}
 .cain-castle .castle-adv small{font-variant-numeric:lining-nums;}
 /* Buttons on a torn paper tag. The paper sits behind the text, so the focus outline is not clipped. */
-.cain-castle .castle-form button.castle-paper,.cain-castle .castle-form button.castle-paper:not(:disabled):hover{position:relative;isolation:isolate;height:28px;padding:0;border:0;background:none;color:#2a211b;font-size:13px;font-weight:bold;font-variant-numeric:lining-nums;}
+:is(.cain-castle .castle-form,.castle-roll-dialog .form-footer) button.castle-paper,:is(.cain-castle .castle-form,.castle-roll-dialog .form-footer) button.castle-paper:not(:disabled):hover{position:relative;isolation:isolate;height:28px;padding:0;border:0;background:none;color:#2a211b;font-size:13px;font-weight:bold;font-variant-numeric:lining-nums;}
 .cain-castle .castle-rest .castle-paper{width:100%;margin-top:6px;}
-.cain-castle .castle-paper::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(#d4c5ae73 0 0),url('../../../systems/cain/assets/backgrounds/paper2.jpg') 0 70% / 420px auto,#d4c5ae;background-blend-mode:normal,multiply;clip-path:polygon(2% 0,98% 4%,100% 30%,98.5% 60%,100% 96%,3% 100%,0 70%,1.5% 38%);}
-.cain-castle .castle-paper:hover::before{filter:brightness(1.12);}
-.cain-castle .castle-paper:active{translate:0 1px;}
-.cain-castle .castle-paper:focus-visible{outline:1px solid #d8c8ae;outline-offset:2px;}
+:is(.cain-castle,.castle-roll-dialog) .castle-paper::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(#d4c5ae73 0 0),url('../../../systems/cain/assets/backgrounds/paper2.jpg') 0 70% / 420px auto,#d4c5ae;background-blend-mode:normal,multiply;clip-path:polygon(2% 0,98% 4%,100% 30%,98.5% 60%,100% 96%,3% 100%,0 70%,1.5% 38%);}
+:is(.cain-castle,.castle-roll-dialog) .castle-paper:hover::before{filter:brightness(1.12);}
+:is(.cain-castle,.castle-roll-dialog) .castle-paper:active{translate:0 1px;}
+:is(.cain-castle,.castle-roll-dialog) .castle-paper:focus-visible{outline:1px solid #d8c8ae;outline-offset:2px;}
 .cain-castle .castle-children{border-left:1px solid #665d4f;padding-left:10px;margin:8px 0 2px 5px;}
 .cain-castle .castle-child{margin:8px 0;}
 .cain-castle .castle-secondary{font-size:12px!important;}
@@ -343,15 +343,15 @@
 .cain-castle .castle-personal{color:var(--castle-muted);font-size:11px;margin-right:4px;}
 .cain-castle .castle-entry + .castle-search{margin-top:10px;}
 /* Opened entries start with their facts as chips: burst cost with its star, then kind and keywords. Red spends bursts. */
-.cain-castle .castle-facts{display:flex;flex-wrap:wrap;gap:6px;margin:1px 0 8px;}
-.cain-castle .castle-facts span{position:relative;isolation:isolate;display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;font-size:12.5px;line-height:1;white-space:nowrap;font-variant-numeric:lining-nums;color:#d3c8b5;}
-.cain-castle .castle-facts span::before{content:'';position:absolute;inset:0;z-index:-1;border:5px solid transparent;border-image:url('../assets/icons/button-ink.svg') 5 stretch;background:#302d28;}
-.cain-castle .castle-facts span:nth-child(even)::before{scale:-1 1;}
-.cain-castle .castle-facts span:is(.is-one,.is-many){color:#f3e4cf;}
-.cain-castle .castle-facts span:is(.is-one,.is-many)::before{background:#782424;border-image-source:url('../assets/icons/button-ink-red.svg');}
-.cain-castle .castle-star{flex:none;width:14px;height:14px;background:currentColor;mask:url('../assets/icons/star-one.svg') center / contain no-repeat;}
-.cain-castle .is-many>.castle-star{width:21px;mask-image:url('../assets/icons/star-many.svg');}
-.cain-castle .is-free>.castle-star{mask-image:url('../assets/icons/star-free.svg');}
+:is(.cain-castle,.castle-roll-dialog) .castle-facts{display:flex;flex-wrap:wrap;gap:6px;margin:1px 0 8px;}
+:is(.cain-castle,.castle-roll-dialog) .castle-facts span{position:relative;isolation:isolate;display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;font-size:12.5px;line-height:1;white-space:nowrap;font-variant-numeric:lining-nums;color:#d3c8b5;}
+:is(.cain-castle,.castle-roll-dialog) .castle-facts span::before{content:'';position:absolute;inset:0;z-index:-1;border:5px solid transparent;border-image:url('../assets/icons/button-ink.svg') 5 stretch;background:#302d28;}
+:is(.cain-castle,.castle-roll-dialog) .castle-facts span:nth-child(even)::before{scale:-1 1;}
+:is(.cain-castle,.castle-roll-dialog) .castle-facts span:is(.is-one,.is-many){color:#f3e4cf;}
+:is(.cain-castle,.castle-roll-dialog) .castle-facts span:is(.is-one,.is-many)::before{background:#782424;border-image-source:url('../assets/icons/button-ink-red.svg');}
+:is(.cain-castle,.castle-roll-dialog) .castle-star{flex:none;width:14px;height:14px;background:currentColor;mask:url('../assets/icons/star-one.svg') center / contain no-repeat;}
+:is(.cain-castle,.castle-roll-dialog) .is-many>.castle-star{width:21px;mask-image:url('../assets/icons/star-many.svg');}
+:is(.cain-castle,.castle-roll-dialog) .is-free>.castle-star{mask-image:url('../assets/icons/star-free.svg');}
 .cain-castle .castle-level{font-weight:normal;font-size:12px;color:var(--castle-muted);}
 /* Blasphemies. */
 .cain-castle .castle-psyche-actions{display:flex;gap:8px;margin-bottom:8px;}
@@ -430,39 +430,66 @@
 .cain-castle .castle-form select option,.cain-castle .castle-form select optgroup{color:#ded4c2;background-color:#242526;}
 .cain-castle .castle-form select option:checked{color:#fff1dd;background-color:#782424;}
 
-/* Roll dialog, opened from a skill or Psyche. It is its own window, so it repeats the palette. */
-.castle-roll-dialog{--castle-bg:#111213;--castle-ink:#ded4c2;--castle-muted:#a9a093;}
-.castle-roll-dialog .window-content{background:var(--castle-bg);color:var(--castle-ink);font:14px/1.45 Georgia,'Times New Roman',serif;}
-.castle-roll-dialog .castle-roll-description{margin:0 0 10px;font-style:italic;color:var(--castle-muted);}
-.castle-roll-dialog .castle-roll-options{display:grid;gap:2px;}
-.castle-roll-dialog .castle-roll-options label{position:relative;display:flex;align-items:center;gap:8px;min-height:30px;border-bottom:1px solid #403b34;cursor:pointer;}
-.castle-chips{display:flex;flex-wrap:wrap;gap:5px;}
-.castle-roll-dialog .castle-chips{margin-left:auto;}
-.castle-chip{padding:1px 8px;border:1px solid #665d4f;border-radius:10px;background:#242526;color:var(--castle-ink);font-size:11px;line-height:1.5;white-space:nowrap;}
-.castle-roll-dialog input:checked ~ .castle-chips .castle-chip{border-color:#ad5d57;background:#3d2222;}
-.castle-roll-dialog .castle-roll-options h3{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:12px 0 0;border:0;font:inherit;font-weight:bold;color:var(--castle-ink);text-shadow:none;}
-.castle-roll-dialog .castle-roll-options h3 small{font-weight:normal;color:var(--castle-muted);}
-.castle-roll-dialog .form-footer button:disabled{opacity:.5;cursor:default;}
+/* Dialogs: skill roll, psyche burst, rest, end of session and choosing a sin mark. They are their own windows, so they repeat
+   the palette, but share the chips and paper buttons of the sheet. */
+.castle-roll-dialog{--castle-ink:#ded4c2;--castle-muted:#a9a093;--castle-display:Lacquer,'Courier New',monospace;border:0;border-radius:0;background:radial-gradient(ellipse at top,#242526 0%,#17181a 60%,#141516 100%);color:var(--castle-ink);}
+.castle-roll-dialog::after{content:'';position:absolute;inset:0;pointer-events:none;border:10px solid transparent;border-image:url('../assets/icons/panel-ink.svg') 10 stretch;}
+.castle-roll-dialog .window-header{position:relative;flex:none;height:auto;min-height:0;margin:0 16px;padding:14px 0 9px;border:0;background:none;color:var(--castle-ink);}
+.castle-roll-dialog .window-header::after{content:'';position:absolute;inset:auto 0 0;height:7px;pointer-events:none;background:#6f6455;mask:url('../assets/icons/scratch.svg') center / 100% 100% no-repeat;}
+.castle-roll-dialog .window-header :is(.window-icon,[data-action=toggleControls]){display:none;}
+.castle-roll-dialog .window-title{font:22px/1.25 var(--castle-display);letter-spacing:.03em;text-transform:lowercase;text-shadow:none;color:var(--castle-ink);}
+.castle-roll-dialog .window-header [data-action=close]{display:grid;place-items:center;width:26px;height:26px;border:0;background:none;box-shadow:none;color:#c9bda8;}
+.castle-roll-dialog .window-header [data-action=close]::before{content:'';width:15px;height:15px;background:currentColor;mask:url('../assets/icons/ink-cross.svg') center / contain no-repeat;}
+.castle-roll-dialog .window-header [data-action=close]:is(:hover,:focus-visible){color:#d0605a;}
+.castle-roll-dialog .window-content{padding:8px 16px 16px;background:none;color:var(--castle-ink);font:14px/1.45 Georgia,'Times New Roman',serif;}
+.castle-roll-dialog :is(.dialog-form,.dialog-content){gap:0;}
+.castle-roll-dialog .castle-roll-who{margin:0 0 5px;font-size:12px;color:var(--castle-muted);}
+.castle-roll-dialog .castle-roll-description{margin:0 0 6px;font-style:italic;color:var(--castle-muted);}
+/* Rows, on scratched lines. */
+.castle-roll-dialog .castle-roll-options{display:grid;gap:0;}
+.castle-roll-dialog .castle-roll-options label{position:relative;display:flex;align-items:center;gap:10px;min-height:36px;padding:3px 0;cursor:pointer;background:url('../assets/icons/line-dim.svg') 0 100% / 100% 5px no-repeat;}
+.castle-roll-dialog .castle-roll-options label:nth-child(even){background-position-x:70%;background-size:140% 5px;}
+.castle-roll-dialog .castle-roll-options label:not(.is-disabled):hover{background-image:url('../assets/icons/line-ink-red.svg');}
+.castle-roll-dialog .castle-roll-options.is-named .castle-check-label{font:17px/1.2 var(--castle-display);letter-spacing:.03em;text-transform:lowercase;}
+.castle-roll-dialog .castle-roll-options label:not(.is-disabled):hover .castle-check-label{color:#d0605a;}
+.castle-roll-dialog .castle-roll-options .castle-facts{flex:none;flex-wrap:nowrap;gap:5px;margin:0 0 0 auto;}
 .castle-roll-dialog .castle-roll-options .is-disabled{opacity:.5;cursor:default;}
-/* The native checkbox keeps keyboard and label behaviour; the box is drawn separately. */
+.castle-roll-dialog .castle-roll-options h3{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:14px 0 0;border:0;font:inherit;font-weight:bold;color:var(--castle-ink);text-shadow:none;}
+.castle-roll-dialog .castle-roll-options h3 small{font-weight:normal;color:var(--castle-muted);}
+/* The native checkbox keeps keyboard and label behaviour; the box and its cross are drawn separately. */
 .castle-roll-dialog .castle-check input{position:absolute;opacity:0;width:18px;height:18px;margin:0;}
-.castle-roll-dialog .castle-check-box{position:relative;flex:0 0 18px;width:18px;height:18px;border:1px solid #8c7d67;border-radius:3px;background:#151617;}
-.castle-roll-dialog .castle-check:not(.is-disabled):hover .castle-check-box{border-color:#c7a78d;}
-.castle-roll-dialog input:checked + .castle-check-box{border-color:#ad5d57;background:#291b1c;}
-.castle-roll-dialog input:checked + .castle-check-box::after{content:"";position:absolute;left:5px;top:1px;width:5px;height:10px;box-sizing:border-box;border:solid #e16b65;border-width:0 2px 2px 0;transform:rotate(45deg);}
-.castle-roll-dialog input:focus-visible + .castle-check-box{outline:2px solid #d8c8ae;outline-offset:2px;}
-.castle-roll-dialog .castle-extra input{flex:0 0 60px;width:60px;height:26px;margin-left:auto;padding:2px 6px;text-align:center;color:var(--castle-ink);background:#151617;border:1px solid #514a40;border-radius:3px;}
-.castle-roll-dialog .castle-pool{margin:12px 0 4px;text-align:center;font-size:18px;}
-.castle-roll-dialog .form-footer button{color:var(--castle-ink);background:#151617;border:1px solid #514a40;border-radius:3px;}
-.castle-roll-dialog .form-footer button[data-action=roll]{background:#782424;border-color:#a43535;}
-.castle-roll-dialog .form-footer button:hover{border-color:#b59e83;}
-/* Psyche burst dialog: same window style, with labelled fields. */
+.castle-roll-dialog .castle-check-box{position:relative;flex:0 0 19px;width:19px;height:19px;}
+.castle-roll-dialog .castle-check-box::before,.castle-roll-dialog .castle-check-box::after{content:'';position:absolute;inset:0;background:#8a7d6b;mask:url('../assets/icons/check-box.svg') center / contain no-repeat;}
+.castle-roll-dialog .castle-check-box::after{inset:-3px;background:#c23a3a;mask-image:url('../assets/icons/ink-cross.svg');clip-path:inset(0 100% 0 0);}
+.castle-roll-dialog input:checked + .castle-check-box::after{clip-path:inset(0);transition:clip-path .15s ease-out;}
+.castle-roll-dialog input:focus-visible + .castle-check-box{outline:1px solid #d8c8ae;outline-offset:3px;}
+@media (prefers-reduced-motion:reduce){.castle-roll-dialog input:checked + .castle-check-box::after{transition:none;}}
+/* Fields. */
+.castle-roll-dialog :is(.castle-extra input,.castle-fields :is(select,input)){height:28px;padding:2px 8px;border:0;border-radius:0;box-shadow:none;outline:0;color:var(--castle-ink);color-scheme:dark;background:url('../assets/icons/line-ink.svg') bottom / 100% 6px no-repeat;}
+.castle-roll-dialog :is(.castle-extra input,.castle-fields :is(select,input)):focus{background-image:url('../assets/icons/line-ink-red.svg');}
+.castle-roll-dialog .castle-extra input{flex:0 0 64px;width:64px;margin-left:auto;text-align:center;font-variant-numeric:lining-nums;}
 .castle-roll-dialog .castle-fields{display:grid;gap:8px;}
 .castle-roll-dialog .castle-fields label{display:grid;grid-template-columns:80px minmax(0,1fr);align-items:center;gap:8px;}
 .castle-roll-dialog .castle-fields label[hidden]{display:none;}
-.castle-roll-dialog .castle-fields :is(select,input){width:100%;height:30px;padding:2px 8px;color:var(--castle-ink);background:#151617;border:1px solid #514a40;border-radius:3px;color-scheme:dark;}
-.castle-roll-dialog .castle-burst-count{display:flex;gap:8px;}
-.castle-roll-dialog .castle-burst-count button{flex:none;width:auto;height:30px;min-height:0;padding:2px 14px;color:var(--castle-ink);background:#151617;border:1px solid #514a40;border-radius:3px;}
-.castle-roll-dialog .castle-burst-count button:hover{border-color:#b59e83;}
+.castle-roll-dialog .castle-fields label>span:first-child{font:16px/1.2 var(--castle-display);letter-spacing:.03em;text-transform:lowercase;}
+.castle-roll-dialog .castle-fields label>span:first-child strong{margin-left:6px;font:bold 17px Georgia,'Times New Roman',serif;font-variant-numeric:lining-nums;}
+.castle-roll-dialog .castle-fields :is(select,input){width:100%;}
 .castle-roll-dialog .castle-fields :is(option,optgroup){color:var(--castle-ink);background:#242526;}
-.castle-roll-dialog .form-footer button:is([data-action=use],[data-action=award],[data-action=apply]){background:#782424;border-color:#a43535;}
+.castle-roll-dialog .castle-burst-count{display:flex;gap:8px;}
+/* The result line, with the pool drawn as dice above it for rolls. */
+.castle-roll-dialog .castle-pool{margin:14px 0;text-align:center;font-size:19px;font-variant-numeric:lining-nums;}
+.castle-roll-dialog .castle-dice{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:5px;min-height:30px;margin-bottom:4px;}
+.castle-roll-dialog .castle-dice i{width:28px;height:28px;background:#d4c5ae;mask:url('../assets/icons/ink-dice.svg') center / contain no-repeat;}
+.castle-roll-dialog .castle-dice i.is-added{background:#c23a3a;}
+.castle-roll-dialog .castle-dice i.is-hollow{background:#8a7d6b;mask-image:url('../assets/icons/die-hollow.svg');}
+.castle-roll-dialog .castle-dice i:nth-child(3n+2){rotate:22deg;}
+.castle-roll-dialog .castle-dice i:nth-child(3n){rotate:-18deg;}
+.castle-roll-dialog .castle-dice small{font-size:14px;color:var(--castle-muted);}
+/* Buttons: paper for the main action, broken ink for the rest. */
+.castle-roll-dialog .form-footer{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;margin:0;padding:0;border:0;}
+.castle-roll-dialog :is(.form-footer button:not(.castle-paper),.castle-burst-count button){min-height:0;height:32px;border:5px solid transparent;border-image:url('../assets/icons/button-ink.svg') 5 stretch;border-radius:0;padding:0 9px;box-shadow:none;outline:0;background:#151617;color:var(--castle-ink);font:14px/1 Georgia,'Times New Roman',serif;}
+.castle-roll-dialog :is(.form-footer button:not(.castle-paper),.castle-burst-count button):is(:hover,:focus-visible){border-image-source:url('../assets/icons/button-ink-red.svg');}
+.castle-roll-dialog .castle-burst-count button{flex:none;width:auto;height:28px;}
+.castle-roll-dialog .form-footer button.castle-paper,.castle-roll-dialog .form-footer button.castle-paper:not(:disabled):hover{min-height:0;height:32px;border-radius:0;box-shadow:none;font:bold 15px/1 Georgia,'Times New Roman',serif;}
+.castle-roll-dialog .form-footer button.castle-paper:not(:focus-visible){outline:0;}
+.castle-roll-dialog .form-footer button:disabled{opacity:.5;cursor:default;}
