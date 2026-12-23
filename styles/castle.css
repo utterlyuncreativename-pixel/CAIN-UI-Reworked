@@ -592,8 +592,9 @@ body:has(.cain-castle .editor-menu) #prosemirror-dropdown li:hover{background:#7
 .castle-roll-dialog .castle-fields textarea{width:100%;min-height:0;resize:vertical;padding:2px 4px;border:6px solid transparent;border-image:url('../assets/icons/button-ink.svg') 5 stretch;border-radius:0;box-shadow:none;outline:0;background:#151617;color:var(--castle-ink);font:14px/1.4 Georgia,'Times New Roman',serif;}
 .castle-roll-dialog .castle-fields textarea:focus{border-image-source:url('../assets/icons/button-ink-red.svg');}
 .castle-roll-dialog .castle-fields :is(option,optgroup){color:var(--castle-ink);background:#242526;}
-.castle-roll-dialog .castle-burst-count{display:flex;gap:8px;}
+.castle-roll-dialog .castle-count{display:flex;gap:8px;}
 /* The result line, with the pool drawn as dice above it for rolls. */
+.castle-roll-dialog .castle-warning{margin-top:6px;font-size:15px;color:#d0605a;}
 .castle-roll-dialog .castle-pool{margin:14px 0;text-align:center;font-size:19px;font-variant-numeric:lining-nums;}
 .castle-roll-dialog .castle-dice{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:5px;min-height:30px;margin-bottom:4px;}
 .castle-roll-dialog .castle-dice i{width:28px;height:28px;background:#d4c5ae;mask:url('../assets/icons/ink-dice.svg') center / contain no-repeat;}
@@ -604,13 +605,13 @@ body:has(.cain-castle .editor-menu) #prosemirror-dropdown li:hover{background:#7
 .castle-roll-dialog .castle-dice small{font-size:14px;color:var(--castle-muted);}
 /* Buttons: paper for the main action, broken ink for the rest. */
 .castle-roll-dialog .form-footer{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;margin:0;padding:0;border:0;}
-.castle-roll-dialog :is(.form-footer button:not(.castle-paper),.castle-burst-count button){min-height:0;height:32px;border:5px solid transparent;border-image:url('../assets/icons/button-ink.svg') 5 stretch;border-radius:0;padding:0 9px;box-shadow:none;outline:0;background:#151617;color:var(--castle-ink);font:14px/1 Georgia,'Times New Roman',serif;}
-.castle-roll-dialog :is(.form-footer button:not(.castle-paper),.castle-burst-count button):is(:hover,:focus-visible){border-image-source:url('../assets/icons/button-ink-red.svg');}
-.castle-roll-dialog .castle-burst-count button{flex:none;width:auto;height:28px;}
-.castle-roll-dialog .castle-burst-count [data-burst-step]{width:32px;padding:0;font-size:18px;font-weight:bold;}
-.castle-roll-dialog .castle-burst-count button:disabled{opacity:.4;cursor:default;}
-.castle-roll-dialog .castle-burst-count input{appearance:textfield;text-align:center;font-variant-numeric:lining-nums;}
-.castle-roll-dialog .castle-burst-count input::-webkit-inner-spin-button{appearance:none;margin:0;}
+.castle-roll-dialog :is(.form-footer button:not(.castle-paper),.castle-count button){min-height:0;height:32px;border:5px solid transparent;border-image:url('../assets/icons/button-ink.svg') 5 stretch;border-radius:0;padding:0 9px;box-shadow:none;outline:0;background:#151617;color:var(--castle-ink);font:14px/1 Georgia,'Times New Roman',serif;}
+.castle-roll-dialog :is(.form-footer button:not(.castle-paper),.castle-count button):is(:hover,:focus-visible){border-image-source:url('../assets/icons/button-ink-red.svg');}
+.castle-roll-dialog .castle-count button{flex:none;width:auto;height:28px;}
+.castle-roll-dialog .castle-count [data-step]{width:32px;padding:0;font-size:18px;font-weight:bold;}
+.castle-roll-dialog .castle-count button:disabled{opacity:.4;cursor:default;}
+.castle-roll-dialog .castle-count input{appearance:textfield;text-align:center;font-variant-numeric:lining-nums;}
+.castle-roll-dialog .castle-count input::-webkit-inner-spin-button{appearance:none;margin:0;}
 .castle-roll-dialog .form-footer button.castle-paper,.castle-roll-dialog .form-footer button.castle-paper:not(:disabled):hover{min-height:0;height:32px;border-radius:0;box-shadow:none;font:bold 15px/1 Georgia,'Times New Roman',serif;}
 .castle-roll-dialog .form-footer button.castle-paper:not(:focus-visible){outline:0;}
 .castle-roll-dialog .form-footer button:disabled{opacity:.5;cursor:default;}

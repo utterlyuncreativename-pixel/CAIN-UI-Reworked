@@ -10,6 +10,7 @@ import {BOND_TYPES,attachBond,bondAbilityToChat,bondContext,breakStricture,remov
 import {endSession,gainXp} from "./progress.mjs";
 import {restDice,rollRest} from "./rest.mjs";
 import {addTalisman,markTalisman,removeTalisman,renameTalisman,resizeTalisman,syncExecution,talismanContext,ensureExecution} from "./talismans.mjs";
+import {setInjuries,setStress} from "./danger.mjs";
 import {usePsycheBurst} from "./burst-dialog.mjs";
 import {registerItemWindow} from "./item-window.mjs";
 import {editHook,hookToChat,removeHook} from "./hooks.mjs";
@@ -270,7 +271,11 @@ Hooks.once("init", () => {
         act("[data-resource-pip]",async el=>{
           const key=el.dataset.resourcePip;if(!resourceDefs.some(r=>r[0]===key))return;
           const n=number(el.dataset.n),current=number(this.actor.system[key].value);
-          await this.actor.update({[`system.${key}.value`]:n===current?n-1:n});
+          const next=n===current?n-1:n;
+          // Edit mode is for corrections, so nothing asks there.
+          if(key==="stress")return setStress(this.actor,next,!this._castleEdit);
+          if(key==="injuries")return setInjuries(this.actor,next,!this._castleEdit);
+          await this.actor.update({[`system.${key}.value`]:next});
         });
         change("[data-resource-max]",async el=>{
           const key=el.dataset.resourceMax,def=resourceDefs.find(r=>r[0]===key);if(!def)return;

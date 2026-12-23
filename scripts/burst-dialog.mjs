@@ -1,5 +1,5 @@
 import { burstPowers, suggestedCost } from "./blasphemy.mjs";
-import { who } from "./roll-dialog.mjs";
+import { counter, wireCounters, who } from "./roll-dialog.mjs";
 import { chatContent, toChat } from "./text.mjs";
 
 // Word for word the vanilla sheet's "Common Psyche Uses".
@@ -36,7 +36,7 @@ export async function usePsycheBurst(actor, powerId) {
         <option value="${CUSTOM}">Something else</option>
       </select></label>
       <label class="castle-custom-use" hidden><span>Describe</span><input type="text" name="custom"></label>
-      <label for="${id}-count"><span>Bursts</span><span class="castle-burst-count"><button type="button" data-burst-step="-1" aria-label="One burst less">&minus;</button><input type="number" name="count" id="${id}-count" min="0" max="${left()}" step="1"><button type="button" data-burst-step="1" aria-label="One burst more">+</button><button type="button" data-all-bursts>All</button></span></label>
+      <label for="${id}-count"><span>Bursts</span>${counter("count", { id: `${id}-count`, max: left(), extra: "<button type=\"button\" data-all-bursts>All</button>" })}</label>
     </div>
     <p class="castle-pool" aria-live="polite"></p>`;
 
@@ -60,10 +60,8 @@ export async function usePsycheBurst(actor, powerId) {
     render: (event, target) => {
       const root = target.element ?? target;
       const form = root.querySelector("form") ?? root.closest("form");
-      const steps = form.querySelectorAll("[data-burst-step]");
       const refresh = () => {
         const { use, count } = read(form);
-        for (const button of steps) button.disabled = button.dataset.burstStep > 0 ? count >= left() : count <= 0;
         form.querySelector(".castle-custom-use").hidden = use !== CUSTOM;
         form.querySelector(".castle-pool").textContent = count > left() ? `Not enough bursts: ${left()} left`
           : count ? `${left()} left, ${left() - count} after this` : costOf(use).listed ? "No burst spent" : "No cost listed, check the power's text";
@@ -73,16 +71,13 @@ export async function usePsycheBurst(actor, powerId) {
         if (event.target === form.elements.use) suggest();
         refresh();
       });
-      for (const button of steps) button.addEventListener("click", () => {
-        form.elements.count.value = Math.min(left(), Math.max(0, read(form).count + Number(button.dataset.burstStep)));
-        refresh();
-      });
       form.querySelector("[data-all-bursts]").addEventListener("click", () => {
         form.elements.count.value = left();
-        refresh();
+        form.elements.count.dispatchEvent(new Event("input", { bubbles: true }));
       });
       suggest();
       refresh();
+      wireCounters(form);
     }
   });
   if (!choice || typeof choice !== "object") return;

@@ -7,11 +7,32 @@ function baseDice(actor, skill) {
 export const who = actor => `<p class="castle-roll-who">${Handlebars.escapeExpression(actor.name)}</p>`;
 
 /** A checkbox row. Facts are labels, or { label, star } for a burst cost, shown as chips. */
-export function option(name, label, facts, disabled = false) {
+export function option(name, label, facts, disabled = false, checked = false) {
   const chip = fact => fact.star ? `<span class="is-${fact.star}"><i class="castle-star"></i>${fact.label}</span>` : `<span>${fact}</span>`;
-  return `<label class="castle-check ${disabled ? "is-disabled" : ""}"><input type="checkbox" name="${name}" ${disabled ? "disabled" : ""}>
+  return `<label class="castle-check ${disabled ? "is-disabled" : ""}"><input type="checkbox" name="${name}" ${disabled ? "disabled" : ""} ${checked ? "checked" : ""}>
     <span class="castle-check-box" aria-hidden="true"></span><span class="castle-check-label">${label}</span>
     ${facts.length ? `<span class="castle-facts">${facts.map(chip).join("")}</span>` : ""}</label>`;
+}
+
+/** A number with minus and plus buttons. Its label needs a "for", or clicking the label presses the first button. */
+export const counter = (name, { id, value = 0, max, extra = "" }) => `<span class="castle-count">
+  <button type="button" data-step="-1" aria-label="One less">&minus;</button><input type="number" name="${name}" id="${id}" value="${value}" min="0" max="${max}" step="1"><button type="button" data-step="1" aria-label="One more">+</button>${extra}</span>`;
+
+/** Make the counters of a form work. They report changes as "input" events, like typing does. */
+export function wireCounters(form) {
+  for (const count of form.querySelectorAll(".castle-count")) {
+    const input = count.querySelector("input"), steps = count.querySelectorAll("[data-step]");
+    const refresh = () => {
+      for (const button of steps) button.disabled = button.dataset.step > 0 ? Number(input.value) >= Number(input.max) : Number(input.value) <= 0;
+    };
+    for (const button of steps) button.addEventListener("click", () => {
+      input.value = Math.min(Number(input.max), Math.max(0, (Math.trunc(Number(input.value)) || 0) + Number(button.dataset.step)));
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    // On the form, because other fields can change the number too.
+    form.addEventListener("input", refresh);
+    refresh();
+  }
 }
 
 function readOptions(form) {

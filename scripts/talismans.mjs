@@ -1,3 +1,4 @@
+import { setStress } from "./danger.mjs";
 import { confirm } from "./links.mjs";
 
 const MAX_MARKS = 13;
@@ -61,7 +62,7 @@ function setMarks(talisman, marks) {
 
 export function markTalisman(actor, index, step) {
   const { stress } = actor.system;
-  if (isLinked(actor, index)) return actor.update({ "system.stress.value": clamp(stress.value + step, stress.max) });
+  if (isLinked(actor, index)) return setStress(actor, stress.value + step);
   return change(actor, index, talisman => setMarks(talisman, clamp(talisman.currMarkAmount + step, talisman.maxMarkAmount)));
 }
 
