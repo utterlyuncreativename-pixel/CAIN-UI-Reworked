@@ -7,6 +7,36 @@
 .cain-castle .castle-form button:not(:disabled):hover{border-color:#b59e83;background:#302725;box-shadow:none;}
 .cain-castle .castle-form button:disabled{opacity:1;cursor:default;}
 .cain-castle .castle-form input:not([type=checkbox]),.cain-castle .castle-form select,.cain-castle .castle-form textarea{padding:6px 8px;width:100%;height:auto;}
+/* Fields are written on a scratched line. */
+.cain-castle .castle-form input:not([type=checkbox]),.cain-castle .castle-form select{border:0;border-radius:0;background:url('../assets/icons/line-ink.svg') bottom / 100% 6px no-repeat;}
+.cain-castle .castle-form input:not([type=checkbox]):focus,.cain-castle .castle-form select:focus{outline:0;box-shadow:none;background-image:url('../assets/icons/line-ink-red.svg');}
+.cain-castle .castle-form textarea{border:6px solid transparent;border-image:url('../assets/icons/button-ink.svg') 5 stretch;padding:2px 4px;}
+.cain-castle .castle-form textarea:focus{outline:0;box-shadow:none;border-image-source:url('../assets/icons/button-ink-red.svg');}
+.cain-castle .castle-form ::placeholder{color:#857b6c;opacity:1;}
+/* Buttons with text have a broken ink frame. */
+.cain-castle .castle-form :is(.castle-psyche-actions button:not(.castle-paper),.castle-item-controls button:not(.castle-icon),.castle-secondary,.castle-save,[data-bond-active]){border:5px solid transparent;border-image:url('../assets/icons/button-ink.svg') 5 stretch;border-radius:0;padding:1px 5px;}
+.cain-castle .castle-form :is(.castle-psyche-actions button:not(.castle-paper),.castle-item-controls button:not(.castle-icon),.castle-secondary,.castle-save,[data-bond-active]):not(:disabled):is(:hover,:focus-visible){border-image-source:url('../assets/icons/button-ink-red.svg');}
+/* Buttons with only an icon are bare, and get scratched when pointed at. */
+.cain-castle .castle-form button.castle-icon,.cain-castle .castle-form button.castle-icon:not(:disabled):hover{position:relative;flex:none;border:0;border-radius:0;background:none;padding:6px 5px;line-height:1;color:#c9bda8;}
+.cain-castle .castle-form button.castle-icon:not(:disabled):is(:hover,:focus-visible){color:#d0605a;outline:0;}
+.cain-castle .castle-form button.castle-icon::after{content:'';position:absolute;inset:auto 0 0;height:5px;background:#a43535;mask:url('../assets/icons/scratch.svg') center / 100% 100% no-repeat;clip-path:inset(0 100% 0 0);transition:clip-path .15s ease-out;}
+.cain-castle .castle-form button.castle-icon:not(:disabled):is(:hover,:focus-visible)::after{clip-path:inset(0);}
+/* Hand-drawn versions of the icons on buttons. */
+.cain-castle .castle-form :is(button,.editor-edit) i:is(.fa-plus,.fa-pen,.fa-edit,.fa-trash,.fa-comment,.fa-check,.fa-magnifying-glass,.fa-bolt,.fa-angles-up){display:inline-block;width:15px;height:15px;vertical-align:-2px;background:currentColor;mask:var(--icon) center / contain no-repeat;}
+.cain-castle .castle-form button.castle-icon i{display:block!important;}
+.cain-castle .castle-form :is(button,.editor-edit) i:is(.fa-plus,.fa-pen,.fa-edit,.fa-trash,.fa-comment,.fa-check,.fa-magnifying-glass,.fa-bolt,.fa-angles-up)::before{content:none;}
+.cain-castle .fa-plus{--icon:url('../assets/icons/ink-plus.svg');}
+.cain-castle :is(.fa-pen,.fa-edit){--icon:url('../assets/icons/ink-pen.svg');}
+.cain-castle .fa-trash{--icon:url('../assets/icons/ink-trash.svg');}
+.cain-castle .fa-comment{--icon:url('../assets/icons/ink-comment.svg');}
+.cain-castle .fa-check{--icon:url('../assets/icons/ink-check.svg');}
+.cain-castle .fa-magnifying-glass{--icon:url('../assets/icons/ink-search.svg');}
+.cain-castle .fa-bolt{--icon:url('../assets/icons/ink-bolt.svg');}
+.cain-castle .fa-angles-up{--icon:url('../assets/icons/ink-up.svg');}
+/* Panels and cards: broken ink. It is flipped from card to card, so the gaps do not line up. */
+.cain-castle :is(.castle-panel,.castle-resource,.castle-rating)::after{content:'';position:absolute;inset:-1px;pointer-events:none;border:10px solid transparent;border-image:url('../assets/icons/panel-ink.svg') 10 stretch;}
+.cain-castle :is(.castle-panel,.castle-resource,.castle-rating):nth-child(even)::after{scale:-1 1;}
+.cain-castle :is(.castle-panel,.castle-resource,.castle-rating):nth-child(3n)::after{scale:1 -1;}
 
 .cain-castle .castle-form textarea{resize:vertical;min-height:70px;}
 .cain-castle .castle-form h1,.cain-castle .castle-form h2,.cain-castle .castle-form h3{font-family:var(--castle-display);font-weight:normal;color:var(--castle-ink);border:0;margin:0;text-shadow:none;line-height:1.25;}
@@ -30,7 +60,7 @@
 .cain-castle .castle-head{flex:none;display:flex;align-items:stretch;gap:8px;}
 .cain-castle .castle-head .castle-tabs{flex:1;min-width:0;}
 /* CAT and Psyche are ratings, not trackers: a mark with the value in it, a caption, and a stripe on top. */
-.cain-castle .castle-rail .castle-rating{--stripe:#4d463b;--stripe-gap:#222120;position:relative;display:grid;justify-items:center;gap:2px;padding:10px 7px 5px;border:1px solid #514a40;border-radius:4px;background:#191a1b;overflow:hidden;}
+.cain-castle .castle-rail .castle-rating{--stripe:#4d463b;--stripe-gap:#222120;position:relative;display:grid;justify-items:center;gap:2px;padding:10px 7px 5px;border:1px solid transparent;background:#191a1b;}
 .cain-castle .castle-rating::before{content:'';position:absolute;inset:0 0 auto;height:6px;background:repeating-linear-gradient(-45deg,var(--stripe) 0 7px,var(--stripe-gap) 7px 14px);}
 .cain-castle .castle-rail .castle-rating>small{font:11.5px/1.1 var(--castle-display);letter-spacing:-.02em;white-space:nowrap;color:var(--castle-ink);}
 .cain-castle .castle-rail .castle-psyche>small{font-size:15px;letter-spacing:.03em;}
@@ -46,7 +76,7 @@
 .cain-castle .castle-psyche>strong{font-size:16px;background:url('../assets/icons/psyche-die.svg') center / contain no-repeat;}
 .cain-castle .castle-pips .castle-pip:focus-visible{outline:1px solid #d8c8ae;outline-offset:1px;}
 .cain-castle .castle-rail .castle-pips{display:grid;grid-template-columns:repeat(6,15px);gap:6px;}
-.cain-castle .castle-resource{background:#191a1b;border:1px solid #514a40;border-radius:4px;min-width:0;padding:8px 7px;}
+.cain-castle .castle-resource{position:relative;background:#191a1b;border:1px solid transparent;min-width:0;padding:8px 7px;}
 .cain-castle .castle-resource-head{font:15px/1.2 var(--castle-display);letter-spacing:.03em;display:flex;align-items:baseline;justify-content:space-between;gap:3px;flex-wrap:wrap;}
 .cain-castle .castle-form small{color:var(--castle-muted);font-size:11px;}
 .cain-castle .castle-pips{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:6px;}
@@ -135,7 +165,7 @@
 @keyframes castle-flare{from{opacity:1;transform:none;}to{opacity:0;transform:scale(1.9);}}
 @keyframes castle-gather{from{opacity:0;transform:scale(.2) rotate(-45deg);}}
 @keyframes castle-ignite{from{background:#6f6455;}35%{background:#ffe3cf;}}
-@media (prefers-reduced-motion:reduce){.cain-castle .castle-cut,.cain-castle .castle-pips.hook,.cain-castle .castle-pips.hook .castle-pip::before{animation:none!important;}.cain-castle .castle-tabs .item::after{transition:none;}.cain-castle .castle-pips.chevron .castle-pip::before,.cain-castle .castle-pips.bar .castle-pip::after,.cain-castle .castle-skill .castle-pip::after,.cain-castle .castle-pips.eye img,.cain-castle .castle-rail .castle-pips .castle-pip::before,.cain-castle .castle-rail .castle-pips .castle-pip::after{animation:none!important;}}
+@media (prefers-reduced-motion:reduce){.cain-castle .castle-cut,.cain-castle .castle-pips.hook,.cain-castle .castle-pips.hook .castle-pip::before{animation:none!important;}.cain-castle .castle-tabs .item::after,.cain-castle .castle-form button.castle-icon::after{transition:none;}.cain-castle .castle-pips.chevron .castle-pip::before,.cain-castle .castle-pips.bar .castle-pip::after,.cain-castle .castle-skill .castle-pip::after,.cain-castle .castle-pips.eye img,.cain-castle .castle-rail .castle-pips .castle-pip::before,.cain-castle .castle-rail .castle-pips .castle-pip::after{animation:none!important;}}
 
 .cain-castle .castle-max{display:flex;align-items:center;gap:4px;font:10px monospace;margin-top:7px;}
 .cain-castle .castle-max input{max-width:52px;padding:2px 4px!important;}
@@ -153,7 +183,7 @@
 .cain-castle .castle-top{align-items:stretch;margin-bottom:10px;}
 .cain-castle .castle-top>.castle-panel{display:flex;flex-direction:column;margin-bottom:0;}
 .cain-castle .castle-side{display:grid;gap:10px;}
-.cain-castle .castle-panel{background:rgba(27,28,29,.85);border:1px solid #514a40;border-radius:5px;padding:11px;min-width:0;margin-bottom:10px;}
+.cain-castle .castle-panel{position:relative;background:rgba(27,28,29,.85);border:1px solid transparent;padding:11px;min-width:0;margin-bottom:10px;}
 .cain-castle .castle-side .castle-panel{margin-bottom:0;}
 /* Lacquer's capital S reads as a B or a dollar sign. Its lower case is drawn as small capitals, so use that. */
 .cain-castle .castle-form :is(h1,h2,h3),.cain-castle .castle-resource-head,.cain-castle .castle-rating>small,.cain-castle :is(.castle-agenda-name,.castle-hanger) strong,.cain-castle .castle-record summary{text-transform:lowercase;}
@@ -161,7 +191,6 @@
 /* Headings look scratched into the page, by hand. */
 .cain-castle .castle-panel h2{--scratch:#6f6455;position:relative;font-size:20px;letter-spacing:.03em;min-height:32px;padding:0 2px 7px;margin:-3px 0 9px;display:flex;align-items:center;justify-content:space-between;gap:6px;}
 .cain-castle .castle-panel h2::after{content:'';position:absolute;inset:auto 0 0;height:7px;background:var(--scratch);mask:url('../assets/icons/scratch.svg') center / 100% 100% no-repeat;}
-.cain-castle .castle-panel h2>button{font-family:Georgia,'Times New Roman',serif;}
 .cain-castle .castle-skills>h2{--scratch:#a43535;color:#d0605a;}
 .cain-castle .castle-panel h3{font-size:16px;letter-spacing:.03em;margin:6px 0;}
 .cain-castle .castle-skill{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid #403b34;min-height:31px;}
@@ -178,7 +207,6 @@
 .cain-castle .castle-adv{display:flex;justify-content:space-between;gap:5px;align-items:center;flex-wrap:wrap;padding:4px 0;}
 .cain-castle .castle-adv .castle-pips{margin:0;}
 .cain-castle .castle-adv .castle-pip{width:12px;height:12px;min-width:12px;}
-.cain-castle .castle-add{font-size:18px!important;line-height:1!important;padding:1px 7px!important;background:#302824!important;}
 .cain-castle .castle-record{padding:7px 0;border-bottom:1px solid #403b34;}
 .cain-castle .castle-record:last-child{border-bottom:0;}
 .cain-castle .castle-record-head{display:flex;gap:5px;align-items:center;margin-bottom:5px;}
@@ -236,8 +264,8 @@
 /* Real items: search box and gear list. */
 .cain-castle .castle-search{margin-bottom:8px;}
 .cain-castle .castle-search-results{display:grid;max-height:230px;overflow:auto;}
-.cain-castle .castle-search-results:not(:empty){border:1px solid #514a40;border-top:0;padding:4px;}
-.cain-castle .castle-form .castle-search-result{display:flex;align-items:center;gap:8px;width:100%;min-height:32px;padding:3px 6px;border-color:transparent;background:none;text-align:left;}
+.cain-castle .castle-search-results:not(:empty){background:#151617;padding:4px;}
+.cain-castle .castle-form .castle-search-result{display:flex;align-items:center;gap:8px;width:100%;min-height:32px;padding:3px 6px;border:1px solid transparent;background:none;text-align:left;}
 .cain-castle .castle-search-result img,.cain-castle .castle-gear-row img{width:26px;height:26px;object-fit:cover;border:1px solid #514a40;border-radius:3px;}
 .cain-castle .castle-search-result small{margin-left:auto;}
 .cain-castle .castle-gear-row{display:grid;grid-template-columns:26px minmax(0,1fr) 110px 48px 36px 64px;align-items:center;gap:8px;min-height:36px;padding:3px 4px;border-bottom:1px solid #403b34;}
@@ -247,7 +275,7 @@
 .cain-castle .castle-gear-row>a:hover{color:#fff1dd;text-shadow:none;text-decoration:underline;}
 .cain-castle .castle-gear-row>span:nth-child(4),.cain-castle .castle-gear-row>span:nth-child(5){text-align:center;}
 .cain-castle .castle-item-controls{display:flex;gap:4px;justify-content:flex-end;}
-.cain-castle .castle-form .castle-item-controls button{padding:4px 7px;font-size:12px;}
+.cain-castle .castle-form .castle-item-controls button:not(.castle-icon){padding:0 4px;font-size:12px;}
 /* Names of what the character carries: blasphemies, agendas, sin marks, bonds, talismans and hooks. */
 .cain-castle :is(.castle-agenda-name,.castle-hanger) strong,.cain-castle .castle-record summary{font-family:var(--castle-display);font-weight:normal;letter-spacing:.03em;}
 .cain-castle .castle-agenda-name strong{font-size:22px;}
@@ -272,7 +300,7 @@
 .cain-castle .castle-psyche-actions button{flex:1;}
 .cain-castle .castle-blasphemy .castle-agenda-name{margin-bottom:6px;}
 .cain-castle .castle-entry .castle-chip{font-weight:normal;}
-.cain-castle .castle-form .castle-use{margin-left:auto;padding:4px 8px;font-size:12px;background:#782424;border-color:#a43535;}
+.cain-castle .castle-form button.castle-use{margin-left:auto;color:#d0605a;}
 .cain-castle .castle-use + .castle-item-controls{margin-left:0;}
 .cain-castle .castle-available{border-bottom:0;margin-top:6px;}
 .cain-castle .castle-available>.castle-entry{margin-left:14px;}
@@ -285,8 +313,8 @@
 .cain-castle .castle-form .castle-clear{display:block;margin:10px 0 0 auto;}
 .cain-castle .castle-form .castle-item-controls button:disabled{opacity:.45;}
 /* Bonds. Strictures only apply while bonding, so they are dimmed otherwise. */
-.cain-castle .castle-bond.is-active{border-color:#a43535;}
-.cain-castle .castle-bond.is-active [data-bond-active]{background:#782424;border-color:#a43535;}
+.cain-castle .castle-bond.is-active::after{border-image-source:url('../assets/icons/panel-ink-red.svg');}
+.cain-castle .castle-form .castle-bond.is-active [data-bond-active]{background:#782424;border-image-source:url('../assets/icons/button-ink-red.svg');}
 .cain-castle .castle-bond-level{flex:none;display:flex;align-items:center;gap:8px;white-space:nowrap;}
 .cain-castle .castle-bond-level .castle-pips{margin:0;flex-wrap:nowrap;}
 .cain-castle .castle-strictures{margin-bottom:8px;padding:6px 10px;border-left:3px solid #514a40;opacity:.65;}
@@ -304,7 +332,7 @@
 .cain-castle .castle-item-keywords{display:flex;align-items:center;gap:10px;}
 .cain-castle .castle-item-form .castle-rich{flex:1 0 auto;margin:0;}
 .cain-castle .castle-item-form .castle-contents{flex:none;margin:0;}
-.cain-castle .castle-form .castle-save{position:sticky;bottom:-14px;z-index:2;flex:none;padding:7px;background:#782424;border-color:#a43535;}
+.cain-castle .castle-form .castle-save{position:sticky;bottom:-14px;z-index:2;flex:none;padding:3px;background:#782424;border-image-source:url('../assets/icons/button-ink-red.svg');}
 /* Dossier: compact vitals beside appearance, biography editor below. */
 .cain-castle .castle-dossier-top{display:grid;grid-template-columns:190px minmax(0,1fr);gap:14px;}
 .cain-castle .castle-vitals{display:grid;gap:5px;align-content:start;}
@@ -315,7 +343,8 @@
 .cain-castle .castle-form .castle-appearance textarea{flex:1;min-height:130px;}
 .cain-castle .castle-rich .editor{position:relative;height:auto;min-height:220px;overflow:visible;color:var(--castle-ink);}
 .cain-castle .castle-rich .editor-content{position:relative;min-height:170px;height:auto;padding:4px 6px;color:var(--castle-ink);overflow-wrap:anywhere;}
-.cain-castle .castle-rich .editor-edit{position:absolute;top:2px;right:2px;display:block;width:auto;height:auto;padding:4px 8px;border:1px solid #514a40;border-radius:3px;background:#151617;color:var(--castle-ink);box-shadow:none;z-index:1;}
+.cain-castle .castle-rich .editor-edit{position:absolute;top:2px;right:2px;display:block;width:auto;height:auto;padding:4px 8px;border:0;background:none;color:#c9bda8;box-shadow:none;z-index:1;}
+.cain-castle .castle-rich .editor-edit:hover{color:#d0605a;}
 .cain-castle .castle-rich .editor-container{position:relative;height:auto;}
 /* The CAIN system forces a white toolbar with !important. In v13+ a system layer's !important
    always beats a module's, so darken the toolbar with a filter instead of colours. */
@@ -327,7 +356,7 @@
 @container (max-width:540px){.cain-castle .castle-grid{grid-template-columns:minmax(0,1fr);}}
 
 /* Explicit native control palette: Chromium/Electron may otherwise inherit a light menu. */
-.cain-castle .castle-form select{color-scheme:dark;color:#ded4c2;background-color:#151617;}
+.cain-castle .castle-form select{color-scheme:dark;color:#ded4c2;}
 .cain-castle .castle-form select option,.cain-castle .castle-form select optgroup{color:#ded4c2;background-color:#242526;}
 .cain-castle .castle-form select option:checked{color:#fff1dd;background-color:#782424;}
 
