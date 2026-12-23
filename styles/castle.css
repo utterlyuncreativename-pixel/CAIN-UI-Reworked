@@ -244,19 +244,19 @@
 .cain-castle .castle-talisman .castle-pips{flex:1;gap:2px;margin:0;}
 .cain-castle .castle-talisman .castle-pip{flex:1 1 12px;min-width:7px;height:18px;}
 .cain-castle .castle-talisman input{max-width:55px;}
-/* Talismans hang in rows on their own tab, six across, and are the tracker themselves. */
-.cain-castle .castle-hangers{display:flex;flex-wrap:wrap;justify-content:center;gap:16px 14px;padding-top:4px;}
-.cain-castle .castle-hanger{display:flex;flex-direction:column;align-items:center;flex:0 0 108px;min-width:0;text-align:center;}
-.cain-castle .castle-hanger strong{width:100%;font-size:16px;line-height:1.15;overflow-wrap:anywhere;}
+/* Talismans hang in rows on their own tab, four across, and are the tracker themselves. */
+.cain-castle .castle-hangers{display:flex;flex-wrap:wrap;justify-content:center;gap:20px 14px;padding-top:6px;}
+.cain-castle .castle-hanger{display:flex;flex-direction:column;align-items:center;flex:0 0 170px;min-width:0;text-align:center;}
+.cain-castle .castle-hanger strong{width:100%;font-size:18px;line-height:1.15;overflow-wrap:anywhere;}
 .cain-castle .castle-hanger small{font-size:12px;font-variant-numeric:lining-nums;}
 .cain-castle .castle-hanger-edit{display:flex;gap:4px;width:100%;margin-top:4px;}
 .cain-castle .castle-form .castle-hanger input{padding:3px 6px;text-align:center;}
-.cain-castle .castle-form .castle-hung,.cain-castle .castle-form .castle-hung:not(:disabled):hover{position:relative;width:84px;height:126px;margin-bottom:5px;padding:0;border:0;background:none;}
+.cain-castle .castle-form .castle-hung,.cain-castle .castle-form .castle-hung:not(:disabled):hover{position:relative;width:126px;height:189px;margin-bottom:5px;padding:0;border:0;background:none;}
 .cain-castle .castle-hanger:nth-child(odd) .castle-hung{rotate:-2deg;}
 .cain-castle .castle-hanger:nth-child(even) .castle-hung{rotate:1.5deg;}
-.cain-castle .castle-hung img{display:block;width:84px;height:126px;object-fit:contain;border:0;pointer-events:none;filter:sepia(.35) brightness(.88);transition:filter .15s;}
+.cain-castle .castle-hung img{display:block;width:126px;height:189px;object-fit:contain;border:0;pointer-events:none;filter:sepia(.35) brightness(.88);transition:filter .15s;}
 .cain-castle .castle-hung:not(:disabled):hover img{filter:sepia(.35) brightness(1);}
-.cain-castle .castle-cut{position:absolute;left:49%;width:66px;height:10px;translate:-50% -50%;rotate:var(--tilt);pointer-events:none;background:url('../assets/icons/cut.svg') center / 100% 100% no-repeat;}
+.cain-castle .castle-cut{position:absolute;left:49%;width:99px;height:15px;translate:-50% -50%;rotate:var(--tilt);pointer-events:none;background:url('../assets/icons/cut.svg') center / 100% 100% no-repeat;}
 .cain-castle .castle-cut.is-fresh{animation:castle-strike .16s ease-in calc((var(--fresh,1) - 1)*.09s) backwards;}
 /* Hooks sink in one by one. A full one takes effect, so it stands out. */
 .cain-castle .castle-pips.hook .castle-pip,.cain-castle .castle-pips.hook .castle-pip:not(:disabled):hover{flex:0 0 26px;width:26px;height:30px;min-width:26px;border:0;background:none;}
