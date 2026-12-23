@@ -2,9 +2,10 @@ import { burstPowers, suggestedCost } from "./blasphemy.mjs";
 import { who } from "./roll-dialog.mjs";
 import { chatContent, toChat } from "./text.mjs";
 
-const MINOR_USES = [
-  "+1 die to a roll, mine or an ally's", "Produce faint light or aura", "Produce minor force at a distance",
-  "Make electrical lights flicker", "Warm or cool a body's surface", "Blast"
+// Word for word the vanilla sheet's "Common Psyche Uses".
+const COMMON_USES = [
+  "Add +1 advantage die to roll", "Produce faint light or aura", "Produce minor force at distance",
+  "Make electrical lights flicker", "Warm or cool body surface", "Blast"
 ];
 const CUSTOM = "custom";
 
@@ -20,7 +21,7 @@ export async function usePsycheBurst(actor, powerId) {
   await foundry.applications.instances.get(id)?.close();
 
   const powers = burstPowers(actor);
-  // Minor uses and the player's own ideas cost one burst.
+  // Common uses and the player's own ideas cost one burst.
   const costOf = value => {
     const power = powers.find(power => power.id === value);
     return power ? suggestedCost(power) : { bursts: 1, listed: true };
@@ -31,11 +32,11 @@ export async function usePsycheBurst(actor, powerId) {
   const content = `${who(actor)}<div class="castle-fields">
       <label><span>Use</span><select name="use">
         ${options ? `<optgroup label="Powers">${options}</optgroup>` : ""}
-        <optgroup label="Minor uses">${MINOR_USES.map((use, i) => `<option value="minor-${i}">${escape(use)}</option>`).join("")}</optgroup>
+        <optgroup label="Common uses">${COMMON_USES.map((use, i) => `<option value="common-${i}">${escape(use)}</option>`).join("")}</optgroup>
         <option value="${CUSTOM}">Something else</option>
       </select></label>
       <label class="castle-custom-use" hidden><span>Describe</span><input type="text" name="custom"></label>
-      <label><span>Bursts</span><span class="castle-burst-count"><input type="number" name="count" min="0" max="${left()}" step="1"><button type="button" data-all-bursts>All</button></span></label>
+      <label for="${id}-count"><span>Bursts</span><span class="castle-burst-count"><button type="button" data-burst-step="-1" aria-label="One burst less">&minus;</button><input type="number" name="count" id="${id}-count" min="0" max="${left()}" step="1"><button type="button" data-burst-step="1" aria-label="One burst more">+</button><button type="button" data-all-bursts>All</button></span></label>
     </div>
     <p class="castle-pool" aria-live="polite"></p>`;
 
@@ -59,8 +60,10 @@ export async function usePsycheBurst(actor, powerId) {
     render: (event, target) => {
       const root = target.element ?? target;
       const form = root.querySelector("form") ?? root.closest("form");
+      const steps = form.querySelectorAll("[data-burst-step]");
       const refresh = () => {
         const { use, count } = read(form);
+        for (const button of steps) button.disabled = button.dataset.burstStep > 0 ? count >= left() : count <= 0;
         form.querySelector(".castle-custom-use").hidden = use !== CUSTOM;
         form.querySelector(".castle-pool").textContent = count > left() ? `Not enough bursts: ${left()} left`
           : count ? `${left()} left, ${left() - count} after this` : costOf(use).listed ? "No burst spent" : "No cost listed, check the power's text";
@@ -68,6 +71,10 @@ export async function usePsycheBurst(actor, powerId) {
       const suggest = () => { form.elements.count.value = costOf(form.elements.use.value).bursts; };
       form.addEventListener("input", event => {
         if (event.target === form.elements.use) suggest();
+        refresh();
+      });
+      for (const button of steps) button.addEventListener("click", () => {
+        form.elements.count.value = Math.min(left(), Math.max(0, read(form).count + Number(button.dataset.burstStep)));
         refresh();
       });
       form.querySelector("[data-all-bursts]").addEventListener("click", () => {
@@ -87,17 +94,17 @@ export async function usePsycheBurst(actor, powerId) {
     return;
   }
   const power = burstPowers(actor).find(item => item.id === choice.use);
-  const minor = MINOR_USES[Number(choice.use.replace("minor-", ""))];
+  const common = COMMON_USES[Number(choice.use.replace("common-", ""))];
   if (choice.use === CUSTOM && !choice.custom) {
     ui.notifications.warn("Describe what the burst is used for. Nothing was used.");
     return;
   }
-  if (!power && !minor && choice.use !== CUSTOM) {
+  if (!power && !common && choice.use !== CUSTOM) {
     ui.notifications.warn("That power is no longer on this character. Nothing was used.");
     return;
   }
   if (choice.count) await actor.update({ "system.psycheBurst.value": bursts - choice.count });
   const spent = choice.count ? `Spent ${choice.count} psyche burst${choice.count > 1 ? "s" : ""}, ${bursts - choice.count} left.` : "Used without spending a burst.";
-  const body = power ? chatContent(actor, power) : `<h3>${escape(minor ?? choice.custom)}</h3>`;
+  const body = power ? chatContent(actor, power) : `<h3>${escape(common ?? choice.custom)}</h3>`;
   await toChat(actor, `${body}<p><em>${spent}</em></p>`);
 }

@@ -161,6 +161,9 @@ async function chooseMark(actor, marks) {
   return marks.find(mark => mark.id === id);
 }
 
+// Characters that rolled a 6 and closed the dialog without choosing. The 6 stays theirs, so the next click asks again.
+const choosing = new Set();
+
 /** As on the vanilla sheet: on a 6 the player picks the mark, otherwise it is random. */
 export const rollMark = actor => once(actor, async () => {
   const marks = worldMarks().filter(mark => catalogue(mark).length);
@@ -168,15 +171,20 @@ export const rollMark = actor => once(actor, async () => {
     ui.notifications.warn("There are no sin marks in this world. Import the Sin Marks compendium and keep document ids.");
     return;
   }
-  const first = await roll("1d6");
-  const rolls = [first];
+  const waiting = choosing.has(actor.uuid);
+  const first = waiting ? null : await roll("1d6");
+  // The dice of an earlier 6 are in the chat already.
+  const rolls = first ? [first] : [];
+  const isSix = waiting || first.total === 6;
   let mark;
-  if (first.total === 6) {
+  if (isSix) {
     mark = await chooseMark(actor, marks);
     if (!mark) {
-      await rollCard(actor, rolls, "<h3>Sin mark</h3><p><em>Rolled a 6, but no mark was chosen.</em></p>");
+      choosing.add(actor.uuid);
+      if (!waiting) await rollCard(actor, rolls, "<h3>Sin mark</h3><p><em>Rolled a 6. The mark is still to be chosen.</em></p>");
       return;
     }
+    choosing.delete(actor.uuid);
   } else {
     const pick = await roll(`1d${marks.length}`);
     rolls.push(pick);
@@ -185,7 +193,7 @@ export const rollMark = actor => once(actor, async () => {
   // The character may have its own version of this mark.
   const own = ids(actor, MARKS).map(id => resolve(actor, id)).find(item => item && originId(item) === mark.id);
   await gainAbility(actor, own ?? mark, `Sin mark: ${mark.name}`, rolls,
-    first.total === 6 ? "Rolled a 6: chosen mark." : `Rolled a ${first.total}: random mark.`);
+    isSix ? "Rolled a 6: chosen mark." : `Rolled a ${first.total}: random mark.`);
 });
 
 export const evolveMark = (actor, id) => once(actor, async () => {
