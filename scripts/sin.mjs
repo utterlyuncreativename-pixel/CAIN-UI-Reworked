@@ -209,19 +209,27 @@ export async function setSin(actor, wanted, ask = true) {
   if (ask && wanted > value && wanted >= max) await sinOverflow(actor);
 }
 
-export async function rollSin(actor) {
-  let full = false;
+/**
+ * Roll 1d3 sin for each die and add it.
+ * @returns {Promise<{full: boolean}|null>} Null when nothing was gained, because another roll was still going on.
+ */
+export async function gainSin(actor, dice = 1, reason = "Sin gained") {
+  let result = null;
   await once(actor, async () => {
-    const gained = await roll("1d3");
+    const gained = await roll(`${dice}d3`);
     const { value, max } = actor.system.sinOverflow;
     const total = Math.min(max, value + gained.total);
     await actor.update({ "system.sinOverflow.value": total });
-    full = total >= max;
+    result = { full: total >= max };
     await gained.toMessage({
-      speaker: ChatMessage.getSpeaker({ actor }), flavor: `Sin gained: now ${total}/${max}${full ? ". Sin overflows!" : ""}`
+      speaker: ChatMessage.getSpeaker({ actor }), flavor: `${reason}: now ${total}/${max}${result.full ? ". Sin overflows!" : ""}`
     });
   });
-  if (full) await sinOverflow(actor);
+  return result;
+}
+
+export async function rollSin(actor) {
+  if ((await gainSin(actor))?.full) await sinOverflow(actor);
 }
 
 const RESIST = 6, LOST_BOXES = 2;

@@ -5,7 +5,7 @@ import {edit,openItem,registerNameSync,removeFrom,resolve,withOurWindow} from ".
 import {biographyHtml,chatContent,simplest,toChat} from "./text.mjs";
 import {ABILITIES,AGENDA_TYPES,BOLD,PLAIN,agendaContext,attachAgendaItem,createAgendaItem,registerAgendaHooks,removeAgenda} from "./agenda.mjs";
 import {BLASPHEMIES,BLASPHEMY_TYPES,POWERS,attachBlasphemyItem,blasphemyContext,createBlasphemyItem,removeBlasphemy} from "./blasphemy.mjs";
-import {AFFLICTIONS,MARKS,MARK_ABILITIES,SIN_TYPES,attachSinItem,clearMarks,createSinItem,evolveMark,removeMark,rollMark,rollResist,rollSin,setSin,sinContext,sinOverflow} from "./sin.mjs";
+import {AFFLICTIONS,MARKS,MARK_ABILITIES,SIN_TYPES,attachSinItem,clearMarks,createSinItem,evolveMark,gainSin,removeMark,rollMark,rollResist,rollSin,setSin,sinContext,sinOverflow} from "./sin.mjs";
 import {BOND_TYPES,attachBond,bondAbilityToChat,bondContext,breakStricture,removeBond,setBondLevel,surviveMission,toggleActiveBond,useBondAbility} from "./bonds.mjs";
 import {endSession,gainXp} from "./progress.mjs";
 import {restDice,rollRest} from "./rest.mjs";
@@ -201,7 +201,10 @@ Hooks.once("init", () => {
           if(bursts<1){ui.notifications.warn("No psyche bursts left. Nothing was rolled.");return;}
           await this.actor.update({"system.psycheBurst.value":bursts-1});
         }
-        await this._performRoll(skill,o.agony,o.teamwork,o.setup,o.hard,o.extra+(o.burst?1:0));
+        const sin=o.sinBurst?await gainSin(this.actor,1,"Sin for a psyche burst"):null;
+        if(o.sinBurst&&!sin)return;
+        await this._performRoll(skill,o.agony,o.teamwork,o.setup,o.hard,o.extra+(o.burst||sin?1:0));
+        if(sin?.full)await sinOverflow(this.actor);
       }
       // The system lists the missions an exorcist must survive for each CAT, with "X" where none apply.
       _castleCatLabel(label,value){

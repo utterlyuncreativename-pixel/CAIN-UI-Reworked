@@ -40,7 +40,7 @@ function readOptions(form) {
   const extra = Math.trunc(Number(form.elements.extra.value)) || 0;
   return {
     teamwork: checked("teamwork"), setup: checked("setup"), hard: checked("hard"),
-    agony: checked("agony"), burst: checked("burst"), extra: Math.min(30, Math.max(0, extra))
+    agony: checked("agony"), burst: checked("burst"), sinBurst: checked("sinBurst"), extra: Math.min(30, Math.max(0, extra))
   };
 }
 
@@ -57,7 +57,7 @@ function drawDice(base, added) {
 /** Mirrors the dice count in the system's _performRoll. */
 function describePool(actor, skill, o) {
   const base = baseDice(actor, skill);
-  const added = o.extra + (o.teamwork ? 1 : 0) + (o.setup ? 1 : 0) + (o.burst ? 1 : 0)
+  const added = o.extra + (o.teamwork ? 1 : 0) + (o.setup ? 1 : 0) + (o.burst || o.sinBurst ? 1 : 0)
     + (o.agony ? Number(actor.system.divineAgony.value) || 0 : 0);
   const dice = base + added;
   const success = o.hard ? "success on 6" : "success on 4+";
@@ -83,6 +83,7 @@ export async function askRollOptions(actor, skill) {
       ${option("setup", "Setup", ["+1 die"])}
       ${option("agony", "Divine Agony", [`${agony} left`, ...(agony ? [`+${agony} ${agony === 1 ? "die" : "dice"}`] : [])], !agony)}
       ${option("burst", "Psyche Burst", [`${bursts} left`, ...(bursts ? [{ label: "+1 die", star: "one" }] : [])], !bursts)}
+      ${option("sinBurst", "Burst for sin", ["1d3 sin", { label: "+1 die", star: "one" }])}
       ${option("hard", "Hard", ["6 only"])}
       <label class="castle-extra"><span class="castle-check-label">Extra dice</span><input type="number" name="extra" value="0" min="0" max="30" step="1"></label>
     </div>
@@ -104,6 +105,11 @@ export async function askRollOptions(actor, skill) {
       const root = target.element ?? target;
       const form = root.querySelector("form") ?? root.closest("form");
       const pool = form.querySelector(".castle-pool");
+      // One burst either way, so choosing one drops the other.
+      const either = [form.elements.burst, form.elements.sinBurst];
+      form.addEventListener("input", ({ target }) => {
+        if (either.includes(target) && target.checked) either.find(other => other !== target).checked = false;
+      });
       form.addEventListener("input", () => { pool.innerHTML = describePool(actor, skill, readOptions(form)); });
     }
   });
