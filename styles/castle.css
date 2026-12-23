@@ -422,6 +422,13 @@
 .cain-castle .castle-row .castle-mark.is-unknown .castle-star{width:auto;height:auto;background:none;mask:none;font-style:normal;}
 .cain-castle .castle-row .castle-mark.is-unknown .castle-star::before{content:'?';}
 .cain-castle .castle-form button.castle-icon .castle-dots{width:15px;height:15px;background:radial-gradient(circle at 48% 15%,currentColor 0 1.7px,transparent 2.1px),radial-gradient(circle at 54% 50%,currentColor 0 1.9px,transparent 2.3px),radial-gradient(circle at 46% 86%,currentColor 0 1.7px,transparent 2.1px);}
+/* Tasks are short and needed in play, so they show in full. */
+.cain-castle .castle-row-task{min-height:36px;}
+.cain-castle .castle-row-task .castle-task-text{flex:1;min-width:0;}
+.cain-castle .castle-row-task.is-bold .castle-task-text{font-weight:bold;}
+.cain-castle .castle-bullet{flex:none;display:grid;place-items:center;width:32px;}
+.cain-castle .castle-bullet::before{content:'';width:7px;height:7px;rotate:45deg;background:#8a7d6b;}
+.cain-castle .is-bold>.castle-bullet::before{background:#c23a3a;}
 /* The hover card, the menu and the picker sit on the page, outside the sheet. */
 .castle-popup{position:fixed;left:0;top:0;border:6px solid transparent;border-image:url('../assets/icons/button-ink.svg') 5 stretch;background:#202122;box-shadow:0 8px 28px #000c;}
 .castle-popup .castle-form{display:block;height:auto;overflow:visible;padding:0;background:none;}

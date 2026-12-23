@@ -4,7 +4,7 @@ import {activateItemSearch,ownPicture} from "./item-search.mjs";
 import {edit,openItem,registerNameSync,removeFrom,resolve,withOurWindow} from "./links.mjs";
 import {biographyHtml,chatContent,toChat} from "./text.mjs";
 import {ABILITIES,AGENDA_TYPES,BOLD,PLAIN,agendaContext,attachAgendaItem,createAgendaItem,registerAgendaHooks,removeAgenda} from "./agenda.mjs";
-import {BLASPHEMIES,BLASPHEMY_TYPES,POWERS,attachBlasphemyItem,blasphemyContext,blasphemyPicker,createBlasphemyItem,removeBlasphemy} from "./blasphemy.mjs";
+import {BLASPHEMIES,BLASPHEMY_TYPES,POWERS,attachBlasphemyItem,blasphemyContext,createBlasphemyItem,removeBlasphemy} from "./blasphemy.mjs";
 import {AFFLICTIONS,MARKS,MARK_ABILITIES,SIN_TYPES,attachSinItem,clearMarks,createSinItem,evolveMark,removeMark,rollMark,rollResist,rollSin,sinContext} from "./sin.mjs";
 import {BOND_TYPES,attachBond,bondAbilityToChat,bondContext,breakStricture,removeBond,setBondLevel,surviveMission,toggleActiveBond,useBondAbility} from "./bonds.mjs";
 import {endSession,gainXp} from "./progress.mjs";
@@ -13,6 +13,7 @@ import {addTalisman,markTalisman,removeTalisman,renameTalisman,resizeTalisman,sy
 import {usePsycheBurst} from "./burst-dialog.mjs";
 import {registerItemWindow,showDetails} from "./item-window.mjs";
 import {ItemLists} from "./item-list.mjs";
+import {abilitiesPicker} from "./abilities.mjs";
 const ID = "cain-castle";
 // Actor fields whose ids the sheet's buttons may edit or remove.
 const LINK_FIELDS = ["currentAgenda",PLAIN,BOLD,ABILITIES,BLASPHEMIES,POWERS,AFFLICTIONS,MARKS,MARK_ABILITIES];
@@ -225,7 +226,7 @@ Hooks.once("init", () => {
           blasphemy:await blasphemyContext(this.actor),bursts:number(s.psycheBurst.value),blasphemies:makeGroup(this.actor,"blasphemies"),
           sin:await sinContext(this.actor,this._castleToggled??=new Set()),afflictionNotes:makeGroup(this.actor,"afflictions"),sinMarkNotes:makeGroup(this.actor,"sinMarks"),sinMarkCount:s.sinMarks.length,
           bonds:await bondContext(this.actor),
-          agenda:await agendaContext(this.actor,this._castleToggled),agendas:makeGroup(this.actor,"agendas"),equipment:makeGroup(this.actor,"equipment"),
+          agenda:await agendaContext(this.actor),agendas:makeGroup(this.actor,"agendas"),equipment:makeGroup(this.actor,"equipment"),
           gearPictures:this.actor.items.some(i=>i.type==="item"&&ownPicture(i)),
           gear:this.actor.items.filter(i=>i.type==="item").sort((a,b)=>a.sort-b.sort).map(i=>({id:i.id,name:i.name,img:ownPicture(i),
             type:i.system.type,scrip:i.system.scripValue,kit:i.system.kitPoint,quantity:i.system.quantity>1?i.system.quantity:null}))
@@ -236,7 +237,7 @@ Hooks.once("init", () => {
         // Viewing an item needs no edit rights on the character.
         html.on("click","[data-item-open]",ev=>{ev.preventDefault();const item=this.actor.items.get(ev.currentTarget.dataset.itemOpen);if(item)openItem(item);});
         this._castleLists??=new ItemLists(this);
-        this._castleLists.activate(html[0],{blasphemy:blasphemyPicker(this.actor,item=>this._onDropItemCreate(item.toObject()))});
+        this._castleLists.activate(html[0],{abilities:abilitiesPicker(this.actor,item=>this._onDropItemCreate(item.toObject()))});
         if(!this.isEditable)return;
         // Does nothing when the character has it. Otherwise the save renders the sheet again.
         ensureExecution(this.actor).catch(e=>console.error(`${ID} | Could not add the Execution talisman`,e));

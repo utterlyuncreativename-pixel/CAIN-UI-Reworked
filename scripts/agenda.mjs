@@ -1,5 +1,5 @@
 import { confirm, createIn, deleteCopies, entry, holds, ids, isCustom, linkId, openItem, originId, resolve } from "./links.mjs";
-import { describe } from "./text.mjs";
+import { describe, plainText } from "./text.mjs";
 
 const NONE = "INVALID";
 export const PLAIN = "currentUnboldedAgendaTasks";
@@ -8,23 +8,22 @@ export const ABILITIES = "currentAgendaAbilities";
 
 export const AGENDA_TYPES = ["agenda", "agendaTask", "agendaAbility"];
 
-export async function agendaContext(actor, toggled) {
+export async function agendaContext(actor) {
   const currentId = actor.system.currentAgenda;
   const agenda = currentId === NONE ? null : resolve(actor, currentId);
   const task = async (field, id, bold) => ({
     ...entry(actor, field, id), bold, text: resolve(actor, id) ? await describe(actor, resolve(actor, id)) : "Missing task"
   });
-  const ability = async (id, owned) => ({
-    ...entry(actor, ABILITIES, id), open: owned && !toggled.has(id),
-    description: await describe(actor, resolve(actor, id))
+  const ability = async id => ({
+    ...entry(actor, ABILITIES, id), summary: plainText(resolve(actor, id)), description: await describe(actor, resolve(actor, id))
   });
-  const available = (agenda?.system.abilities ?? []).filter(id => resolve(actor, id) && !holds(actor, ABILITIES, id));
+  const missing = currentId !== NONE && !agenda;
+  const tasks = await Promise.all([...ids(actor, PLAIN).map(id => task(PLAIN, id, false)), ...ids(actor, BOLD).map(id => task(BOLD, id, true))]);
+  const abilities = await Promise.all(ids(actor, ABILITIES).map(ability));
   return {
     current: agenda ? { id: currentId, name: agenda.name, img: agenda.img, personal: isCustom(actor, currentId) } : null,
-    missing: currentId !== NONE && !agenda,
-    tasks: await Promise.all([...ids(actor, PLAIN).map(id => task(PLAIN, id, false)), ...ids(actor, BOLD).map(id => task(BOLD, id, true))]),
-    abilities: await Promise.all(ids(actor, ABILITIES).map(id => ability(id, true))),
-    available: await Promise.all(available.map(id => ability(id, false)))
+    // Tasks and abilities can be there without an agenda.
+    missing, any: !!agenda || missing || tasks.length + abilities.length > 0, tasks, abilities
   };
 }
 

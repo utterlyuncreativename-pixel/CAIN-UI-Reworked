@@ -9,7 +9,7 @@ export const BLASPHEMY_TYPES = ["blasphemy", "blasphemyPower"];
 // so they remember their blasphemy here.
 const PARENT = "flags.cain-castle.blasphemy";
 
-const catalogue = blasphemy => blasphemy?.system.powers ?? [];
+export const catalogue = blasphemy => blasphemy?.system.powers ?? [];
 
 export function belongsTo(blasphemy, power) {
   return catalogue(blasphemy).includes(originId(power))
@@ -56,7 +56,7 @@ export const powerFacts = ({ system: s }) => [
 ].filter(Boolean);
 
 /** Facts sorted into the parts of a list row. The mark is the dearest cost: a free mode does not make a power free. */
-function rowParts(item, facts) {
+export function rowParts(item, facts) {
   const labels = column => facts.filter(fact => !fact.star && fact.column === column).map(fact => fact.label).join(", ");
   const costs = facts.filter(fact => fact.star);
   const range = labels("range"), duration = labels("duration"), sub = labels(undefined);
@@ -94,35 +94,6 @@ export async function blasphemyContext(actor) {
   }));
   const other = owned.filter(power => !power.item || !list.some(({ item }) => item && belongsTo(item, power.item)));
   return { list: blasphemies, other: await entries(other) };
-}
-
-/** What the "+" on the Blasphemy tab offers. */
-export function blasphemyPicker(actor, add) {
-  const held = item => item.type === "bond" ? (actor.system.bonds ?? []).some(({ bondId }) => bondId === item.id)
-    : holds(actor, item.type === "blasphemy" ? BLASPHEMIES : POWERS, item.id);
-  const others = type => game.items.filter(item => item.type === type && !held(item)).sort((a, b) => a.name.localeCompare(b.name));
-  return {
-    placeholder: "Search all blasphemies, bonds and powers",
-    types: { blasphemy: "Blasphemies", bond: "Bonds", blasphemyPower: "Powers" },
-    held, add,
-    groups: () => [
-      ...ids(actor, BLASPHEMIES).map(id => resolve(actor, id)).filter(Boolean).map(blasphemy => ({
-        title: `More from ${blasphemy.name}`,
-        items: catalogue(blasphemy).map(id => game.items.get(id)).filter(power => power && !held(power))
-      })),
-      { title: "Bonds", items: others("bond") },
-      { title: "Blasphemies", items: others("blasphemy") }
-    ],
-    row: item => {
-      if (item.type !== "blasphemyPower") return { sub: "", facts: [] };
-      const facts = powerFacts(item), { star, sub, range, duration } = rowParts(item, facts);
-      return { star, facts, sub: [sub, range, duration].filter(Boolean).join(" / ") };
-    },
-    write: [
-      { label: "Power", create: () => createBlasphemyItem(actor, "blasphemyPower") },
-      { label: "Blasphemy", create: () => createBlasphemyItem(actor, "blasphemy") }
-    ]
-  };
 }
 
 const names = actor => ids(actor, BLASPHEMIES).map(id => resolve(actor, id)?.name).filter(Boolean).join(", ");
