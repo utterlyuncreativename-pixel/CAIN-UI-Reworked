@@ -399,21 +399,25 @@
 .cain-castle [data-read] a[role=button]{color:var(--castle-ink);text-shadow:none;}
 .cain-castle [data-read]:hover a[role=button],.cain-castle [data-read] a[role=button]:focus-visible{color:#e0736b;text-shadow:none;outline:0;}
 .cain-castle .castle-row>img{flex:none;width:32px;height:32px;object-fit:contain;border:0;}
-.cain-castle .castle-row .castle-mark,.cain-castle .castle-row .castle-mark:not(:disabled):hover{position:relative;isolation:isolate;flex:none;display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:0;background:none;color:#d4c5ae;font:bold 15px/1 Georgia,'Times New Roman',serif;font-variant-numeric:lining-nums;}
-.cain-castle .castle-row .castle-mark::before{content:'';position:absolute;inset:0;z-index:-1;border:5px solid transparent;border-image:url('../assets/icons/button-ink.svg') 5 stretch;background:#1d1e1f;}
-.cain-castle .castle-row .castle-mark:is(.is-one,.is-many){color:#f3e4cf;}
-.cain-castle .castle-row .castle-mark:is(.is-one,.is-many)::before{background:#782424;border-image-source:url('../assets/icons/button-ink-red.svg');}
+.cain-castle :is(.castle-row,.castle-band) .castle-mark,.cain-castle :is(.castle-row,.castle-band) .castle-mark:not(:disabled):hover{position:relative;isolation:isolate;flex:none;display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:0;background:none;color:#d4c5ae;font:bold 15px/1 Georgia,'Times New Roman',serif;font-variant-numeric:lining-nums;}
+.cain-castle :is(.castle-row,.castle-band) .castle-mark::before{content:'';position:absolute;inset:0;z-index:-1;border:5px solid transparent;border-image:url('../assets/icons/button-ink.svg') 5 stretch;background:#1d1e1f;}
+.cain-castle :is(.castle-row,.castle-band) .castle-mark:is(.is-one,.is-many){color:#f3e4cf;}
+.cain-castle :is(.castle-row,.castle-band) .castle-mark:is(.is-one,.is-many)::before{background:#782424;border-image-source:url('../assets/icons/button-ink-red.svg');}
 .cain-castle .castle-row button.castle-mark:is(:hover,:focus-visible){outline:0;}
 .cain-castle .castle-row button.castle-mark:is(:hover,:focus-visible)::before{background:#a43535;border-image-source:url('../assets/icons/button-ink-red.svg');}
-.cain-castle .castle-row .castle-mark .castle-star{width:18px;height:18px;}
-.cain-castle .castle-row .castle-mark.is-many .castle-star{width:23px;}
-.cain-castle .castle-row .castle-mark.is-passive .castle-star{width:9px;height:9px;rotate:45deg;background:#8a7d6b;mask:none;}
-.cain-castle .castle-row .castle-mark.is-unknown .castle-star{width:auto;height:auto;background:none;mask:none;font-style:normal;}
-.cain-castle .castle-row .castle-mark.is-unknown .castle-star::before{content:'?';}
+.cain-castle :is(.castle-row,.castle-band) .castle-mark .castle-star{width:18px;height:18px;}
+.cain-castle :is(.castle-row,.castle-band) .castle-mark.is-many .castle-star{width:23px;}
+.cain-castle .castle-mark.is-passive .castle-star{mask-image:url('../assets/icons/star-hollow.svg');}
+.cain-castle .castle-mark.is-agenda .castle-star{mask-image:url('../assets/icons/type-agenda.svg');}
+.cain-castle .castle-mark.is-sin .castle-star{background:#a873cf;mask-image:url('../assets/icons/type-sin.svg');}
+.cain-castle .castle-mark.is-affliction .castle-star{mask:url('../../../systems/cain/assets/items/affliction.png') center / 145% no-repeat luminance;}
+.cain-castle :is(.castle-row,.castle-band) .castle-mark:is(.is-agenda,.is-sin) .castle-star{width:21px;height:21px;}
+.cain-castle :is(.castle-row,.castle-band) .castle-mark.is-affliction .castle-star{width:26px;height:26px;}
+.cain-castle :is(.castle-row,.castle-band) .castle-mark.is-unknown .castle-star{width:auto;height:auto;background:none;mask:none;font-style:normal;}
+.cain-castle :is(.castle-row,.castle-band) .castle-mark.is-unknown .castle-star::before{content:'?';}
 .cain-castle .castle-form button.castle-icon .castle-dots{width:15px;height:15px;background:radial-gradient(circle at 48% 15%,currentColor 0 1.7px,transparent 2.1px),radial-gradient(circle at 54% 50%,currentColor 0 1.9px,transparent 2.3px),radial-gradient(circle at 46% 86%,currentColor 0 1.7px,transparent 2.1px);}
 /* Purple belongs to sin. */
 .cain-castle .castle-list.is-sin>.castle-band::before{background:linear-gradient(90deg,#4b2f61,#2e2239 70%,#241d2b);}
-.cain-castle .castle-list.is-sin .castle-mark.is-passive .castle-star{background:#9560b8;}
 .cain-castle .castle-band .castle-item-controls{margin-left:auto;}
 .cain-castle .castle-band .castle-item-controls~[data-menu]{margin-left:0;}
 /* An affliction gets in the way all the time, so more of its text shows. */

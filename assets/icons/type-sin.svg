@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <!-- Sin. After the heart on CAIN's sin icon, with fewer and thicker lines so it reads when small. Used as a mask. -->
+  <path fill-rule="evenodd" d="M6.6 8.8C3.4 10.6 3.2 15 5.6 18.2C7.8 21.2 11.2 23 13.8 23.4C17.4 21.2 21 16.8 20.6 12.2C20.3 8.8 17.2 7.4 14.4 8.4C12 9.8 9.4 7.4 6.6 8.8ZM9 11.6L10.8 11.2 14.2 16.4 13.4 20.6 12 16.8Z"/>
+  <path fill="none" stroke="#000" stroke-width="2.8" stroke-linecap="round" d="M8.6 9.2L6.8 3.6M12.6 8.8C12.2 5.2 14 3 17.8 3.4M12.4 5.2L11.6 1.8"/>
+</svg>

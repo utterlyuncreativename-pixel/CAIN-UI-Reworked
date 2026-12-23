@@ -36,7 +36,7 @@ const costFacts = ability => {
 
 export async function bondContext(actor) {
   const row = async ability => ({
-    id: ability.id, name: ability.name, level: ability.system.bondLevel, cost: costLabel(ability), facts: costFacts(ability),
+    id: ability.id, name: ability.name, level: ability.system.bondLevel, cost: costLabel(ability), facts: [...costFacts(ability), { label: `Bond level ${ability.system.bondLevel}` }],
     description: await describe(actor, ability), summary: plainText(ability)
   });
   return {

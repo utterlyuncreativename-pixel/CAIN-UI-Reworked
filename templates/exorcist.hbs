@@ -51,14 +51,14 @@
       <div class="tab" data-group="primary" data-tab="abilities">
         {{#if editable}}<div class="castle-list-top"><div class="castle-psyche-actions"><button type="button" data-roll-skill="psyche"><i class="fas fa-dice"></i> Roll Psyche ({{psyche}}D)</button><button type="button" data-use-burst><i class="fas fa-bolt"></i> Use psyche burst ({{bursts}} left)</button></div><button type="button" class="castle-icon" data-picker="abilities" data-tooltip="Add an agenda, blasphemy, bond, power or ability" aria-label="Add an agenda, blasphemy, bond, power or ability"><i class="fas fa-plus"></i></button></div>{{/if}}
         {{#if agenda.any}}<section class="castle-list">
-          {{#if agenda.current}}{{#with agenda.current}}<header class="castle-band" data-menu-host data-read="{{id}}">{{#if img}}<img src="{{img}}" alt="">{{/if}}<strong><a role="button" tabindex="0">{{name}}</a></strong><small>Agenda</small>{{#if @root.editable}}{{> castleMenuButton this}}{{> castleAgendaMenu this}}{{/if}}</header>{{/with}}
+          {{#if agenda.current}}{{#with agenda.current}}<header class="castle-band" data-menu-host data-read="{{id}}">{{#if img}}<img src="{{img}}" alt="">{{else}}<span class="castle-mark is-agenda"><i class="castle-star"></i></span>{{/if}}<strong><a role="button" tabindex="0">{{name}}</a></strong><small>Agenda</small>{{#if @root.editable}}{{> castleMenuButton this}}{{> castleAgendaMenu this}}{{/if}}</header>{{/with}}
           {{else}}<header class="castle-band" data-menu-host><strong>{{#if agenda.missing}}Missing agenda{{else}}Agenda{{/if}}</strong>{{#if editable}}{{> castleMenuButton name="the agenda"}}{{> castleAgendaMenu missing=agenda.missing none=true}}{{/if}}</header>{{/if}}
           {{#each agenda.tasks}}<div class="castle-row castle-row-task {{#if bold}}is-bold{{/if}}" data-menu-host><span class="castle-bullet"></span><div class="castle-task-text">{{{text}}}</div>{{#if personal}}<i class="fas fa-user-pen castle-personal" data-tooltip="This character's own version"></i>{{/if}}{{#if @root.editable}}{{> castleMenuButton name="this task"}}{{> castleLinkMenu this}}{{/if}}</div>{{/each}}
           {{#each agenda.abilities}}{{> castleTextRow this}}{{/each}}
         </section>{{else}}<p class="castle-empty">No agenda yet.{{#if editable}} Add one with the plus, or drag it onto the sheet.{{/if}}</p>{{/if}}
         {{#unless blasphemy.list.length}}<p class="castle-empty">No blasphemy yet.{{#if editable}} Add one with the plus, or drag it onto the sheet.{{/if}}</p>{{/unless}}
         {{#each blasphemy.list}}<section class="castle-list">
-          <header class="castle-band" data-menu-host {{#unless missing}}data-read="{{id}}"{{/unless}}>{{#if img}}<img src="{{img}}" alt="">{{/if}}<strong>{{#if missing}}{{name}}{{else}}<a role="button" tabindex="0">{{name}}</a>{{/if}}</strong><span class="castle-col">Range</span><span class="castle-col">Duration</span>
+          <header class="castle-band" data-menu-host {{#unless missing}}data-read="{{id}}"{{/unless}}>{{#if img}}<img src="{{img}}" alt="">{{else}}{{#unless missing}}<span class="castle-mark is-passive"><i class="castle-star"></i></span>{{/unless}}{{/if}}<strong>{{#if missing}}{{name}}{{else}}<a role="button" tabindex="0">{{name}}</a>{{/if}}</strong><span class="castle-col">Range</span><span class="castle-col">Duration</span>
             {{#if @root.editable}}{{> castleMenuButton this}}<div class="castle-menu" hidden><button type="button" data-create="blasphemyPower" data-parent="{{id}}"><i class="fas fa-plus"></i>Write a new power</button>{{#if personal}}<button type="button" data-link-edit data-field="{{field}}" data-link="{{id}}"><i class="fas fa-pen"></i>Edit name and image</button>{{/if}}<button type="button" data-blasphemy-remove="{{id}}"><i class="fas fa-trash"></i>Remove</button></div>{{/if}}</header>
           {{#each powers}}{{> castlePowerRow this}}{{else}}<p class="castle-empty">No powers yet.</p>{{/each}}
         </section>{{/each}}
@@ -86,7 +86,7 @@
         <label class="castle-mark-look"><span>Appearance</span><input type="text" name="system.sinMarkDescription" value="{{system.sinMarkDescription}}" placeholder="What your marks look like" {{#unless editable}}disabled{{/unless}}></label>
         {{#unless sin.marks.length}}<p class="castle-empty">No sin marks yet.</p>{{/unless}}
         {{#each sin.marks}}<section class="castle-list is-sin">
-          <header class="castle-band" data-menu-host {{#unless missing}}data-read="{{id}}"{{/unless}}>{{#if img}}<img src="{{img}}" alt="">{{/if}}<strong>{{#if missing}}{{name}}{{else}}<a role="button" tabindex="0">{{name}}</a>{{/if}}</strong>
+          <header class="castle-band" data-menu-host {{#unless missing}}data-read="{{id}}"{{/unless}}>{{#if img}}<img src="{{img}}" alt="">{{else}}{{#unless missing}}<span class="castle-mark is-sin"><i class="castle-star"></i></span>{{/unless}}{{/if}}<strong>{{#if missing}}{{name}}{{else}}<a role="button" tabindex="0">{{name}}</a>{{/if}}</strong>
             {{#if @root.editable}}<span class="castle-item-controls"><button type="button" class="castle-evolve" data-mark-evolve="{{id}}" aria-label="Evolve {{name}}" data-tooltip="{{#if canEvolve}}Gain a random ability of this mark{{else}}No abilities left to gain{{/if}}" {{#unless canEvolve}}disabled{{/unless}}><span>evolve</span></button></span>{{> castleMenuButton this}}<div class="castle-menu" hidden><button type="button" data-create="sinMarkAbility" data-parent="{{id}}"><i class="fas fa-plus"></i>Write a new ability</button>{{#if personal}}<button type="button" data-link-edit data-field="{{field}}" data-link="{{id}}"><i class="fas fa-pen"></i>Edit name and image</button>{{/if}}<button type="button" data-mark-remove="{{id}}"><i class="fas fa-trash"></i>Remove</button></div>{{/if}}</header>
           {{#each abilities}}{{> castleTextRow this}}{{else}}<p class="castle-empty">No abilities yet.</p>{{/each}}
         </section>{{/each}}
@@ -161,7 +161,7 @@
 </div>
 {{/inline}}
 {{#*inline "castleTextRow"}}
-<div class="castle-row" data-menu-host {{#unless missing}}data-read="{{id}}"{{/unless}}>{{#if picture}}<img src="{{picture}}" alt="">{{else}}<span class="castle-mark {{#unless missing}}is-passive{{/unless}}"><i class="castle-star"></i></span>{{/if}}
+<div class="castle-row" data-menu-host {{#unless missing}}data-read="{{id}}"{{/unless}}>{{#if picture}}<img src="{{picture}}" alt="">{{else}}<span class="castle-mark {{#if mark}}is-{{mark}}{{/if}}"><i class="castle-star"></i></span>{{/if}}
   <div class="castle-row-name">{{#if missing}}<span>{{name}}</span>{{else}}<a role="button" tabindex="0">{{name}}</a>{{/if}}{{#if personal}}<i class="fas fa-user-pen castle-personal" data-tooltip="This character's own version"></i>{{/if}}<small>{{summary}}</small></div>
   {{#if @root.editable}}{{> castleMenuButton this}}{{> castleLinkMenu this}}{{/if}}{{#unless missing}}{{> castleCard this}}{{/unless}}</div>
 {{/inline}}

@@ -1,7 +1,7 @@
 import { confirm, createIn, deleteCopies, embed, entry, holds, ids, linkId, openItem, originId, resolve } from "./links.mjs";
 import { who } from "./roll-dialog.mjs";
 import { chatContent, describe, plainText } from "./text.mjs";
-import { ownPicture } from "./item-search.mjs";
+import { TYPE_MARK, ownPicture } from "./item-search.mjs";
 
 export const AFFLICTIONS = "afflictions";
 export const MARKS = "sinMarks";
@@ -33,7 +33,7 @@ export async function sinContext(actor) {
     return {
       ...entry(actor, field, id), summary: plainText(item), description: await describe(actor, item),
       // An affliction's picture shows the kind of sin it comes from. Abilities only repeat their mark's.
-      picture: item && field === AFFLICTIONS ? ownPicture(item) : ""
+      mark: item && TYPE_MARK[item.type], picture: item && field === AFFLICTIONS ? ownPicture(item) : ""
     };
   };
   const rows = (field, list) => Promise.all(list.map(id => row(field, id)));
@@ -45,7 +45,7 @@ export async function sinContext(actor) {
     // The GM tools can add the same affliction twice.
     afflictions: await rows(AFFLICTIONS, [...new Set(ids(actor, AFFLICTIONS))]),
     marks: await Promise.all(marks.map(async ({ id, item }) => ({
-      ...entry(actor, MARKS, id), img: item?.img,
+      ...entry(actor, MARKS, id), img: item && ownPicture(item),
       abilities: await rows(MARK_ABILITIES, of(item)), canEvolve: missingAbilities(actor, item).length > 0
     }))),
     other: await rows(MARK_ABILITIES, homeless.map(ability => ability.id))

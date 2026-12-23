@@ -1,4 +1,5 @@
 import { confirm, createIn, deleteCopies, entry, holds, ids, isCustom, linkId, openItem, originId, resolve } from "./links.mjs";
+import { ownPicture } from "./item-search.mjs";
 import { describe, plainText } from "./text.mjs";
 
 const NONE = "INVALID";
@@ -15,13 +16,13 @@ export async function agendaContext(actor) {
     ...entry(actor, field, id), bold, text: resolve(actor, id) ? await describe(actor, resolve(actor, id)) : "Missing task"
   });
   const ability = async id => ({
-    ...entry(actor, ABILITIES, id), summary: plainText(resolve(actor, id)), description: await describe(actor, resolve(actor, id))
+    ...entry(actor, ABILITIES, id), mark: "agenda", summary: plainText(resolve(actor, id)), description: await describe(actor, resolve(actor, id))
   });
   const missing = currentId !== NONE && !agenda;
   const tasks = await Promise.all([...ids(actor, PLAIN).map(id => task(PLAIN, id, false)), ...ids(actor, BOLD).map(id => task(BOLD, id, true))]);
   const abilities = await Promise.all(ids(actor, ABILITIES).map(ability));
   return {
-    current: agenda ? { id: currentId, name: agenda.name, img: agenda.img, personal: isCustom(actor, currentId) } : null,
+    current: agenda ? { id: currentId, name: agenda.name, img: ownPicture(agenda), personal: isCustom(actor, currentId) } : null,
     // Tasks and abilities can be there without an agenda.
     missing, any: !!agenda || missing || tasks.length + abilities.length > 0, tasks, abilities
   };

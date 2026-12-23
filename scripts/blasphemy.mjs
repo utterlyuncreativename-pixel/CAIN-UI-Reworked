@@ -1,4 +1,5 @@
 import { confirm, createIn, deleteCopies, embed, entry, holds, ids, linkId, openItem, originId, resolve } from "./links.mjs";
+import { ownPicture } from "./item-search.mjs";
 import { describe } from "./text.mjs";
 
 export const BLASPHEMIES = "currentBlasphemies";
@@ -88,7 +89,7 @@ export async function blasphemyContext(actor) {
   const blasphemies = await Promise.all(list.map(async ({ id, item }) => {
     const mine = await entries(owned.filter(power => item && power.item && belongsTo(item, power.item)));
     return {
-      ...entry(actor, BLASPHEMIES, id), img: item?.img,
+      ...entry(actor, BLASPHEMIES, id), img: item && ownPicture(item),
       powers: [...mine.filter(power => power.passive), ...mine.filter(power => !power.passive)]
     };
   }));

@@ -2,6 +2,7 @@ import { ABILITIES, createAgendaItem } from "./agenda.mjs";
 import { BLASPHEMIES, POWERS, catalogue, createBlasphemyItem, powerFacts, rowParts } from "./blasphemy.mjs";
 import { holds, ids, originId, resolve } from "./links.mjs";
 import { AFFLICTIONS, MARKS, MARK_ABILITIES, catalogue as markAbilities, createSinItem } from "./sin.mjs";
+import { TYPE_MARK, ownPicture } from "./item-search.mjs";
 import { plainText } from "./text.mjs";
 
 /** What a source still has to offer. */
@@ -14,8 +15,9 @@ const others = (type, title, held) => ({
   title, items: game.items.filter(item => item.type === type && !held(item)).sort((a, b) => a.name.localeCompare(b.name))
 });
 
-const textRow = item => ({ star: "passive", facts: [], sub: plainText(item) });
-const plainRow = () => ({ sub: "", facts: [] });
+const textRow = item => ({ star: TYPE_MARK[item.type], facts: [], sub: plainText(item) });
+/** Shown with its own picture, or its type's symbol when it has none. */
+const plainRow = (item, sub = "") => ({ star: ownPicture(item) ? undefined : TYPE_MARK[item.type], sub, facts: [] });
 
 /** What the "+" on the Abilities tab offers: agendas, blasphemies, bonds and what belongs to them. */
 export function abilitiesPicker(actor, add) {
@@ -47,7 +49,7 @@ export function abilitiesPicker(actor, add) {
     },
     row: item => {
       if (item.type === "agendaAbility") return textRow(item);
-      if (item.type !== "blasphemyPower") return plainRow();
+      if (item.type !== "blasphemyPower") return plainRow(item);
       const facts = powerFacts(item), { star, sub, range, duration } = rowParts(item, facts);
       return { star, facts, sub: [sub, range, duration].filter(Boolean).join(" / ") };
     },
@@ -72,7 +74,7 @@ export function sinPicker(actor, add) {
       ...ids(actor, MARKS).map(id => resolve(actor, id)).filter(Boolean).map(mark => more(mark, markAbilities(mark), held)),
       others("sinMark", "Sin marks", held)
     ],
-    row: item => item.type === "sinMark" ? plainRow() : textRow(item),
+    row: item => item.type === "sinMark" ? plainRow(item) : textRow(item),
     write: [
       { label: "Sin mark", create: () => createSinItem(actor, "sinMark") },
       { label: "Ability", create: () => createSinItem(actor, "sinMarkAbility") }
@@ -89,7 +91,7 @@ export function afflictionPicker(actor, add) {
     held, add,
     groups: () => [others("affliction", "Afflictions", held)],
     // Their pictures show the kind of sin they come from.
-    row: item => ({ facts: [], sub: plainText(item) }),
+    row: item => plainRow(item, plainText(item)),
     write: [{ label: "Affliction", create: () => createSinItem(actor, "affliction") }]
   };
 }
