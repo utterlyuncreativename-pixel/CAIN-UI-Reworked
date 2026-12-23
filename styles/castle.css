@@ -60,7 +60,7 @@
 .cain-castle .castle-sheet{flex-direction:row;overflow:hidden;}
 .cain-castle .castle-rail{flex:0 0 150px;display:flex;flex-direction:column;gap:7px;min-height:0;overflow:hidden auto;}
 .cain-castle .castle-rail>*{flex:none;}
-.cain-castle .castle-main{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:12px;container-type:inline-size;}
+.cain-castle .castle-main{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:12px;container-type:size;}
 .cain-castle .castle-head{flex:none;display:flex;align-items:stretch;gap:8px;}
 .cain-castle .castle-head .castle-tabs{flex:1;min-width:0;}
 /* CAT and Psyche are ratings, not trackers: a mark with the value in it, a caption, and a stripe on top. */
@@ -181,12 +181,12 @@
 .cain-castle .castle-body{flex:1;min-height:0;overflow:auto;}
 /* Scrollbar: a rough stroke. Browsers without these selectors keep Foundry's thin bar. */
 @supports selector(::-webkit-scrollbar){
-.cain-castle :is(.castle-body,.castle-rail,.castle-picker-list,.castle-form){scrollbar-width:auto;scrollbar-color:auto;}
-.cain-castle :is(.castle-body,.castle-rail,.castle-picker-list,.castle-form)::-webkit-scrollbar{width:9px;height:9px;background:none;}
-.cain-castle :is(.castle-body,.castle-rail,.castle-picker-list,.castle-form)::-webkit-scrollbar-button{display:none;}
-.cain-castle :is(.castle-body,.castle-rail,.castle-picker-list,.castle-form)::-webkit-scrollbar-track{background:none;border:0;}
-.cain-castle :is(.castle-body,.castle-rail,.castle-picker-list,.castle-form)::-webkit-scrollbar-thumb{border:0;border-radius:0;background:url('../assets/icons/scroll-ink.svg') center / 100% 100% no-repeat;}
-.cain-castle :is(.castle-body,.castle-rail,.castle-picker-list,.castle-form)::-webkit-scrollbar-thumb:hover{background-image:url('../assets/icons/scroll-ink-hover.svg');}
+.cain-castle :is(.castle-body,.castle-rail,.castle-picker-list,.castle-form,.castle-mark-look .editor,.castle-mark-look .editor-content){scrollbar-width:auto;scrollbar-color:auto;}
+.cain-castle :is(.castle-body,.castle-rail,.castle-picker-list,.castle-form,.castle-mark-look .editor,.castle-mark-look .editor-content)::-webkit-scrollbar{width:9px;height:9px;background:none;}
+.cain-castle :is(.castle-body,.castle-rail,.castle-picker-list,.castle-form,.castle-mark-look .editor,.castle-mark-look .editor-content)::-webkit-scrollbar-button{display:none;}
+.cain-castle :is(.castle-body,.castle-rail,.castle-picker-list,.castle-form,.castle-mark-look .editor,.castle-mark-look .editor-content)::-webkit-scrollbar-track{background:none;border:0;}
+.cain-castle :is(.castle-body,.castle-rail,.castle-picker-list,.castle-form,.castle-mark-look .editor,.castle-mark-look .editor-content)::-webkit-scrollbar-thumb{border:0;border-radius:0;background:url('../assets/icons/scroll-ink.svg') center / 100% 100% no-repeat;}
+.cain-castle :is(.castle-body,.castle-rail,.castle-picker-list,.castle-form,.castle-mark-look .editor,.castle-mark-look .editor-content)::-webkit-scrollbar-thumb:hover{background-image:url('../assets/icons/scroll-ink-hover.svg');}
 }
 .cain-castle .castle-body .tab{display:none;}.cain-castle .castle-body .tab.active{display:block;}
 .cain-castle .castle-grid{display:grid;grid-template-columns:minmax(250px,1.06fr) minmax(240px,1fr);gap:12px;align-items:start;}
@@ -348,8 +348,6 @@
 @keyframes castle-tear-a{0%{clip-path:inset(12% 0 55% 0);transform:translateX(-3px);}12%{clip-path:inset(60% 0 8% 0);transform:translateX(2px);}24%{clip-path:inset(30% 0 40% 0);transform:translateX(-1px);}36%{clip-path:inset(0 0 62% 0);transform:translateX(3px);}48%{clip-path:inset(0);transform:none;}76%{clip-path:inset(45% 0 20% 0);transform:translateX(-2px);}88%,100%{clip-path:inset(0 0 100% 0);}}
 @keyframes castle-tear-b{0%{clip-path:inset(0 0 100% 0);}6%{clip-path:inset(70% 0 5% 0);transform:translateX(4px);}18%{clip-path:inset(5% 0 78% 0);transform:translateX(-4px);}30%{clip-path:inset(48% 0 34% 0);transform:translateX(3px);}42%{clip-path:inset(80% 0 0 0);transform:translateX(-2px);}48%{clip-path:inset(0 0 100% 0);}78%{clip-path:inset(20% 0 62% 0);transform:translateX(4px);}90%,100%{clip-path:inset(0 0 100% 0);}}
 @media (prefers-reduced-motion:reduce){.cain-castle .castle-form button.castle-evolve>span::before,.cain-castle .castle-form button.castle-evolve>span::after{animation:none!important;}.cain-castle .castle-form button.castle-evolve:not(:disabled):is(:hover,:focus-visible)>span::before{clip-path:inset(0);}}
-.cain-castle .castle-mark-look{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
-.cain-castle .castle-mark-look>span{font:15px/1.2 var(--castle-display);letter-spacing:.03em;text-transform:lowercase;color:var(--castle-muted);}
 .cain-castle .castle-form .castle-clear{display:block;margin:10px 0 0 auto;}
 .cain-castle .castle-form .castle-item-controls button:disabled{opacity:.45;}
 /* Item lists: a band for each source, one row per item. The mark shows the burst cost and uses the item. */
@@ -479,6 +477,23 @@
 .cain-castle .castle-rich .editor-edit{position:absolute;top:2px;right:2px;display:block;width:auto;height:auto;padding:4px 8px;border:0;background:none;color:#c9bda8;box-shadow:none;z-index:1;}
 .cain-castle .castle-rich .editor-edit:hover{color:#d0605a;}
 .cain-castle .castle-rich .editor-container{position:relative;height:auto;}
+/* Sin tab: what the marks look like. At most a quarter of the tab (the tab names take 48px), then it scrolls. More while editing. */
+.cain-castle .castle-mark-look{display:flex;flex-direction:column;max-height:calc(25cqh - 12px);}
+.cain-castle .castle-mark-look:has(.editor-menu){max-height:60cqh;}
+.cain-castle .castle-mark-look>:is(h2,.castle-empty){flex:none;}
+.cain-castle .castle-mark-look .editor{display:flex;flex-direction:column;flex:0 1 auto;min-height:0;overflow:auto;}
+.cain-castle .castle-mark-look .editor-content{min-height:0;padding-block:0;}
+.cain-castle .castle-mark-look .editor-container .editor-content{min-height:90px;}
+/* In a narrow window the toolbar wraps, or its save button would be cut off. */
+.cain-castle .castle-mark-look .menu-container{flex:none;}
+.cain-castle .castle-mark-look .editor-menu{position:relative;flex-wrap:wrap;height:auto;}
+.cain-castle .castle-mark-look .editor-content>:first-child{margin-top:0;}
+.cain-castle .castle-mark-look .editor-content>:last-child{margin-bottom:0;}
+.cain-castle .castle-mark-look>.castle-empty{margin:0;padding-inline:6px;}
+.cain-castle .castle-info{margin-right:auto;padding:4px;line-height:0;cursor:help;color:var(--castle-muted);}
+.cain-castle .castle-info:hover{color:#d0605a;}
+.cain-castle .castle-info>i{display:block;width:17px;height:17px;background:currentColor;mask:url('../assets/icons/ink-info.svg') center / contain no-repeat;}
+
 /* The CAIN system forces white buttons, grey borders and dark icons with !important. In v13+ a system layer's !important
    always beats a module's. So the toolbar is inverted, the contrast pushes boxes and borders to black, and screening it over
    the panel makes black vanish: only bone icons are left. Colours inside it must be given as their opposite. */

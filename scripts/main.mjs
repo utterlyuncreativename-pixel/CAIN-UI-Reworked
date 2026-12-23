@@ -2,7 +2,7 @@ import {CainActorSheet} from "../../../systems/cain/module/sheets/actor-sheet.mj
 import {askRollOptions} from "./roll-dialog.mjs";
 import {gearContext} from "./gear.mjs";
 import {edit,openItem,registerNameSync,removeFrom,resolve,withOurWindow} from "./links.mjs";
-import {biographyHtml,chatContent,toChat} from "./text.mjs";
+import {biographyHtml,chatContent,simplest,toChat} from "./text.mjs";
 import {ABILITIES,AGENDA_TYPES,BOLD,PLAIN,agendaContext,attachAgendaItem,createAgendaItem,registerAgendaHooks,removeAgenda} from "./agenda.mjs";
 import {BLASPHEMIES,BLASPHEMY_TYPES,POWERS,attachBlasphemyItem,blasphemyContext,createBlasphemyItem,removeBlasphemy} from "./blasphemy.mjs";
 import {AFFLICTIONS,MARKS,MARK_ABILITIES,SIN_TYPES,attachSinItem,clearMarks,createSinItem,evolveMark,removeMark,rollMark,rollResist,rollSin,sinContext} from "./sin.mjs";
@@ -20,6 +20,8 @@ const ID = "cain-castle";
 const LINK_FIELDS = ["currentAgenda",PLAIN,BOLD,ABILITIES,BLASPHEMIES,POWERS,AFFLICTIONS,MARKS,MARK_ABILITIES];
 const attachers = [[AGENDA_TYPES,attachAgendaItem],[BLASPHEMY_TYPES,attachBlasphemyItem],[SIN_TYPES,attachSinItem],[BOND_TYPES,attachBond]];
 const attacherOf = type => attachers.find(([types])=>types.includes(type))?.[1];
+// Actor texts edited with the rich editor. They may hold plain text from the system's own sheet.
+const BIOGRAPHY = "system.biography", MARK_LOOK = "system.sinMarkDescription";
 const TEMPLATE = `modules/${ID}/templates/exorcist.hbs`;
 const groups = [
   {id:"hooks", title:"Hooks", tracker:true},
@@ -140,23 +142,35 @@ Hooks.once("init", () => {
         field.addEventListener("blur",()=>{if(!reported && field.isConnected)field.dispatchEvent(new Event("change",{bubbles:true}));},{once:true});
       }
       async activateEditor(name,options={},initialContent=""){
-        if(name!=="system.biography")return super.activateEditor(name,options,initialContent);
-        this._castleUnedited=undefined;
-        const editor=await super.activateEditor(name,options,biographyHtml(this.actor.system.biography));
+        if(![BIOGRAPHY,MARK_LOOK].includes(name))return super.activateEditor(name,options,initialContent);
+        const unedited=this._castleUnedited??={};
+        delete unedited[name];
+        const editor=await super.activateEditor(name,options,biographyHtml(foundry.utils.getProperty(this.actor,name)));
         const doc=this.editors[name]?.instance?.view?.state?.doc;
         // To tell real edits from the conversion above.
-        if(doc)this._castleUnedited=(foundry.prosemirror??globalThis.ProseMirror).dom.serializeString(doc.content);
+        if(doc)unedited[name]=(foundry.prosemirror??globalThis.ProseMirror).dom.serializeString(doc.content);
         return editor;
+      }
+      // The vanilla sheet shows this field in a plain text box, so store HTML only when it is needed.
+      _getSubmitData(updateData){
+        const data=super._getSubmitData(updateData);
+        // Its editor is open during the whole edit mode, so every other change submits it too.
+        if(data[MARK_LOOK]===this._castleUnedited?.[MARK_LOOK])delete data[MARK_LOOK];
+        else if(typeof data[MARK_LOOK]==="string")data[MARK_LOOK]=simplest(data[MARK_LOOK]);
+        return data;
       }
       async _castleStoreOpenEditors(){
         if(!this.isEditable)return;
         const prosemirror=foundry.prosemirror ?? globalThis.ProseMirror;
         const changes={};
         for(const editor of Object.values(this.editors??{})){
-          const doc=editor.active && editor.instance?.view?.state?.doc;
+          // Not "active": Foundry clears that on saving, also for an editor that stays open.
+          const doc=editor.instance?.view?.state?.doc;
           if(!doc)continue;
-          const html=prosemirror.dom.serializeString(doc.content);
-          if(html!==this._castleUnedited && html!==foundry.utils.getProperty(this.actor,editor.target))changes[editor.target]=html;
+          let html=prosemirror.dom.serializeString(doc.content);
+          if(html===this._castleUnedited?.[editor.target])continue;
+          if(editor.target===MARK_LOOK)html=simplest(html);
+          if(html!==foundry.utils.getProperty(this.actor,editor.target))changes[editor.target]=html;
         }
         if(!foundry.utils.isEmpty(changes))await this.actor.update(changes,{render:false});
       }
@@ -214,11 +228,15 @@ Hooks.once("init", () => {
           return {key,label,kind,min,cap,max,value,segments:this._castleChanges(key,value,segments)};
         });
         const skills=Object.entries(s.skills??{}).map(([key,v])=>({key,label:game.i18n.localize(`CAIN.Skill.${key}.long`),tooltip:game.i18n.localize(`CAIN.Skill.${key}.description`),value:number(v.value),segments:this._castleChanges(`skill-${key}`,number(v.value),pips(v.value,4)),max:4}));
-        const enrichedBiography=await enrich(biographyHtml(s.biography),{secrets:this.actor.isOwner,rollData:this.actor.getRollData(),relativeTo:this.actor});
+        const enrichOptions={secrets:this.actor.isOwner,rollData:this.actor.getRollData(),relativeTo:this.actor};
+        const enrichedBiography=await enrich(biographyHtml(s.biography),enrichOptions);
+        // The system keeps this field as plain text and does not clean it. Players write it and others see it.
+        const markLook=biographyHtml(s.sinMarkDescription);
+        const enrichedMarkLook=await enrich(foundry.utils.cleanHTML?.(markLook)??markLook,enrichOptions);
         const hooks=makeGroup(this.actor,"hooks"),talismans=talismanContext(this.actor);
         for(const hook of hooks.records)this._castleChanges(`hook-${hook.id}`,number(hook.value),hook.segments);
         for(const talisman of talismans)this._castleChanges(`talisman-${talisman.index}-${talisman.name}`,talisman.value,talisman.segments);
-        return {...ctx,actor:this.actor,system:s,editable:this.isEditable,enrichedBiography,
+        return {...ctx,actor:this.actor,system:s,editable:this.isEditable,enrichedBiography,enrichedMarkLook,
           // The CAIN character schema has no appearance field, so it lives in a module flag.
           appearance:this.actor.getFlag(ID,"appearance")??"",vitals:vitalDefs.map(([key,label])=>({key,label,value:s[key]})),
           editMode:!!this._castleEdit,skills,psyche:s.psyche,resources:resources.filter(r=>!["xp","advancements","kitPoints"].includes(r.key)),

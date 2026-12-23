@@ -86,5 +86,6 @@ Not run inside Foundry. If registration/rendering fails, send the Foundry versio
 - **Hooks:** written and edited in a small window instead of edit mode, and they can be sent to chat.
 - **Equipment:** clicking an item opens it for reading. Editing is in the row menu.
 - **Psyche bursts:** plus and minus buttons for the number of bursts. "Minor uses" is now "Common uses", with the same list as the original sheet.
+- **Sin marks appearance:** a section at the top of the Sin tab, with a rich text editor in edit mode. Long descriptions scroll, and the (i) explains what sin marks are.
 - **Skill rolls:** Divine Agony shows how much is left, like psyche bursts.
 - Fixed: closing the window for choosing a sin mark after rolling a 6 no longer loses the 6. The next click asks again.

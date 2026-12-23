@@ -52,6 +52,17 @@ export function biographyHtml(text) {
   return template.innerHTML;
 }
 
+/** Editor HTML as plain text when it is one unformatted paragraph, otherwise unchanged. */
+export function simplest(html) {
+  const template = document.createElement("template");
+  template.innerHTML = html;
+  const [block, ...more] = template.content.childNodes;
+  if (!block) return "";
+  if (more.length || block.nodeName !== "P" || block.attributes.length) return html;
+  const text = plainInline(block);
+  return text === null || text.includes("\n") || hasTags(text) ? html : text.trim();
+}
+
 const PLAIN_TAGS = { B: "b", STRONG: "b", I: "i", EM: "i" };
 
 /** A node in CAIN's plain format, or null when that format cannot express it. */

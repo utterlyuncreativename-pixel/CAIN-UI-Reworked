@@ -97,10 +97,10 @@ export class ItemLists {
     if (item) showDetails(actor, item);
   }
 
-  /** @param {(row: HTMLElement) => string|undefined|Promise<string>} read  The card's content for a [data-read] row. */
+  /** @param {(row: HTMLElement) => string|undefined|Promise<string>} read  The card's content for a [data-read] row or a [data-info] icon. */
   #hoverable(root, read) {
     root.addEventListener("mouseover", event => {
-      const row = event.target.closest("button") ? null : event.target.closest("[data-read]");
+      const row = event.target.closest("button") ? null : event.target.closest("[data-read], [data-info]");
       if (row === this.#hover) return;
       this.#hideCard();
       this.#hover = row;
@@ -110,7 +110,7 @@ export class ItemLists {
         if (!html || this.#hover !== row || !row.isConnected) return;
         this.#card = popup("card", html);
         const box = row.getBoundingClientRect();
-        place(this.#card, new DOMRect(box.x + 40, box.y, 0, box.height));
+        place(this.#card, new DOMRect(box.x + ("info" in row.dataset ? 0 : 40), box.y, 0, box.height));
       }, HOVER_DELAY);
     });
     root.addEventListener("mouseleave", () => this.#hideCard());
