@@ -43,11 +43,11 @@
         {{#if afflictionNotes.records.length}}{{> castleRecordGroup afflictionNotes}}{{/if}}
       </div>
       <div class="tab" data-group="primary" data-tab="blasphemy">
-        <div class="castle-panel"><h2>Blasphemies {{#if editable}}<button type="button" class="castle-icon castle-add" data-create="blasphemy" data-tooltip="Write a new blasphemy" aria-label="Write a new blasphemy"><i class="fas fa-plus"></i></button>{{/if}}</h2>
+        {{#if (or editable (not blasphemy.list.length))}}<div class="castle-panel"><h2>Blasphemies {{#if editable}}<button type="button" class="castle-icon castle-add" data-create="blasphemy" data-tooltip="Write a new blasphemy" aria-label="Write a new blasphemy"><i class="fas fa-plus"></i></button>{{/if}}</h2>
           {{#if editable}}<div class="castle-psyche-actions"><button type="button" data-roll-skill="psyche"><i class="fas fa-dice"></i> Roll Psyche ({{psyche}}D)</button><button type="button" data-use-burst><i class="fas fa-bolt"></i> Use psyche burst ({{bursts}} left)</button></div>
           {{> castleItemSearch type="blasphemy" placeholder="Search world blasphemies, or drag one onto the sheet"}}{{/if}}
           {{#unless blasphemy.list.length}}<p class="castle-empty">No blasphemy yet.</p>{{/unless}}
-        </div>
+        </div>{{/if}}
         {{#each blasphemy.list}}<div class="castle-panel castle-blasphemy">
           <div class="castle-agenda-name">{{#if img}}<img src="{{img}}" alt="">{{/if}}<strong>{{name}}</strong>{{#if @root.editable}}<span class="castle-item-controls"><button type="button" class="castle-icon" data-create="blasphemyPower" data-parent="{{id}}" data-tooltip="Write a new power" aria-label="Write a new power for {{name}}"><i class="fas fa-plus"></i></button>{{#unless missing}}{{#if personal}}<button type="button" class="castle-icon" data-link-edit data-field="{{field}}" data-link="{{id}}" data-tooltip="Details, name and image" aria-label="Open {{name}}"><i class="fas fa-pen"></i></button>{{else}}<button type="button" class="castle-icon" data-link-details="{{id}}" data-tooltip="Details" aria-label="Details of {{name}}"><i class="fas fa-magnifying-glass"></i></button>{{/if}}{{/unless}}<button type="button" class="castle-icon" data-blasphemy-remove="{{id}}" data-tooltip="Remove" aria-label="Remove {{name}}"><i class="fas fa-trash"></i></button></span>{{/if}}</div>
           {{#each powers}}{{> castlePower this}}{{else}}<p class="castle-empty">No powers yet.</p>{{/each}}
