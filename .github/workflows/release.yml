@@ -1,0 +1,46 @@
+name: Release
+
+# Publish a GitHub release with a tag like v0.3.2: this attaches module.json and cain-castle.zip to it.
+# Foundry installs from .../releases/latest/download/module.json, which points at that release's zip.
+# To add the files to a release that already exists, run this by hand from the Actions tab and give its tag.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag of an existing release, such as v0.3.1
+        required: true
+
+permissions:
+  contents: write
+
+env:
+  TAG: ${{ github.event.release.tag_name || inputs.tag }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ env.TAG }}
+
+      - name: Set version, manifest and download in module.json
+        env:
+          REPO: ${{ github.repository }}
+        run: |
+          jq --arg version "${TAG#v}" \
+             --arg manifest "https://github.com/$REPO/releases/latest/download/module.json" \
+             --arg download "https://github.com/$REPO/releases/download/$TAG/cain-castle.zip" \
+             '.version = $version | .manifest = $manifest | .download = $download' \
+             module.json > module.tmp.json
+          mv module.tmp.json module.json
+
+      - name: Build cain-castle.zip
+        run: zip -r cain-castle.zip module.json README.md assets scripts styles templates
+
+      - name: Attach module.json and cain-castle.zip to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$TAG" module.json cain-castle.zip --clobber
