@@ -11,9 +11,9 @@ import {endSession,gainXp} from "./progress.mjs";
 import {restDice,rollRest} from "./rest.mjs";
 import {addTalisman,markTalisman,removeTalisman,renameTalisman,resizeTalisman,syncExecution,talismanContext,ensureExecution} from "./talismans.mjs";
 import {usePsycheBurst} from "./burst-dialog.mjs";
-import {registerItemWindow,showDetails} from "./item-window.mjs";
+import {registerItemWindow} from "./item-window.mjs";
 import {ItemLists} from "./item-list.mjs";
-import {abilitiesPicker} from "./abilities.mjs";
+import {abilitiesPicker,afflictionPicker,sinPicker} from "./pickers.mjs";
 const ID = "cain-castle";
 // Actor fields whose ids the sheet's buttons may edit or remove.
 const LINK_FIELDS = ["currentAgenda",PLAIN,BOLD,ABILITIES,BLASPHEMIES,POWERS,AFFLICTIONS,MARKS,MARK_ABILITIES];
@@ -224,7 +224,7 @@ Hooks.once("init", () => {
           hooks,talismans,talismanNotes:makeGroup(this.actor,"talismans"),
           rest:{dice:Math.max(0,restDice(this.actor)),modifier:s.restDiceModifier},
           blasphemy:await blasphemyContext(this.actor),bursts:number(s.psycheBurst.value),blasphemies:makeGroup(this.actor,"blasphemies"),
-          sin:await sinContext(this.actor,this._castleToggled??=new Set()),afflictionNotes:makeGroup(this.actor,"afflictions"),sinMarkNotes:makeGroup(this.actor,"sinMarks"),sinMarkCount:s.sinMarks.length,
+          sin:await sinContext(this.actor),afflictionNotes:makeGroup(this.actor,"afflictions"),sinMarkNotes:makeGroup(this.actor,"sinMarks"),sinMarkCount:s.sinMarks.length,
           bonds:await bondContext(this.actor),
           agenda:await agendaContext(this.actor),agendas:makeGroup(this.actor,"agendas"),equipment:makeGroup(this.actor,"equipment"),
           gearPictures:this.actor.items.some(i=>i.type==="item"&&ownPicture(i)),
@@ -237,7 +237,8 @@ Hooks.once("init", () => {
         // Viewing an item needs no edit rights on the character.
         html.on("click","[data-item-open]",ev=>{ev.preventDefault();const item=this.actor.items.get(ev.currentTarget.dataset.itemOpen);if(item)openItem(item);});
         this._castleLists??=new ItemLists(this);
-        this._castleLists.activate(html[0],{abilities:abilitiesPicker(this.actor,item=>this._onDropItemCreate(item.toObject()))});
+        const add=item=>this._onDropItemCreate(item.toObject());
+        this._castleLists.activate(html[0],{abilities:abilitiesPicker(this.actor,add),sin:sinPicker(this.actor,add),afflictions:afflictionPicker(this.actor,add)});
         if(!this.isEditable)return;
         // Does nothing when the character has it. Otherwise the save renders the sheet again.
         ensureExecution(this.actor).catch(e=>console.error(`${ID} | Could not add the Execution talisman`,e));
@@ -278,13 +279,8 @@ Hooks.once("init", () => {
           onPick:item=>guarded(()=>this._onDropItemCreate(item.toObject()))(),
           detail:item=>item.type==="item"?`${item.system.type} / ${item.system.kitPoint} KP / ${item.system.scripValue} scrip`:""
         });
-        for(const entry of root.querySelectorAll("details[data-entry]"))entry.addEventListener("toggle",()=>{
-          // Remember only what differs from how the entry starts out.
-          if(entry.open===(entry.dataset.start==="open"))this._castleToggled.delete(entry.dataset.entry);else this._castleToggled.add(entry.dataset.entry);
-        });
         const link=(selector,fn)=>act(selector,async el=>{if(LINK_FIELDS.includes(el.dataset.field))await fn(el.dataset.field,el.dataset.link);});
         link("[data-link-edit]",(field,id)=>edit(this.actor,field,id));
-        act("[data-link-details]",async el=>{const item=resolve(this.actor,el.dataset.linkDetails);if(item)showDetails(this.actor,item);});
         link("[data-link-remove]",(field,id)=>removeFrom(this.actor,field,id));
         link("[data-link-chat]",async(field,id)=>{
           const item=resolve(this.actor,id);
@@ -314,7 +310,6 @@ Hooks.once("init", () => {
           if(AGENDA_TYPES.includes(type))return createAgendaItem(this.actor,type);
           return (SIN_TYPES.includes(type)?createSinItem:createBlasphemyItem)(this.actor,type,el.dataset.parent);
         });
-        act("[data-add]",async el=>{const item=resolve(this.actor,el.dataset.add);if(item)await this._onDropItemCreate(item.toObject());});
         act("[data-use-burst]",el=>usePsycheBurst(this.actor,el.dataset.useBurst));
         act("[data-item-create]",async el=>{
           const [item]=await this.actor.createEmbeddedDocuments("Item",[withOurWindow({name:"New item",type:el.dataset.itemCreate,sort:this._castleLastSort()+CONST.SORT_INTEGER_DENSITY})]);

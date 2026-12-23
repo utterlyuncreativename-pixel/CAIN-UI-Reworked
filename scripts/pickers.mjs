@@ -1,0 +1,95 @@
+import { ABILITIES, createAgendaItem } from "./agenda.mjs";
+import { BLASPHEMIES, POWERS, catalogue, createBlasphemyItem, powerFacts, rowParts } from "./blasphemy.mjs";
+import { holds, ids, originId, resolve } from "./links.mjs";
+import { AFFLICTIONS, MARKS, MARK_ABILITIES, catalogue as markAbilities, createSinItem } from "./sin.mjs";
+import { plainText } from "./text.mjs";
+
+/** What a source still has to offer. */
+const more = (source, contents, held) => ({
+  title: `More from ${source.name}`, items: contents.map(id => game.items.get(id)).filter(item => item && !held(item))
+});
+
+/** Everything of a type that the character does not have. */
+const others = (type, title, held) => ({
+  title, items: game.items.filter(item => item.type === type && !held(item)).sort((a, b) => a.name.localeCompare(b.name))
+});
+
+const textRow = item => ({ star: "passive", facts: [], sub: plainText(item) });
+const plainRow = () => ({ sub: "", facts: [] });
+
+/** What the "+" on the Abilities tab offers: agendas, blasphemies, bonds and what belongs to them. */
+export function abilitiesPicker(actor, add) {
+  const agenda = () => resolve(actor, actor.system.currentAgenda);
+  const has = {
+    agenda: item => !!agenda() && originId(agenda()) === item.id,
+    agendaAbility: item => holds(actor, ABILITIES, item.id),
+    blasphemy: item => holds(actor, BLASPHEMIES, item.id),
+    blasphemyPower: item => holds(actor, POWERS, item.id),
+    bond: item => (actor.system.bonds ?? []).some(({ bondId }) => bondId === item.id)
+  };
+  const held = item => has[item.type](item);
+  return {
+    placeholder: "Search agendas, blasphemies, bonds, powers and abilities",
+    types: {
+      agenda: "Agendas", blasphemy: "Blasphemies", bond: "Bonds", blasphemyPower: "Powers", agendaAbility: "Agenda abilities"
+    },
+    held, add,
+    groups: () => {
+      const current = agenda(), agendas = others("agenda", "Agendas", held);
+      return [
+        ...(current ? [more(current, current.system.abilities ?? [], held)] : []),
+        ...ids(actor, BLASPHEMIES).map(id => resolve(actor, id)).filter(Boolean).map(blasphemy => more(blasphemy, catalogue(blasphemy), held)),
+        // There is only one agenda, so the others matter less once it is chosen.
+        ...(current ? [] : [agendas]),
+        others("bond", "Bonds", held), others("blasphemy", "Blasphemies", held),
+        ...(current ? [agendas] : [])
+      ];
+    },
+    row: item => {
+      if (item.type === "agendaAbility") return textRow(item);
+      if (item.type !== "blasphemyPower") return plainRow();
+      const facts = powerFacts(item), { star, sub, range, duration } = rowParts(item, facts);
+      return { star, facts, sub: [sub, range, duration].filter(Boolean).join(" / ") };
+    },
+    write: [
+      { label: "Power", create: () => createBlasphemyItem(actor, "blasphemyPower") },
+      { label: "Blasphemy", create: () => createBlasphemyItem(actor, "blasphemy") },
+      { label: "Agenda", create: () => createAgendaItem(actor, "agenda") },
+      { label: "Agenda ability", create: () => createAgendaItem(actor, "agendaAbility") },
+      { label: "Task", create: () => createAgendaItem(actor, "agendaTask") }
+    ]
+  };
+}
+
+/** What the "+" on the Sin tab offers. */
+export function sinPicker(actor, add) {
+  const held = item => holds(actor, item.type === "sinMark" ? MARKS : MARK_ABILITIES, item.id);
+  return {
+    placeholder: "Search sin marks and their abilities",
+    types: { sinMark: "Sin marks", sinMarkAbility: "Abilities" },
+    held, add,
+    groups: () => [
+      ...ids(actor, MARKS).map(id => resolve(actor, id)).filter(Boolean).map(mark => more(mark, markAbilities(mark), held)),
+      others("sinMark", "Sin marks", held)
+    ],
+    row: item => item.type === "sinMark" ? plainRow() : textRow(item),
+    write: [
+      { label: "Sin mark", create: () => createSinItem(actor, "sinMark") },
+      { label: "Ability", create: () => createSinItem(actor, "sinMarkAbility") }
+    ]
+  };
+}
+
+/** What the "+" on the Afflictions panel offers. */
+export function afflictionPicker(actor, add) {
+  const held = item => holds(actor, AFFLICTIONS, item.id);
+  return {
+    placeholder: "Search afflictions",
+    types: { affliction: "Afflictions" },
+    held, add,
+    groups: () => [others("affliction", "Afflictions", held)],
+    // Their pictures show the kind of sin they come from.
+    row: item => ({ facts: [], sub: plainText(item) }),
+    write: [{ label: "Affliction", create: () => createSinItem(actor, "affliction") }]
+  };
+}

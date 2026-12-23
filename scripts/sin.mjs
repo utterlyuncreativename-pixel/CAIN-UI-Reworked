@@ -1,6 +1,7 @@
 import { confirm, createIn, deleteCopies, embed, entry, holds, ids, linkId, openItem, originId, resolve } from "./links.mjs";
 import { who } from "./roll-dialog.mjs";
-import { chatContent, describe } from "./text.mjs";
+import { chatContent, describe, plainText } from "./text.mjs";
+import { ownPicture } from "./item-search.mjs";
 
 export const AFFLICTIONS = "afflictions";
 export const MARKS = "sinMarks";
@@ -14,7 +15,7 @@ const FIELD = { affliction: AFFLICTIONS, sinMark: MARKS, sinMarkAbility: MARK_AB
 const PARENT = "flags.cain-castle.sinMark";
 
 const escape = text => Handlebars.escapeExpression(text);
-const catalogue = mark => mark?.system.abilities ?? [];
+export const catalogue = mark => mark?.system.abilities ?? [];
 const worldMarks = () => game.items.filter(item => item.type === "sinMark").sort((a, b) => a.name.localeCompare(b.name));
 const worldIdOf = data => originId({ id: data._id, flags: data.flags });
 
@@ -26,10 +27,15 @@ export function isAbilityOf(mark, ability) {
 /** The abilities of a mark that this character could still gain. */
 const missingAbilities = (actor, mark) => catalogue(mark).filter(id => resolve(actor, id) && !holds(actor, MARK_ABILITIES, id));
 
-export async function sinContext(actor, toggled) {
-  const row = async (field, id) => ({
-    ...entry(actor, field, id), open: !toggled.has(id), description: await describe(actor, resolve(actor, id))
-  });
+export async function sinContext(actor) {
+  const row = async (field, id) => {
+    const item = resolve(actor, id);
+    return {
+      ...entry(actor, field, id), summary: plainText(item), description: await describe(actor, item),
+      // An affliction's picture shows the kind of sin it comes from. Abilities only repeat their mark's.
+      picture: item && field === AFFLICTIONS ? ownPicture(item) : ""
+    };
+  };
   const rows = (field, list) => Promise.all(list.map(id => row(field, id)));
   const marks = ids(actor, MARKS).map(id => ({ id, item: resolve(actor, id) }));
   const abilities = ids(actor, MARK_ABILITIES).map(id => ({ id, item: resolve(actor, id) }));
@@ -40,13 +46,9 @@ export async function sinContext(actor, toggled) {
     afflictions: await rows(AFFLICTIONS, [...new Set(ids(actor, AFFLICTIONS))]),
     marks: await Promise.all(marks.map(async ({ id, item }) => ({
       ...entry(actor, MARKS, id), img: item?.img,
-      abilities: await rows(MARK_ABILITIES, of(item)),
-      available: await rows(MARK_ABILITIES, missingAbilities(actor, item)),
-      availableOpen: toggled.has(`available-${id}`)
+      abilities: await rows(MARK_ABILITIES, of(item)), canEvolve: missingAbilities(actor, item).length > 0
     }))),
-    other: await rows(MARK_ABILITIES, homeless.map(ability => ability.id)),
-    addable: worldMarks().filter(mark => !holds(actor, MARKS, mark.id)).map(mark => ({ id: mark.id, name: mark.name })),
-    addableOpen: toggled.has("available-marks")
+    other: await rows(MARK_ABILITIES, homeless.map(ability => ability.id))
   };
 }
 
