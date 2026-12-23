@@ -1,6 +1,6 @@
 import {CainActorSheet} from "../../../systems/cain/module/sheets/actor-sheet.mjs";
 import {askRollOptions} from "./roll-dialog.mjs";
-import {activateItemSearch} from "./item-search.mjs";
+import {activateItemSearch,ownPicture} from "./item-search.mjs";
 import {edit,openItem,registerNameSync,removeFrom,resolve,withOurWindow} from "./links.mjs";
 import {biographyHtml,chatContent,toChat} from "./text.mjs";
 import {ABILITIES,AGENDA_TYPES,BOLD,PLAIN,agendaContext,attachAgendaItem,createAgendaItem,registerAgendaHooks,removeAgenda} from "./agenda.mjs";
@@ -221,7 +221,8 @@ Hooks.once("init", () => {
           sin:await sinContext(this.actor,this._castleToggled),afflictionNotes:makeGroup(this.actor,"afflictions"),sinMarkNotes:makeGroup(this.actor,"sinMarks"),sinMarkCount:s.sinMarks.length,
           bonds:await bondContext(this.actor,this._castleToggled),
           agenda:await agendaContext(this.actor,this._castleToggled),agendas:makeGroup(this.actor,"agendas"),equipment:makeGroup(this.actor,"equipment"),
-          gear:this.actor.items.filter(i=>i.type==="item").sort((a,b)=>a.sort-b.sort).map(i=>({id:i.id,name:i.name,img:i.img,
+          gearPictures:this.actor.items.some(i=>i.type==="item"&&ownPicture(i)),
+          gear:this.actor.items.filter(i=>i.type==="item").sort((a,b)=>a.sort-b.sort).map(i=>({id:i.id,name:i.name,img:ownPicture(i),
             type:i.system.type,scrip:i.system.scripValue,kit:i.system.kitPoint,quantity:i.system.quantity>1?i.system.quantity:null}))
         };
       }

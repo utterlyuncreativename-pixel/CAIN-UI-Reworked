@@ -1,5 +1,8 @@
 const LIMIT = 20;
 
+/** Most kit has only CAIN's kit icon, or Foundry's bag. The same picture on every row says nothing, so it is left out. */
+export const ownPicture = item => ["systems/cain/assets/items/kp.png", "icons/svg/item-bag.svg"].includes(item.img) ? "" : item.img;
+
 function findWorldItems(type, query) {
   const q = query.toLowerCase();
   const startsWith = item => item.name.toLowerCase().startsWith(q) ? 0 : 1;
@@ -13,14 +16,17 @@ function resultRow(item, detail) {
   row.type = "button";
   row.className = "castle-search-result";
   row.dataset.worldItem = item.id;
-  const img = document.createElement("img");
-  img.src = item.img;
-  img.alt = "";
+  if (ownPicture(item)) {
+    const img = document.createElement("img");
+    img.src = item.img;
+    img.alt = "";
+    row.append(img);
+  }
   const name = document.createElement("span");
   name.textContent = item.name;
   const small = document.createElement("small");
   small.textContent = detail;
-  row.append(img, name, small);
+  row.append(name, small);
   return row;
 }
 

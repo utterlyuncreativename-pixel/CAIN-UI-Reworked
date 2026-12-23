@@ -165,10 +165,10 @@
 @keyframes castle-flare{from{opacity:1;transform:none;}to{opacity:0;transform:scale(1.9);}}
 @keyframes castle-gather{from{opacity:0;transform:scale(.2) rotate(-45deg);}}
 @keyframes castle-ignite{from{background:#6f6455;}35%{background:#ffe3cf;}}
-@media (prefers-reduced-motion:reduce){.cain-castle .castle-cut,.cain-castle .castle-pips.hook,.cain-castle .castle-pips.hook .castle-pip::before{animation:none!important;}.cain-castle .castle-tabs .item::after,.cain-castle .castle-form button.castle-icon::after{transition:none;}.cain-castle .castle-pips.chevron .castle-pip::before,.cain-castle .castle-pips.bar .castle-pip::after,.cain-castle .castle-skill .castle-pip::before,.cain-castle .castle-skill .castle-pip::after,.cain-castle .castle-pips.eye img,.cain-castle .castle-rail .castle-pips .castle-pip::before,.cain-castle .castle-rail .castle-pips .castle-pip::after{animation:none!important;}}
+@media (prefers-reduced-motion:reduce){.cain-castle .castle-cut,.cain-castle .castle-pips.hook,.cain-castle .castle-pips.hook .castle-pip::before{animation:none!important;}.cain-castle .castle-tabs .item::after,.cain-castle .castle-form button.castle-icon::after{transition:none;}.cain-castle .castle-pips.chevron .castle-pip::before,.cain-castle .castle-pips.bar .castle-pip::after,.cain-castle :is(.castle-skill,.castle-equipment-head) .castle-pip::before,.cain-castle .castle-skill .castle-pip::after,.cain-castle .castle-pips.eye img,.cain-castle .castle-rail .castle-pips .castle-pip::before,.cain-castle .castle-rail .castle-pips .castle-pip::after{animation:none!important;}}
 
-.cain-castle .castle-max{display:flex;align-items:center;gap:4px;font:10px monospace;margin-top:7px;}
-.cain-castle .castle-max input{max-width:52px;padding:2px 4px!important;}
+.cain-castle .castle-max{display:flex;align-items:center;gap:6px;font:13px/1.2 var(--castle-display);text-transform:lowercase;color:var(--castle-muted);margin-top:7px;}
+.cain-castle .castle-form .castle-max input{max-width:52px;padding:2px 4px!important;font:13px/1.3 Georgia,'Times New Roman',serif;font-variant-numeric:lining-nums;}
 /* Tabs: scratched words. The line is always there but cut to nothing, so it draws itself on a switch and not on every render. */
 .cain-castle .castle-tabs{display:flex;align-items:center;justify-content:stretch;gap:0;border:0;min-height:36px;flex-wrap:wrap;margin:0;}
 .cain-castle .castle-tabs .item{position:relative;flex:1 1 auto;padding:6px 4px 9px;text-align:center;white-space:nowrap;font:18px/1.2 var(--castle-display);letter-spacing:.03em;text-transform:lowercase;text-shadow:none;color:var(--castle-muted);}
@@ -211,14 +211,14 @@
 .cain-castle .castle-form .castle-skill>button,.cain-castle .castle-form .castle-skill>button:not(:disabled):hover{border:0;background:none;text-align:left;font:17px/1.2 var(--castle-display);text-transform:lowercase;letter-spacing:.03em;padding:5px 0;}
 .cain-castle .castle-form .castle-skill>button:not(:disabled):is(:hover,:focus-visible){color:#d0605a;outline:0;}
 .cain-castle .castle-skill .castle-pips{margin:0;gap:8px;}
-.cain-castle :is(.castle-skill,.castle-bond-level) .castle-pips .castle-pip:not(:nth-child(4)),.cain-castle :is(.castle-skill,.castle-bond-level) .castle-pips .castle-pip:not(:nth-child(4)):not(:disabled):hover{width:18px;height:18px;border:0;border-radius:0;background:none;}
-.cain-castle :is(.castle-skill,.castle-bond-level) .castle-pips .castle-pip:not(:nth-child(4))::before{content:'';position:absolute;inset:0;pointer-events:none;background:#8a7d6b;mask:url('../assets/icons/skill-ring.svg') center / contain no-repeat;}
-.cain-castle :is(.castle-skill,.castle-bond-level) .castle-pips .castle-pip:not(:nth-child(4)).is-on::before{background:#d4c5ae;mask-image:url('../assets/icons/skill-ring-marked.svg');}
-.cain-castle .castle-skill .castle-pips .castle-pip:nth-child(2)::before{rotate:80deg;}
-.cain-castle .castle-skill .castle-pips .castle-pip:nth-child(3)::before{rotate:-95deg;}
+.cain-castle :is(.castle-skill,.castle-bond-level,.castle-equipment-head) .castle-pips .castle-pip:not(.castle-skill :nth-child(4)),.cain-castle :is(.castle-skill,.castle-bond-level,.castle-equipment-head) .castle-pips .castle-pip:not(.castle-skill :nth-child(4)):not(:disabled):hover{width:18px;height:18px;border:0;border-radius:0;background:none;}
+.cain-castle :is(.castle-skill,.castle-bond-level,.castle-equipment-head) .castle-pips .castle-pip:not(.castle-skill :nth-child(4))::before{content:'';position:absolute;inset:0;pointer-events:none;background:#8a7d6b;mask:url('../assets/icons/skill-ring.svg') center / contain no-repeat;}
+.cain-castle :is(.castle-skill,.castle-bond-level,.castle-equipment-head) .castle-pips .castle-pip:not(.castle-skill :nth-child(4)).is-on::before{background:#d4c5ae;mask-image:url('../assets/icons/skill-ring-marked.svg');}
+.cain-castle :is(.castle-skill,.castle-bond-level,.castle-equipment-head) .castle-pips .castle-pip:nth-child(3n+2)::before{rotate:80deg;}
+.cain-castle :is(.castle-skill,.castle-bond-level,.castle-equipment-head) .castle-pips .castle-pip:nth-child(3n)::before{rotate:-95deg;}
 .cain-castle .castle-skill:nth-child(even) .castle-pip:not(:nth-child(4))::before{scale:-1 1;}
-.cain-castle :is(.castle-skill,.castle-bond-level) .castle-pips .castle-pip:not(:nth-child(4)):not(:disabled):hover::before{filter:brightness(1.35);}
-.cain-castle :is(.castle-skill,.castle-bond-level) .castle-pips .castle-pip:not(:nth-child(4)).is-fresh::before{animation:castle-strike .22s ease-out backwards;}
+.cain-castle :is(.castle-skill,.castle-bond-level,.castle-equipment-head) .castle-pips .castle-pip:not(.castle-skill :nth-child(4)):not(:disabled):hover::before{filter:brightness(1.35);}
+.cain-castle :is(.castle-skill,.castle-bond-level,.castle-equipment-head) .castle-pips .castle-pip:not(.castle-skill :nth-child(4)).is-fresh::before{animation:castle-strike .22s ease-out backwards;}
 /* The fourth rank comes from sin marks: a cracked ring, slashed open when marked. */
 .cain-castle .castle-skill .castle-pips .castle-pip:nth-child(4),.cain-castle .castle-skill .castle-pips .castle-pip:nth-child(4):not(:disabled):hover{width:22px;height:22px;margin:-3px;border:0;border-radius:0;background:url('../assets/icons/rank-ring.svg') center / contain no-repeat;}
 .cain-castle .castle-skill .castle-pips .castle-pip.is-on:nth-child(4),.cain-castle .castle-skill .castle-pips .castle-pip.is-on:nth-child(4):not(:disabled):hover{background-image:url('../assets/icons/rank-ring-broken.svg');}
@@ -285,20 +285,29 @@
 .cain-castle .castle-children{border-left:1px solid #665d4f;padding-left:10px;margin:8px 0 2px 5px;}
 .cain-castle .castle-child{margin:8px 0;}
 .cain-castle .castle-secondary{font-size:12px!important;}
-.cain-castle .castle-scrip{display:flex;gap:8px;align-items:center;margin-top:8px;}
+/* Kit points and scrip share a row. */
+.cain-castle .castle-equipment-head{display:flex;flex-wrap:wrap;align-items:center;gap:0 48px;}
+.cain-castle .castle-equipment-head>h2{flex:0 0 100%;}
+.cain-castle .castle-equipment-head .castle-adv{gap:12px;}
+.cain-castle .castle-equipment-head .castle-pips{gap:8px;}
+.cain-castle .castle-equipment-head .castle-max{margin-top:0;}
+.cain-castle .castle-scrip{display:flex;gap:8px;align-items:center;}
 .cain-castle .castle-scrip input{max-width:100px;}
 /* Real items: search box and gear list. */
 .cain-castle .castle-search{margin-bottom:8px;}
 .cain-castle .castle-search-results{display:grid;max-height:230px;overflow:auto;}
 .cain-castle .castle-search-results:not(:empty){background:#151617;padding:4px;}
 .cain-castle .castle-form .castle-search-result{display:flex;align-items:center;gap:8px;width:100%;min-height:32px;padding:3px 6px;border:1px solid transparent;background:none;text-align:left;}
-.cain-castle .castle-search-result img,.cain-castle .castle-gear-row img{width:26px;height:26px;object-fit:cover;border:1px solid #514a40;border-radius:3px;}
+.cain-castle .castle-form button.castle-search-result:not(:disabled):is(:hover,:focus-visible){border-color:transparent;outline:0;color:#d0605a;background:url('../assets/icons/line-ink-red.svg') 0 100% / 100% 5px no-repeat;}
+.cain-castle .castle-search-result img,.cain-castle .castle-gear-row img{width:26px;height:26px;object-fit:cover;border:0;}
 .cain-castle .castle-search-result small{margin-left:auto;}
-.cain-castle .castle-gear-row{display:grid;grid-template-columns:26px minmax(0,1fr) 110px 48px 36px 64px;align-items:center;gap:8px;min-height:36px;padding:3px 4px;}
-.cain-castle .castle-gear-row:not(.castle-gear-head):hover{background-color:#242526;}
-.cain-castle .castle-gear-head{min-height:22px;font:10px monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--castle-muted);}
+.cain-castle .castle-gear-row{display:grid;grid-template-columns:26px minmax(0,1fr) 110px 48px 36px 64px;align-items:center;gap:8px;min-height:36px;padding:3px 4px;font-variant-numeric:lining-nums;}
+.cain-castle .no-pictures .castle-gear-row{grid-template-columns:minmax(0,1fr) 110px 48px 36px 64px;}
+.cain-castle .no-pictures .castle-gear-row>:first-child{display:none;}
+.cain-castle .castle-gear-row:not(.castle-gear-head):hover{background-image:url('../assets/icons/line-ink-red.svg');}
+.cain-castle .castle-gear-head{min-height:22px;font:15px/1.2 var(--castle-display);letter-spacing:.03em;text-transform:lowercase;color:var(--castle-muted);}
 .cain-castle .castle-gear-row>a{color:var(--castle-ink);overflow-wrap:anywhere;}
-.cain-castle .castle-gear-row>a:hover{color:#fff1dd;text-shadow:none;text-decoration:underline;}
+.cain-castle .castle-gear-row>a:hover{color:#d0605a;text-shadow:none;}
 .cain-castle .castle-gear-row>span:nth-child(4),.cain-castle .castle-gear-row>span:nth-child(5){text-align:center;}
 .cain-castle .castle-item-controls{display:flex;gap:4px;justify-content:flex-end;}
 .cain-castle .castle-form .castle-item-controls button:not(.castle-icon){padding:0 4px;font-size:12px;}
@@ -349,7 +358,7 @@
 .cain-castle :is(.castle-task-text,.castle-entry-text) p:last-child{margin-bottom:0;}
 /* Sin marks. */
 .cain-castle .castle-mark-look{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
-.cain-castle .castle-mark-look>span{font:10px monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--castle-muted);}
+.cain-castle .castle-mark-look>span{font:15px/1.2 var(--castle-display);letter-spacing:.03em;text-transform:lowercase;color:var(--castle-muted);}
 .cain-castle .castle-form .castle-clear{display:block;margin:10px 0 0 auto;}
 .cain-castle .castle-form .castle-item-controls button:disabled{opacity:.45;}
 /* Bonds. Strictures only apply while bonding, so they are dimmed otherwise. */
@@ -376,8 +385,8 @@
 /* Dossier: compact vitals beside appearance, biography editor below. */
 .cain-castle .castle-dossier-top{display:grid;grid-template-columns:190px minmax(0,1fr);gap:14px;}
 .cain-castle .castle-vitals{display:grid;gap:5px;align-content:start;}
-.cain-castle .castle-vitals label{display:grid;grid-template-columns:58px minmax(0,1fr);align-items:center;gap:6px;}
-.cain-castle .castle-vitals span,.cain-castle .castle-appearance span{font:10px monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--castle-muted);}
+.cain-castle .castle-vitals label{display:grid;grid-template-columns:62px minmax(0,1fr);align-items:center;gap:6px;}
+.cain-castle .castle-vitals span,.cain-castle .castle-appearance span{font:15px/1.2 var(--castle-display);letter-spacing:.03em;text-transform:lowercase;color:var(--castle-muted);}
 .cain-castle .castle-form .castle-vitals input{padding:3px 6px;}
 .cain-castle .castle-appearance{display:flex;flex-direction:column;gap:4px;}
 .cain-castle .castle-form .castle-appearance textarea{flex:1;min-height:130px;}
