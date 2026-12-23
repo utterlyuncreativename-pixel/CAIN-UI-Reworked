@@ -171,7 +171,7 @@
 .cain-castle .castle-max input{max-width:52px;padding:2px 4px!important;}
 /* Tabs: scratched words. The line is always there but cut to nothing, so it draws itself on a switch and not on every render. */
 .cain-castle .castle-tabs{display:flex;align-items:center;justify-content:stretch;gap:0;border:0;min-height:36px;flex-wrap:wrap;margin:0;}
-.cain-castle .castle-tabs .item{position:relative;flex:1;padding:6px 4px 9px;text-align:center;white-space:nowrap;font:18px/1.2 var(--castle-display);letter-spacing:.03em;text-transform:lowercase;text-shadow:none;color:var(--castle-muted);}
+.cain-castle .castle-tabs .item{position:relative;flex:1 1 auto;padding:6px 4px 9px;text-align:center;white-space:nowrap;font:18px/1.2 var(--castle-display);letter-spacing:.03em;text-transform:lowercase;text-shadow:none;color:var(--castle-muted);}
 .cain-castle .castle-tabs .item:hover{color:var(--castle-ink);text-shadow:none;}
 .cain-castle .castle-tabs .item.active{color:#d0605a;}
 .cain-castle .castle-tabs .item::after{content:'';position:absolute;inset:auto 8% 0;height:8px;background:#a43535;mask:url('../assets/icons/scratch.svg') center / 100% 100% no-repeat;clip-path:inset(0 100% 0 0);transition:clip-path .2s ease-out;}
@@ -194,6 +194,7 @@
 .cain-castle .castle-side{display:grid;gap:10px;}
 .cain-castle .castle-panel{position:relative;background:rgba(27,28,29,.85);border:1px solid transparent;padding:11px;min-width:0;margin-bottom:10px;}
 .cain-castle .castle-side .castle-panel{margin-bottom:0;}
+.cain-castle .castle-grid+.castle-afflictions{margin-top:10px;}
 /* Lacquer's capital S reads as a B or a dollar sign. Its lower case is drawn as small capitals, so use that. */
 .cain-castle .castle-form :is(h1,h2,h3),.cain-castle .castle-resource-head,.cain-castle .castle-rating>small,.cain-castle :is(.castle-agenda-name,.castle-hanger) strong,.cain-castle .castle-record summary{text-transform:lowercase;}
 .cain-castle :is(.castle-resource-head,.castle-agenda-name strong) small{text-transform:none;}
@@ -243,9 +244,9 @@
 .cain-castle .castle-talisman .castle-pips{flex:1;gap:2px;margin:0;}
 .cain-castle .castle-talisman .castle-pip{flex:1 1 12px;min-width:7px;height:18px;}
 .cain-castle .castle-talisman input{max-width:55px;}
-/* Talismans hang two to a row, and are the tracker themselves. */
-.cain-castle .castle-hangers{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 23px;max-width:287px;margin:0 auto;padding-top:4px;}
-.cain-castle .castle-hanger{display:flex;flex-direction:column;align-items:center;flex:0 0 calc(50% - 11.5px);min-width:0;text-align:center;}
+/* Talismans hang in rows on their own tab, six across, and are the tracker themselves. */
+.cain-castle .castle-hangers{display:flex;flex-wrap:wrap;justify-content:center;gap:16px 14px;padding-top:4px;}
+.cain-castle .castle-hanger{display:flex;flex-direction:column;align-items:center;flex:0 0 108px;min-width:0;text-align:center;}
 .cain-castle .castle-hanger strong{width:100%;font-size:16px;line-height:1.15;overflow-wrap:anywhere;}
 .cain-castle .castle-hanger small{font-size:12px;font-variant-numeric:lining-nums;}
 .cain-castle .castle-hanger-edit{display:flex;gap:4px;width:100%;margin-top:4px;}
@@ -380,8 +381,9 @@
 .cain-castle .castle-rich .editor-menu{filter:invert(.88) sepia(.2);}
 .cain-castle .castle-body :is(a.inline-roll,a.content-link){background:#302725;border:1px solid #665d4f;color:var(--castle-ink);}
 .cain-castle .castle-body :is(a.inline-roll,a.content-link)>i{color:var(--castle-muted);}
-/* Smaller tabs keep all six on one row in a narrow window. */
+/* Smaller tabs keep all seven on one row in a narrow window. */
 @container (max-width:600px){.cain-castle .castle-tabs .item{flex:1 0 auto;padding-inline:2px;font-size:16px;letter-spacing:0;}}
+@container (max-width:500px){.cain-castle .castle-tabs .item{padding-inline:1px;font-size:13px;}}
 @container (max-width:540px){.cain-castle .castle-grid{grid-template-columns:minmax(0,1fr);}}
 
 /* Explicit native control palette: Chromium/Electron may otherwise inherit a light menu. */

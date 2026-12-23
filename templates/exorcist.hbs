@@ -8,7 +8,7 @@
   <div class="castle-main">
     <div class="castle-head">
       <nav class="castle-tabs tabs" data-group="primary">
-        <a class="item" data-tab="overview">Overview</a><a class="item" data-tab="blasphemy">Blasphemy</a><a class="item" data-tab="agenda">Agenda</a><a class="item" data-tab="sin">Sin</a><a class="item" data-tab="equipment">Equipment</a><a class="item" data-tab="dossier">Dossier</a>
+        <a class="item" data-tab="overview">Overview</a><a class="item" data-tab="blasphemy">Blasphemy</a><a class="item" data-tab="agenda">Agenda</a><a class="item" data-tab="sin">Sin</a><a class="item" data-tab="talismans">Talismans</a><a class="item" data-tab="equipment">Equipment</a><a class="item" data-tab="dossier">Dossier</a>
       </nav>
       {{#if editable}}<button type="button" class="castle-icon" data-edit-toggle data-tooltip="{{#if editMode}}Finish editing{{else}}Edit the character{{/if}}" aria-label="{{#if editMode}}Finish editing{{else}}Edit the character{{/if}}"><i class="fas {{#if editMode}}fa-check{{else}}fa-pen{{/if}}"></i></button>{{/if}}
     </div>
@@ -33,20 +33,14 @@
           <div class="castle-side"><div class="castle-panel castle-skills"><h2>Registered skills</h2><div class="castle-skill-list">{{#each skills}}<div class="castle-skill"><button type="button" data-roll-skill="{{key}}" data-tooltip="{{tooltip}}">{{label}}</button><div class="castle-pips dot">{{#each segments}}<button type="button" class="castle-pip {{#if on}}is-on{{/if}} {{change}}" data-skill-pip="{{../key}}" data-n="{{n}}" aria-label="{{../label}} {{n}}" {{#unless @root.editMode}}disabled{{/unless}}></button>{{/each}}</div></div>{{/each}}</div>
           </div>
           </div>
-          <div class="castle-side"><div class="castle-panel castle-afflictions"><h2>Afflictions {{#if editable}}<button type="button" class="castle-icon castle-add" data-create="affliction" data-tooltip="Write a new affliction" aria-label="Write a new affliction"><i class="fas fa-plus"></i></button>{{/if}}</h2>
-            {{#if editable}}{{> castleItemSearch type="affliction" placeholder="Search world afflictions"}}{{/if}}
-            {{#each sin.afflictions}}{{> castleOpenEntry this}}{{else}}<p class="castle-empty">No afflictions.</p>{{/each}}
+          <div class="castle-side">          {{> castleRecordGroup hooks}}
           </div>
-          {{#if afflictionNotes.records.length}}{{> castleRecordGroup afflictionNotes}}{{/if}}
-          {{> castleRecordGroup hooks}}
-          <div class="castle-panel"><h2>Talismans {{#if editable}}<button type="button" class="castle-icon castle-add" data-talisman-add data-tooltip="Add a talisman" aria-label="Add a talisman"><i class="fas fa-plus"></i></button>{{/if}}</h2>
-            {{#if talismans.length}}<div class="castle-hangers">{{#each talismans}}<div class="castle-hanger {{#if full}}is-full{{/if}}">
-              <button type="button" class="castle-hung" data-talisman-mark="{{index}}" {{#if @root.editable}}data-tooltip="Click to slash, right-click to remove a slash"{{else}}disabled{{/if}} aria-label="{{name}}, {{value}} of {{max}} slashes"><img src="{{image}}" alt="">{{#each segments}}{{#if on}}<i class="castle-cut {{change}}" style="top:{{top}}%;--tilt:{{tilt}}deg;--fresh:{{order}}"></i>{{/if}}{{/each}}</button>
-              {{#if @root.editMode}}<input type="text" data-talisman-name="{{index}}" value="{{name}}" placeholder="Talisman name" aria-label="Talisman name"><div class="castle-hanger-edit"><input type="number" data-talisman-max="{{index}}" value="{{max}}" min="0" max="13" data-tooltip="Number of slashes" aria-label="Number of slashes"><button type="button" class="castle-icon" data-talisman-remove="{{index}}" data-tooltip="Delete talisman" aria-label="Delete {{name}}"><i class="fas fa-trash"></i></button></div>{{else}}<strong>{{#if name}}{{name}}{{else}}Untitled{{/if}}</strong><small>{{value}}/{{max}}</small>{{/if}}
-            </div>{{/each}}</div>{{else}}<p class="castle-empty">No talismans.</p>{{/if}}
-          </div>
-          {{#if talismanNotes.records.length}}{{> castleRecordGroup talismanNotes}}{{/if}}</div>
         </div>
+        <div class="castle-panel castle-afflictions"><h2>Afflictions {{#if editable}}<button type="button" class="castle-icon castle-add" data-create="affliction" data-tooltip="Write a new affliction" aria-label="Write a new affliction"><i class="fas fa-plus"></i></button>{{/if}}</h2>
+          {{#if editable}}{{> castleItemSearch type="affliction" placeholder="Search world afflictions"}}{{/if}}
+          {{#each sin.afflictions}}{{> castleOpenEntry this}}{{else}}<p class="castle-empty">No afflictions.</p>{{/each}}
+        </div>
+        {{#if afflictionNotes.records.length}}{{> castleRecordGroup afflictionNotes}}{{/if}}
       </div>
       <div class="tab" data-group="primary" data-tab="blasphemy">
         <div class="castle-panel"><h2>Blasphemies {{#if editable}}<button type="button" class="castle-icon castle-add" data-create="blasphemy" data-tooltip="Write a new blasphemy" aria-label="Write a new blasphemy"><i class="fas fa-plus"></i></button>{{/if}}</h2>
@@ -103,6 +97,15 @@
           {{> castleItemSearch type="agendaAbility" placeholder="Search abilities from other agendas"}}{{/if}}
         </div>
         {{#if agendas.records.length}}{{> castleRecordGroup agendas}}{{/if}}
+      </div>
+      <div class="tab" data-group="primary" data-tab="talismans">
+        <div class="castle-panel castle-talismans"><h2>Talismans {{#if editable}}<button type="button" class="castle-icon castle-add" data-talisman-add data-tooltip="Add a talisman" aria-label="Add a talisman"><i class="fas fa-plus"></i></button>{{/if}}</h2>
+          {{#if talismans.length}}<div class="castle-hangers">{{#each talismans}}<div class="castle-hanger {{#if full}}is-full{{/if}}">
+            <button type="button" class="castle-hung" data-talisman-mark="{{index}}" {{#if @root.editable}}data-tooltip="Click to slash, right-click to remove a slash"{{else}}disabled{{/if}} aria-label="{{name}}, {{value}} of {{max}} slashes"><img src="{{image}}" alt="">{{#each segments}}{{#if on}}<i class="castle-cut {{change}}" style="top:{{top}}%;--tilt:{{tilt}}deg;--fresh:{{order}}"></i>{{/if}}{{/each}}</button>
+            {{#if @root.editMode}}<input type="text" data-talisman-name="{{index}}" value="{{name}}" placeholder="Talisman name" aria-label="Talisman name"><div class="castle-hanger-edit"><input type="number" data-talisman-max="{{index}}" value="{{max}}" min="0" max="13" data-tooltip="Number of slashes" aria-label="Number of slashes"><button type="button" class="castle-icon" data-talisman-remove="{{index}}" data-tooltip="Delete talisman" aria-label="Delete {{name}}"><i class="fas fa-trash"></i></button></div>{{else}}<strong>{{#if name}}{{name}}{{else}}Untitled{{/if}}</strong><small>{{value}}/{{max}}</small>{{/if}}
+          </div>{{/each}}</div>{{else}}<p class="castle-empty">No talismans.</p>{{/if}}
+        </div>
+        {{#if talismanNotes.records.length}}{{> castleRecordGroup talismanNotes}}{{/if}}
       </div>
       <div class="tab" data-group="primary" data-tab="equipment"><div class="castle-panel castle-equipment-head"><h2>Requisition ledger</h2>{{#each kit}}<div class="castle-adv"><span>{{label}} <small>{{value}}/{{max}}</small></span><div class="castle-pips dot">{{#each segments}}<button type="button" class="castle-pip {{#if on}}is-on{{/if}}" data-resource-pip="{{../key}}" data-n="{{n}}" {{#unless @root.editable}}disabled{{/unless}} aria-label="Kit point {{n}}"></button>{{/each}}</div>{{#if @root.editMode}}<label class="castle-max">Max <input type="number" data-resource-max="{{key}}" value="{{max}}" min="{{min}}" max="{{cap}}"></label>{{/if}}</div>{{/each}}<label class="castle-scrip"><span>Scrip</span> {{#if editable}}<input type="number" name="system.scrip" value="{{system.scrip}}" min="0" max="1000" data-dtype="Number">{{else}}{{system.scrip}}{{/if}}</label></div>
         <div class="castle-panel castle-gear"><h2>Kit and items {{#if editable}}<button type="button" class="castle-icon castle-add" data-item-create="item" data-tooltip="Create a new item" aria-label="Create a new item"><i class="fas fa-plus"></i></button>{{/if}}</h2>
