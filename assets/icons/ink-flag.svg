@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <!-- Hand-drawn icon for a text button. Used as a mask, so CSS sets the colour. -->
+  <path fill-rule="evenodd" d="M3.6 2L6 2.2 6 3.4 21.4 2.4 17.6 8.2 21.4 14 6.4 15 6.8 22.2 4.4 22.2Z"/>
+</svg>

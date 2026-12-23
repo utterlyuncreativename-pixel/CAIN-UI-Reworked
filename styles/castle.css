@@ -22,9 +22,9 @@
 .cain-castle .castle-form button.castle-icon::after{content:'';position:absolute;inset:auto 0 0;height:5px;background:#a43535;mask:url('../assets/icons/scratch.svg') center / 100% 100% no-repeat;clip-path:inset(0 100% 0 0);transition:clip-path .15s ease-out;}
 .cain-castle .castle-form button.castle-icon:not(:disabled):is(:hover,:focus-visible)::after{clip-path:inset(0);}
 /* Hand-drawn versions of the icons on buttons. */
-.cain-castle .castle-form :is(button,.editor-edit) i:is(.fa-plus,.fa-pen,.fa-edit,.fa-trash,.fa-comment,.fa-check,.fa-magnifying-glass,.fa-bolt,.fa-angles-up){display:inline-block;width:15px;height:15px;vertical-align:-2px;background:currentColor;mask:var(--icon) center / contain no-repeat;}
+.cain-castle .castle-form :is(button,.editor-edit) i:is(.fa-plus,.fa-pen,.fa-edit,.fa-trash,.fa-comment,.fa-check,.fa-magnifying-glass,.fa-bolt,.fa-dice,.fa-shield,.fa-skull,.fa-flag-checkered,.fa-link-slash){display:inline-block;width:15px;height:15px;vertical-align:-2px;background:currentColor;mask:var(--icon) center / contain no-repeat;}
 .cain-castle .castle-form button.castle-icon i{display:block!important;}
-.cain-castle .castle-form :is(button,.editor-edit) i:is(.fa-plus,.fa-pen,.fa-edit,.fa-trash,.fa-comment,.fa-check,.fa-magnifying-glass,.fa-bolt,.fa-angles-up)::before{content:none;}
+.cain-castle .castle-form :is(button,.editor-edit) i:is(.fa-plus,.fa-pen,.fa-edit,.fa-trash,.fa-comment,.fa-check,.fa-magnifying-glass,.fa-bolt,.fa-dice,.fa-shield,.fa-skull,.fa-flag-checkered,.fa-link-slash)::before{content:none;}
 .cain-castle .fa-plus{--icon:url('../assets/icons/ink-plus.svg');}
 .cain-castle :is(.fa-pen,.fa-edit){--icon:url('../assets/icons/ink-pen.svg');}
 .cain-castle .fa-trash{--icon:url('../assets/icons/ink-trash.svg');}
@@ -32,7 +32,11 @@
 .cain-castle .fa-check{--icon:url('../assets/icons/ink-check.svg');}
 .cain-castle .fa-magnifying-glass{--icon:url('../assets/icons/ink-search.svg');}
 .cain-castle .fa-bolt{--icon:url('../assets/icons/ink-bolt.svg');}
-.cain-castle .fa-angles-up{--icon:url('../assets/icons/ink-up.svg');}
+.cain-castle .fa-dice{--icon:url('../assets/icons/ink-dice.svg');}
+.cain-castle .fa-shield{--icon:url('../assets/icons/ink-shield.svg');}
+.cain-castle .fa-skull{--icon:url('../assets/icons/ink-skull.svg');}
+.cain-castle .fa-flag-checkered{--icon:url('../assets/icons/ink-flag.svg');}
+.cain-castle .fa-link-slash{--icon:url('../assets/icons/ink-unlink.svg');}
 /* Panels and cards: broken ink. It is flipped from card to card, so the gaps do not line up. */
 .cain-castle :is(.castle-panel,.castle-resource,.castle-rating)::after{content:'';position:absolute;inset:-1px;pointer-events:none;border:10px solid transparent;border-image:url('../assets/icons/panel-ink.svg') 10 stretch;}
 .cain-castle :is(.castle-panel,.castle-resource,.castle-rating):nth-child(even)::after{scale:-1 1;}
