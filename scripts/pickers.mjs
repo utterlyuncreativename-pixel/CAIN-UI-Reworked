@@ -1,8 +1,9 @@
 import { ABILITIES, createAgendaItem } from "./agenda.mjs";
 import { BLASPHEMIES, POWERS, catalogue, createBlasphemyItem, powerFacts, rowParts } from "./blasphemy.mjs";
+import { gearByType, gearCosts, gearFacts, gearPicture } from "./gear.mjs";
 import { holds, ids, originId, resolve } from "./links.mjs";
 import { AFFLICTIONS, MARKS, MARK_ABILITIES, catalogue as markAbilities, createSinItem } from "./sin.mjs";
-import { TYPE_MARK, ownPicture } from "./item-search.mjs";
+import { TYPE_MARK, ownPicture } from "./symbols.mjs";
 import { plainText } from "./text.mjs";
 
 /** What a source still has to offer. */
@@ -95,3 +96,16 @@ export function afflictionPicker(actor, add) {
     write: [{ label: "Affliction", create: () => createSinItem(actor, "affliction") }]
   };
 }
+
+/** What the "+" on the Equipment tab offers. An item can be added more than once. */
+export const gearPicker = (add, create) => ({
+  placeholder: "Search items",
+  types: { item: "Items" },
+  held: () => false, add,
+  groups: () => gearByType(game.items.filter(item => item.type === "item")),
+  row: item => ({
+    star: gearPicture(item) ? undefined : TYPE_MARK.item, facts: gearFacts(item),
+    sub: [gearCosts(item), plainText(item)].filter(Boolean).join(" / ")
+  }),
+  write: [{ label: "Item", create }]
+});

@@ -1,7 +1,7 @@
 import { confirm, createIn, deleteCopies, embed, entry, holds, ids, linkId, openItem, originId, resolve } from "./links.mjs";
 import { who } from "./roll-dialog.mjs";
 import { chatContent, describe, plainText } from "./text.mjs";
-import { TYPE_MARK, ownPicture } from "./item-search.mjs";
+import { TYPE_MARK, ownPicture } from "./symbols.mjs";
 
 export const AFFLICTIONS = "afflictions";
 export const MARKS = "sinMarks";

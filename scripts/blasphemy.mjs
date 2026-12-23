@@ -1,5 +1,5 @@
 import { confirm, createIn, deleteCopies, embed, entry, holds, ids, linkId, openItem, originId, resolve } from "./links.mjs";
-import { ownPicture } from "./item-search.mjs";
+import { ownPicture } from "./symbols.mjs";
 import { describe } from "./text.mjs";
 
 export const BLASPHEMIES = "currentBlasphemies";

@@ -1,4 +1,5 @@
 import { belongsTo, powerFacts } from "./blasphemy.mjs";
+import { gearFacts } from "./gear.mjs";
 import { RICH_TYPES, SHEET_ID, isCustom, originId } from "./links.mjs";
 import { isAbilityOf } from "./sin.mjs";
 import { TEXT_FIELD, describe, editorHtml, plain, toStored } from "./text.mjs";
@@ -90,7 +91,7 @@ export function registerItemWindow() {
         showSave: this.isEditable && this.item.type in TEXT_FIELD,
         isTask: this.item.type === "agendaTask", isGear: this.item.type === "item",
         numbers: GEAR_NUMBERS.map(([key, label, min]) => ({ key, label, min, value: system[key] })), target: this.castleTarget,
-        facts: isPower ? powerFacts(this.item) : [],
+        facts: isPower ? powerFacts(this.item) : this.item.type === "item" ? gearFacts(this.item) : [],
         burst: isPower ? BURST.map(([key, label]) => ({ key, label, on: system[key] })) : [],
         keywords: isPower ? system.keywords.join(", ") : "",
         description: await describe(this.castleActor, this.item)

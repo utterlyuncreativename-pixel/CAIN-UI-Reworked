@@ -12,10 +12,10 @@
   </div>
   <label class="castle-item-keywords"><span>Keywords</span><input type="text" name="system.keywords" value="{{keywords}}" placeholder="Separate with commas" {{#unless editable}}disabled{{/unless}}></label>
   {{else}}{{> castleFacts this}}{{/if}}{{/if}}
-  {{#if isGear}}<div class="castle-item-fields">
-    <label><span>Type</span><input type="text" name="system.type" value="{{system.type}}" {{#unless editable}}disabled{{/unless}}></label>
-    {{#each numbers}}<label><span>{{label}}</span><input type="number" name="system.{{key}}" value="{{value}}" min="{{min}}" step="any" {{#unless @root.editable}}disabled{{/unless}}></label>{{/each}}
-  </div>{{/if}}
+  {{#if isGear}}{{#if editable}}<div class="castle-item-fields">
+    <label><span>Type</span><input type="text" name="system.type" value="{{system.type}}"></label>
+    {{#each numbers}}<label><span>{{label}}</span><input type="number" name="system.{{key}}" value="{{value}}" min="{{min}}" step="any"></label>{{/each}}
+  </div>{{else}}{{> castleFacts this}}{{/if}}{{/if}}
   {{#each sections}}<section class="castle-panel castle-contents"><h2>{{title}}</h2>
     {{#each rows}}{{#if isTask}}<div class="castle-task {{#if bold}}is-bold{{/if}}"><div class="castle-task-text">{{{text}}}</div>{{#if personal}}<i class="fas fa-user-pen castle-personal" data-tooltip="This character's own version"></i>{{/if}}</div>
     {{else}}<div class="castle-entry"><strong>{{name}}</strong>{{#if personal}}<i class="fas fa-user-pen castle-personal" data-tooltip="This character's own version"></i>{{/if}}<div class="castle-entry-text">{{> castleFacts this}}<div>{{{text}}}</div></div></div>{{/if}}{{/each}}

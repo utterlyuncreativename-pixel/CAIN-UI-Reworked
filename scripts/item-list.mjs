@@ -56,6 +56,7 @@ export class ItemLists {
       event.preventDefault();
       this.#press(row);
     });
+    root.addEventListener("dragstart", () => this.#hideCard());
     root.addEventListener("scroll", () => { this.#hideCard(); this.closeMenu(); }, true);
     for (const button of root.querySelectorAll("[data-menu]")) button.addEventListener("click", () => {
       this.#openMenu(button.closest("[data-menu-host]"), button.getBoundingClientRect(), true);

@@ -1,6 +1,6 @@
 import {CainActorSheet} from "../../../systems/cain/module/sheets/actor-sheet.mjs";
 import {askRollOptions} from "./roll-dialog.mjs";
-import {activateItemSearch,ownPicture} from "./item-search.mjs";
+import {gearContext} from "./gear.mjs";
 import {edit,openItem,registerNameSync,removeFrom,resolve,withOurWindow} from "./links.mjs";
 import {biographyHtml,chatContent,toChat} from "./text.mjs";
 import {ABILITIES,AGENDA_TYPES,BOLD,PLAIN,agendaContext,attachAgendaItem,createAgendaItem,registerAgendaHooks,removeAgenda} from "./agenda.mjs";
@@ -14,7 +14,7 @@ import {usePsycheBurst} from "./burst-dialog.mjs";
 import {registerItemWindow} from "./item-window.mjs";
 import {editHook,hookToChat,removeHook} from "./hooks.mjs";
 import {ItemLists} from "./item-list.mjs";
-import {abilitiesPicker,afflictionPicker,sinPicker} from "./pickers.mjs";
+import {abilitiesPicker,afflictionPicker,gearPicker,sinPicker} from "./pickers.mjs";
 const ID = "cain-castle";
 // Actor fields whose ids the sheet's buttons may edit or remove.
 const LINK_FIELDS = ["currentAgenda",PLAIN,BOLD,ABILITIES,BLASPHEMIES,POWERS,AFFLICTIONS,MARKS,MARK_ABILITIES];
@@ -172,6 +172,10 @@ Hooks.once("init", () => {
       }
       // New items go to the end. With tied sort values, drag reordering lands in the wrong place.
       _castleLastSort(){return Math.max(0,...this.actor.items.map(i=>i.sort));}
+      async _castleCreateItem(){
+        const [item]=await this.actor.createEmbeddedDocuments("Item",[withOurWindow({name:"New item",type:"item",sort:this._castleLastSort()+CONST.SORT_INTEGER_DENSITY})]);
+        if(item)await openItem(item);
+      }
       async _castleRoll(skill){
         if(skill!=="psyche"&&!this.actor.system.skills[skill])return;
         const o=await askRollOptions(this.actor,skill);
@@ -227,18 +231,14 @@ Hooks.once("init", () => {
           sin:await sinContext(this.actor),afflictionNotes:makeGroup(this.actor,"afflictions"),sinMarkNotes:makeGroup(this.actor,"sinMarks"),sinMarkCount:s.sinMarks.length,
           bonds:await bondContext(this.actor),
           agenda:await agendaContext(this.actor),agendas:makeGroup(this.actor,"agendas"),equipment:makeGroup(this.actor,"equipment"),
-          gearPictures:this.actor.items.some(i=>i.type==="item"&&ownPicture(i)),
-          gear:this.actor.items.filter(i=>i.type==="item").sort((a,b)=>a.sort-b.sort).map(i=>({id:i.id,name:i.name,img:ownPicture(i),
-            type:i.system.type,scrip:i.system.scripValue,kit:i.system.kitPoint,quantity:i.system.quantity>1?i.system.quantity:null}))
+          gear:await gearContext(this.actor)
         };
       }
       activateListeners(html){
         coreSheet.activateListeners.call(this,html);
-        // Viewing an item needs no edit rights on the character.
-        html.on("click","[data-item-open]",ev=>{ev.preventDefault();const item=this.actor.items.get(ev.currentTarget.dataset.itemOpen);if(item)openItem(item);});
         this._castleLists??=new ItemLists(this);
         const add=item=>this._onDropItemCreate(item.toObject());
-        this._castleLists.activate(html[0],{abilities:abilitiesPicker(this.actor,add),sin:sinPicker(this.actor,add),afflictions:afflictionPicker(this.actor,add)});
+        this._castleLists.activate(html[0],{abilities:abilitiesPicker(this.actor,add),sin:sinPicker(this.actor,add),afflictions:afflictionPicker(this.actor,add),gear:gearPicker(add,()=>this._castleCreateItem())});
         if(!this.isEditable)return;
         // Does nothing when the character has it. Otherwise the save renders the sheet again.
         ensureExecution(this.actor).catch(e=>console.error(`${ID} | Could not add the Execution talisman`,e));
@@ -275,10 +275,6 @@ Hooks.once("init", () => {
           await this.actor.update({[`system.skills.${key}.value`]:n===current?n-1:n});
         });
         act("[data-roll-skill]",el=>this._castleRoll(el.dataset.rollSkill));
-        activateItemSearch(root,{
-          onPick:item=>guarded(()=>this._onDropItemCreate(item.toObject()))(),
-          detail:item=>item.type==="item"?`${item.system.type} / ${item.system.kitPoint} KP / ${item.system.scripValue} scrip`:""
-        });
         const link=(selector,fn)=>act(selector,async el=>{if(LINK_FIELDS.includes(el.dataset.field))await fn(el.dataset.field,el.dataset.link);});
         link("[data-link-edit]",(field,id)=>edit(this.actor,field,id));
         link("[data-link-remove]",(field,id)=>removeFrom(this.actor,field,id));
@@ -311,10 +307,7 @@ Hooks.once("init", () => {
           return (SIN_TYPES.includes(type)?createSinItem:createBlasphemyItem)(this.actor,type,el.dataset.parent);
         });
         act("[data-use-burst]",el=>usePsycheBurst(this.actor,el.dataset.useBurst));
-        act("[data-item-create]",async el=>{
-          const [item]=await this.actor.createEmbeddedDocuments("Item",[withOurWindow({name:"New item",type:el.dataset.itemCreate,sort:this._castleLastSort()+CONST.SORT_INTEGER_DENSITY})]);
-          if(item)await openItem(item);
-        });
+        act("[data-item-edit]",async el=>{const item=this.actor.items.get(el.dataset.itemEdit);if(item)await openItem(item);});
         act("[data-item-chat]",async el=>{const item=this.actor.items.get(el.dataset.itemChat);if(item)await toChat(this.actor,chatContent(this.actor,item));});
         act("[data-item-delete]",async el=>{await this.actor.items.get(el.dataset.itemDelete)?.deleteDialog();});
         const mutate=async(el,fn)=>{const group=el.dataset.group;if(!groups.some(g=>g.id===group))return;const list=readRecords(this.actor,group);await fn(list,groups.find(g=>g.id===group));if(el.dataset.recordField && el.dataset.recordField!=="max" || el.dataset.childField){await this.actor.update({[`flags.${ID}.${group}`]:list},{render:false});}else{await this.actor.setFlag(ID,group,list);}};

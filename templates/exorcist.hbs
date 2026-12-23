@@ -105,14 +105,15 @@
         {{#if talismanNotes.records.length}}{{> castleRecordGroup talismanNotes}}{{/if}}
       </div>
       <div class="tab" data-group="primary" data-tab="equipment"><div class="castle-panel castle-equipment-head"><h2>Requisition ledger</h2>{{#each kit}}<div class="castle-adv"><span>{{label}} <small>{{value}}/{{max}}</small></span><div class="castle-pips dot">{{#each segments}}<button type="button" class="castle-pip {{#if on}}is-on{{/if}} {{change}}" {{#if change}}style="--fresh:{{order}}"{{/if}} data-resource-pip="{{../key}}" data-n="{{n}}" {{#unless @root.editable}}disabled{{/unless}} aria-label="Kit point {{n}}"></button>{{/each}}</div>{{#if @root.editMode}}<label class="castle-max">Max <input type="number" data-resource-max="{{key}}" value="{{max}}" min="{{min}}" max="{{cap}}"></label>{{/if}}</div>{{/each}}<label class="castle-scrip"><span>Scrip</span> {{#if editable}}<input type="number" name="system.scrip" value="{{system.scrip}}" min="0" max="1000" data-dtype="Number">{{else}}{{system.scrip}}{{/if}}</label></div>
-        <div class="castle-panel castle-gear {{#unless gearPictures}}no-pictures{{/unless}}"><h2>Kit and items {{#if editable}}<button type="button" class="castle-icon castle-add" data-item-create="item" data-tooltip="Create a new item" aria-label="Create a new item"><i class="fas fa-plus"></i></button>{{/if}}</h2>
-          {{#if editable}}{{> castleItemSearch type="item" placeholder="Search world items, or drag one onto the sheet"}}{{/if}}
-          {{#if gear.length}}<div class="castle-gear-row castle-gear-head"><span></span><span>Name</span><span>Type</span><span>Scrip</span><span>Kit</span><span></span></div>{{/if}}
-          {{#each gear}}<div class="castle-gear-row" data-item-id="{{id}}">
-            {{#if img}}<img src="{{img}}" alt="">{{else}}<span></span>{{/if}}<a data-item-open="{{id}}">{{name}}{{#if quantity}} <small>x{{quantity}}</small>{{/if}}</a><span>{{type}}</span><span>{{scrip}}</span><span>{{kit}}</span>
-            <span class="castle-item-controls">{{#if @root.editable}}<button type="button" class="castle-icon" data-item-chat="{{id}}" data-tooltip="Send to chat" aria-label="Send {{name}} to chat"><i class="fas fa-comment"></i></button><button type="button" class="castle-icon" data-item-delete="{{id}}" data-tooltip="Delete" aria-label="Delete {{name}}"><i class="fas fa-trash"></i></button>{{/if}}</span>
-          </div>{{else}}<p class="castle-empty">No items yet.</p>{{/each}}
-        </div>
+        <section class="castle-list castle-gear">
+          <header class="castle-band"><strong>Kit and items</strong><span class="castle-col">Scrip</span><span class="castle-col">Kit</span>{{#if editable}}<button type="button" class="castle-icon" data-picker="gear" data-tooltip="Add an item" aria-label="Add an item"><i class="fas fa-plus"></i></button>{{/if}}</header>
+          {{#each gear}}<div class="castle-row" data-menu-host data-item-id="{{id}}" data-read="{{id}}">
+            {{#if picture}}<img src="{{picture}}" alt="">{{else}}<span class="castle-mark is-kit"><i class="castle-star"></i></span>{{/if}}
+            <div class="castle-row-name"><a role="button" tabindex="0">{{name}}</a>{{#if quantity}}<span class="castle-quantity">x{{quantity}}</span>{{/if}}<small>{{#if more}}<span class="castle-narrow">{{more}} / </span>{{/if}}{{summary}}</small></div>
+            <span class="castle-col">{{#if scrip}}{{scrip}}{{else}}&ndash;{{/if}}</span><span class="castle-col">{{#if kit}}{{kit}}{{else}}&ndash;{{/if}}</span>
+            {{#if @root.editable}}{{> castleMenuButton this}}<div class="castle-menu" hidden><button type="button" data-item-chat="{{id}}"><i class="fas fa-comment"></i>Send to chat</button><button type="button" data-item-edit="{{id}}"><i class="fas fa-pen"></i>Edit</button><button type="button" data-item-delete="{{id}}"><i class="fas fa-trash"></i>Delete</button></div>{{/if}}
+            {{> castleCard this}}</div>{{else}}<p class="castle-empty">No items yet.{{#if editable}} Add one with the plus, or drag it onto the sheet.{{/if}}</p>{{/each}}
+        </section>
         {{#if equipment.records.length}}{{> castleRecordGroup equipment}}{{/if}}
       </div>
       <div class="tab" data-group="primary" data-tab="dossier">
@@ -164,7 +165,4 @@
 <div class="castle-row" data-menu-host {{#unless missing}}data-read="{{id}}"{{/unless}}>{{#if picture}}<img src="{{picture}}" alt="">{{else}}<span class="castle-mark {{#if mark}}is-{{mark}}{{/if}}"><i class="castle-star"></i></span>{{/if}}
   <div class="castle-row-name">{{#if missing}}<span>{{name}}</span>{{else}}<a role="button" tabindex="0">{{name}}</a>{{/if}}{{#if personal}}<i class="fas fa-user-pen castle-personal" data-tooltip="This character's own version"></i>{{/if}}<small>{{summary}}</small></div>
   {{#if @root.editable}}{{> castleMenuButton this}}{{> castleLinkMenu this}}{{/if}}{{#unless missing}}{{> castleCard this}}{{/unless}}</div>
-{{/inline}}
-{{#*inline "castleItemSearch"}}
-<div class="castle-search" data-item-search="{{type}}"><input type="search" placeholder="{{placeholder}}" aria-label="{{placeholder}}"><div class="castle-search-results"></div></div>
 {{/inline}}

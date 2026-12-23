@@ -181,12 +181,12 @@
 .cain-castle .castle-body{flex:1;min-height:0;overflow:auto;}
 /* Scrollbar: a rough stroke. Browsers without these selectors keep Foundry's thin bar. */
 @supports selector(::-webkit-scrollbar){
-.cain-castle :is(.castle-body,.castle-rail,.castle-search-results,.castle-picker-list,.castle-form){scrollbar-width:auto;scrollbar-color:auto;}
-.cain-castle :is(.castle-body,.castle-rail,.castle-search-results,.castle-picker-list,.castle-form)::-webkit-scrollbar{width:9px;height:9px;background:none;}
-.cain-castle :is(.castle-body,.castle-rail,.castle-search-results,.castle-picker-list,.castle-form)::-webkit-scrollbar-button{display:none;}
-.cain-castle :is(.castle-body,.castle-rail,.castle-search-results,.castle-picker-list,.castle-form)::-webkit-scrollbar-track{background:none;border:0;}
-.cain-castle :is(.castle-body,.castle-rail,.castle-search-results,.castle-picker-list,.castle-form)::-webkit-scrollbar-thumb{border:0;border-radius:0;background:url('../assets/icons/scroll-ink.svg') center / 100% 100% no-repeat;}
-.cain-castle :is(.castle-body,.castle-rail,.castle-search-results,.castle-picker-list,.castle-form)::-webkit-scrollbar-thumb:hover{background-image:url('../assets/icons/scroll-ink-hover.svg');}
+.cain-castle :is(.castle-body,.castle-rail,.castle-picker-list,.castle-form){scrollbar-width:auto;scrollbar-color:auto;}
+.cain-castle :is(.castle-body,.castle-rail,.castle-picker-list,.castle-form)::-webkit-scrollbar{width:9px;height:9px;background:none;}
+.cain-castle :is(.castle-body,.castle-rail,.castle-picker-list,.castle-form)::-webkit-scrollbar-button{display:none;}
+.cain-castle :is(.castle-body,.castle-rail,.castle-picker-list,.castle-form)::-webkit-scrollbar-track{background:none;border:0;}
+.cain-castle :is(.castle-body,.castle-rail,.castle-picker-list,.castle-form)::-webkit-scrollbar-thumb{border:0;border-radius:0;background:url('../assets/icons/scroll-ink.svg') center / 100% 100% no-repeat;}
+.cain-castle :is(.castle-body,.castle-rail,.castle-picker-list,.castle-form)::-webkit-scrollbar-thumb:hover{background-image:url('../assets/icons/scroll-ink-hover.svg');}
 }
 .cain-castle .castle-body .tab{display:none;}.cain-castle .castle-body .tab.active{display:block;}
 .cain-castle .castle-grid{display:grid;grid-template-columns:minmax(250px,1.06fr) minmax(240px,1fr);gap:12px;align-items:start;}
@@ -233,9 +233,9 @@
 .cain-castle .castle-adv .castle-pips{margin:0;}
 .cain-castle .castle-adv .castle-pip{width:12px;height:12px;min-width:12px;}
 /* Entries are parted by a scratched line, drawn wider on every other one so they differ. */
-.cain-castle :is(.castle-record,.castle-task,.castle-entry,.castle-gear-row){background:url('../assets/icons/line-dim.svg') 0 100% / 100% 5px no-repeat;}
-.cain-castle :is(.castle-record,.castle-task,.castle-entry,.castle-gear-row):nth-child(even){background-position-x:70%;background-size:140% 5px;}
-.cain-castle :is(.castle-record,.castle-task,.castle-entry,.castle-gear-row):last-child{background-image:none;}
+.cain-castle :is(.castle-record,.castle-task,.castle-entry){background:url('../assets/icons/line-dim.svg') 0 100% / 100% 5px no-repeat;}
+.cain-castle :is(.castle-record,.castle-task,.castle-entry):nth-child(even){background-position-x:70%;background-size:140% 5px;}
+.cain-castle :is(.castle-record,.castle-task,.castle-entry):last-child{background-image:none;}
 .cain-castle .castle-record{padding:7px 0;}
 .cain-castle .castle-record-head{display:flex;gap:5px;align-items:center;margin-bottom:5px;}
 .cain-castle .castle-record-head input{flex:1;min-width:0;}
@@ -301,22 +301,6 @@
 .cain-castle .castle-equipment-head .castle-max{margin-top:0;}
 .cain-castle .castle-scrip{display:flex;gap:8px;align-items:center;}
 .cain-castle .castle-scrip input{max-width:100px;}
-/* Real items: search box and gear list. */
-.cain-castle .castle-search{margin-bottom:8px;}
-.cain-castle .castle-search-results{display:grid;max-height:230px;overflow:auto;}
-.cain-castle .castle-search-results:not(:empty){background:#151617;padding:4px;}
-.cain-castle .castle-form .castle-search-result{display:flex;align-items:center;gap:8px;width:100%;min-height:32px;padding:3px 6px;border:1px solid transparent;background:none;text-align:left;}
-.cain-castle .castle-form button.castle-search-result:not(:disabled):is(:hover,:focus-visible){border-color:transparent;outline:0;color:#d0605a;background:url('../assets/icons/line-ink-red.svg') 0 100% / 100% 5px no-repeat;}
-.cain-castle .castle-search-result img,.cain-castle .castle-gear-row img{width:26px;height:26px;object-fit:cover;border:0;}
-.cain-castle .castle-search-result small{margin-left:auto;}
-.cain-castle .castle-gear-row{display:grid;grid-template-columns:26px minmax(0,1fr) 110px 48px 36px 64px;align-items:center;gap:8px;min-height:36px;padding:3px 4px;font-variant-numeric:lining-nums;}
-.cain-castle .no-pictures .castle-gear-row{grid-template-columns:minmax(0,1fr) 110px 48px 36px 64px;}
-.cain-castle .no-pictures .castle-gear-row>:first-child{display:none;}
-.cain-castle .castle-gear-row:not(.castle-gear-head):hover{background-image:url('../assets/icons/line-ink-red.svg');}
-.cain-castle .castle-gear-head{min-height:22px;font:15px/1.2 var(--castle-display);letter-spacing:.03em;text-transform:lowercase;color:var(--castle-muted);}
-.cain-castle .castle-gear-row>a{color:var(--castle-ink);overflow-wrap:anywhere;}
-.cain-castle .castle-gear-row>a:hover{color:#d0605a;text-shadow:none;}
-.cain-castle .castle-gear-row>span:nth-child(4),.cain-castle .castle-gear-row>span:nth-child(5){text-align:center;}
 .cain-castle .castle-item-controls{display:flex;gap:4px;justify-content:flex-end;}
 .cain-castle .castle-form .castle-item-controls button:not(.castle-icon){padding:0 4px;font-size:12px;}
 /* Names of what the character carries: blasphemies, agendas, sin marks, bonds, talismans and hooks. */
@@ -411,7 +395,10 @@
 .cain-castle .castle-mark.is-agenda .castle-star{mask-image:url('../assets/icons/type-agenda.svg');}
 .cain-castle .castle-mark.is-sin .castle-star{background:#a873cf;mask-image:url('../assets/icons/type-sin.svg');}
 .cain-castle .castle-mark.is-affliction .castle-star{mask:url('../../../systems/cain/assets/items/affliction.png') center / 145% no-repeat luminance;}
-.cain-castle :is(.castle-row,.castle-band) .castle-mark:is(.is-agenda,.is-sin) .castle-star{width:21px;height:21px;}
+.cain-castle :is(.castle-row,.castle-band) .castle-mark:is(.is-agenda,.is-sin,.is-kit) .castle-star{width:21px;height:21px;}
+.cain-castle .castle-mark.is-kit .castle-star{mask-image:url('../assets/icons/type-kit.svg');}
+.cain-castle .castle-gear .castle-col{width:58px;}
+.cain-castle .castle-row-name .castle-quantity{margin-left:7px;font-weight:normal;color:var(--castle-muted);font-variant-numeric:lining-nums;}
 .cain-castle :is(.castle-row,.castle-band) .castle-mark.is-affliction .castle-star{width:26px;height:26px;}
 .cain-castle :is(.castle-row,.castle-band) .castle-mark.is-unknown .castle-star{width:auto;height:auto;background:none;mask:none;font-style:normal;}
 .cain-castle :is(.castle-row,.castle-band) .castle-mark.is-unknown .castle-star::before{content:'?';}

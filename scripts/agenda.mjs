@@ -1,5 +1,5 @@
 import { confirm, createIn, deleteCopies, entry, holds, ids, isCustom, linkId, openItem, originId, resolve } from "./links.mjs";
-import { ownPicture } from "./item-search.mjs";
+import { ownPicture } from "./symbols.mjs";
 import { describe, plainText } from "./text.mjs";
 
 const NONE = "INVALID";
