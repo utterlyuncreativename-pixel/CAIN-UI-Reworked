@@ -1,4 +1,4 @@
-# CAIN: CASTLE Character Sheet — 0.4.0 (experimental)
+# CAIN: CASTLE Character Sheet — 0.4.1 (experimental)
 
 An optional dark exorcist sheet for the CAIN Foundry system. Based on the public CAIN 1.3.26 source interface. Tested on Foundry 14; Foundry 13 should work but is untested.
 
@@ -78,7 +78,6 @@ Not run inside Foundry. If registration/rendering fails, send the Foundry versio
 
 - **Item lists:** agendas, blasphemies, bonds, sin marks, afflictions, hooks and equipment are now compact lists instead of cards that fold. Hover over a row to read the full text, or click it to open it.
 - **Abilities tab:** Agenda and Blasphemy are merged into one tab, as on the original sheet. Tab order is Overview, Abilities, Sin, Talismans, Equipment, Dossier.
-- **Index tabs:** a torn tab above each group on the Abilities tab says whether it is an agenda, a blasphemy or a bond.
 - **Row menu:** send to chat, edit and remove are in a menu at the end of each row. Right-clicking the row opens it too.
 - **Adding:** one plus button per list opens a window with what your agenda, blasphemies and sin marks still have to offer, a search, and buttons to write your own. It replaces the search boxes.
 - **Symbols:** each type has its own symbol, such as stars for blasphemy powers and a heart for sin. The square in front of a power shows its burst cost, and clicking it uses the power.
@@ -87,6 +86,10 @@ Not run inside Foundry. If registration/rendering fails, send the Foundry versio
 - **Hooks:** written and edited in a small window instead of edit mode, and they can be sent to chat.
 - **Equipment:** clicking an item opens it for reading. Editing is in the row menu.
 - **Psyche bursts:** plus and minus buttons for the number of bursts. "Minor uses" is now "Common uses", with the same list as the original sheet.
-- **Sin marks appearance:** a section at the top of the Sin tab, with a rich text editor in edit mode. Long descriptions scroll, and the (i) explains what sin marks are.
 - **Skill rolls:** Divine Agony shows how much is left, like psyche bursts.
 - Fixed: closing the window for choosing a sin mark after rolling a 6 no longer loses the 6. The next click asks again.
+
+## 0.4.1 changes
+
+- **Sin marks appearance:** now a section at the top of the Sin tab, with a rich text editor in edit mode. Long descriptions scroll, and the (i) explains what sin marks are.
+- **Index tabs:** a torn tab above each group on the Abilities tab says whether it is an agenda, a blasphemy or a bond.
