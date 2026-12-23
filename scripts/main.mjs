@@ -12,6 +12,7 @@ import {restDice,rollRest} from "./rest.mjs";
 import {addTalisman,markTalisman,removeTalisman,renameTalisman,resizeTalisman,syncExecution,talismanContext,ensureExecution} from "./talismans.mjs";
 import {usePsycheBurst} from "./burst-dialog.mjs";
 import {registerItemWindow} from "./item-window.mjs";
+import {editHook,hookToChat,removeHook} from "./hooks.mjs";
 import {ItemLists} from "./item-list.mjs";
 import {abilitiesPicker,afflictionPicker,sinPicker} from "./pickers.mjs";
 const ID = "cain-castle";
@@ -21,10 +22,10 @@ const attachers = [[AGENDA_TYPES,attachAgendaItem],[BLASPHEMY_TYPES,attachBlasph
 const attacherOf = type => attachers.find(([types])=>types.includes(type))?.[1];
 const TEMPLATE = `modules/${ID}/templates/exorcist.hbs`;
 const groups = [
-  {id:"hooks", title:"Hooks", tracker:true, initial:3},
+  {id:"hooks", title:"Hooks", tracker:true},
   {id:"afflictions", title:"Legacy affliction notes", legacy:true},
   {id:"sinMarks", title:"Legacy sin mark notes", legacy:true},
-  {id:"talismans", title:"Legacy talisman notes", tracker:true, initial:4, legacy:true},
+  {id:"talismans", title:"Legacy talisman notes", tracker:true, legacy:true},
   {id:"blasphemies", title:"Legacy blasphemy notes", legacy:true, parentLabel:"Blasphemy", childLabel:"Power"},
   {id:"agendas", title:"Legacy agenda notes", legacy:true, parentLabel:"Agenda", childLabel:"Ability"},
   {id:"equipment", title:"Legacy equipment notes", legacy:true}
@@ -47,7 +48,6 @@ const EYES = 7;
 const eye = (i,on) => ({index:i%EYES,src:`systems/cain/assets/sheet/CAIN-eye-${on?`${i%EYES}-0`:"closed"}.png`});
 const clone = v => foundry.utils.deepClone(v);
 const roman = ["0","I","II","III","IV","V","VI","VII"];
-const newRecord = (g) => ({id:foundry.utils.randomID(),name:"",description:"",...(g.tracker?{max:g.initial,value:0}:{}),...(g.childLabel?{children:[]}: {})});
 function readRecords(actor, group) {const v=actor.getFlag(ID,group);return Array.isArray(v)?clone(v):[];}
 function makeGroup(actor,id) {
   const g=groups.find(x=>x.id===id);
@@ -318,7 +318,10 @@ Hooks.once("init", () => {
         act("[data-item-chat]",async el=>{const item=this.actor.items.get(el.dataset.itemChat);if(item)await toChat(this.actor,chatContent(this.actor,item));});
         act("[data-item-delete]",async el=>{await this.actor.items.get(el.dataset.itemDelete)?.deleteDialog();});
         const mutate=async(el,fn)=>{const group=el.dataset.group;if(!groups.some(g=>g.id===group))return;const list=readRecords(this.actor,group);await fn(list,groups.find(g=>g.id===group));if(el.dataset.recordField && el.dataset.recordField!=="max" || el.dataset.childField){await this.actor.update({[`flags.${ID}.${group}`]:list},{render:false});}else{await this.actor.setFlag(ID,group,list);}};
-        act("[data-record-add]",el=>{this._castleEdit=true;return mutate(el,(list,g)=>list.push(newRecord(g)));});
+        act("[data-hook-add]",()=>editHook(this.actor));
+        act("[data-hook-edit]",el=>editHook(this.actor,el.dataset.hookEdit));
+        act("[data-hook-chat]",el=>hookToChat(this.actor,el.dataset.hookChat));
+        act("[data-hook-remove]",el=>removeHook(this.actor,el.dataset.hookRemove));
         act("[data-record-remove]",el=>mutate(el,list=>{const i=list.findIndex(r=>r.id===el.dataset.recordRemove);if(i>=0)list.splice(i,1);}));
         change("[data-record-field]",el=>mutate(el,list=>{
           const r=list.find(r=>r.id===el.dataset.id);if(!r)return;
@@ -326,7 +329,6 @@ Hooks.once("init", () => {
           else if(["name","description"].includes(el.dataset.recordField))r[el.dataset.recordField]=el.value;
         }));
         act("[data-record-pip]",el=>mutate(el,list=>{const r=list.find(r=>r.id===el.dataset.id);if(!r)return;const n=clamp(el.dataset.recordPip,1,r.max);r.value=r.value===n?n-1:n;}));
-        act("[data-child-add]",el=>{this._castleEdit=true;return mutate(el,list=>{const r=list.find(r=>r.id===el.dataset.childAdd);if(r)(r.children??=[]).push({id:foundry.utils.randomID(),name:"",description:""});});});
         act("[data-child-remove]",el=>mutate(el,list=>{const r=list.find(r=>r.id===el.dataset.parent);if(r)r.children=r.children.filter(c=>c.id!==el.dataset.childRemove);}));
         change("[data-child-field]",el=>mutate(el,list=>{const r=list.find(r=>r.id===el.dataset.parent);const c=r?.children?.find(c=>c.id===el.dataset.id);if(c&&["name","description"].includes(el.dataset.childField))c[el.dataset.childField]=el.value;}));
       }

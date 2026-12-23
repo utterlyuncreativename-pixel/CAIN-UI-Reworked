@@ -47,14 +47,14 @@ export class ItemLists {
     this.#hoverable(root, row => row.querySelector(".castle-card")?.innerHTML);
     root.addEventListener("click", event => {
       const row = event.target.closest("[data-read]");
-      if (row && !event.target.closest("button, input, select, .castle-menu")) this.#open(row.dataset.read);
+      if (row && !event.target.closest("button, input, select, .castle-menu, .castle-pips")) this.#press(row);
     });
     root.addEventListener("keydown", event => {
       if (event.key !== "Enter" || !event.target.matches("[role=button]")) return;
       const row = event.target.closest("[data-read]");
       if (!row) return;
       event.preventDefault();
-      this.#open(row.dataset.read);
+      this.#press(row);
     });
     root.addEventListener("scroll", () => { this.#hideCard(); this.closeMenu(); }, true);
     for (const button of root.querySelectorAll("[data-menu]")) button.addEventListener("click", () => {
@@ -76,6 +76,13 @@ export class ItemLists {
     this.#hideCard();
     this.closeMenu();
     this.closePicker();
+  }
+
+  /** A row opens its item, unless its menu has a button of its own for that. */
+  #press(row) {
+    const own = row.querySelector(".castle-menu [data-default]");
+    if (own) own.click();
+    else this.#open(row.dataset.read);
   }
 
   #open(id) {
