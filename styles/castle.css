@@ -569,6 +569,8 @@ body:has(.cain-castle .editor-menu) #prosemirror-dropdown li:hover{background:#7
 .castle-roll-dialog :is(.castle-extra input,.castle-fields :is(select,input)):focus{background-image:url('../assets/icons/line-ink-red.svg');}
 .castle-roll-dialog .castle-extra input{flex:0 0 64px;width:64px;margin-left:auto;text-align:center;font-variant-numeric:lining-nums;}
 .castle-roll-dialog .castle-fields{display:grid;gap:8px;}
+/* Without a line of text below them, the fields need their own distance to the buttons. */
+.castle-roll-dialog .castle-fields:last-child{margin-bottom:12px;}
 .castle-roll-dialog .castle-fields label{display:grid;grid-template-columns:80px minmax(0,1fr);align-items:center;gap:8px;}
 .castle-roll-dialog .castle-fields label[hidden]{display:none;}
 .castle-roll-dialog .castle-fields label>span:first-child{font:16px/1.2 var(--castle-display);letter-spacing:.03em;text-transform:lowercase;}
