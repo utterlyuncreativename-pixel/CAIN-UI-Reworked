@@ -4,14 +4,14 @@
     {{#if isTask}}<strong>Agenda task</strong>{{else if readOnlyName}}<strong>{{item.name}}</strong>{{else}}<input type="text" name="name" value="{{item.name}}" placeholder="Name" aria-label="Name" {{#unless editable}}disabled{{/unless}}>{{/if}}
   </header>
   {{#if isTask}}<div class="castle-item-options"><label><input type="checkbox" name="system.isBold" {{#if system.isBold}}checked{{/if}} {{#unless editable}}disabled{{/unless}}> Bold task</label></div>{{/if}}
-  {{#if isPower}}
+  {{#if isPower}}{{#if editable}}
   <div class="castle-item-options">
     <label><input type="checkbox" name="system.isPassive" {{#if system.isPassive}}checked{{/if}} {{#unless editable}}disabled{{/unless}}> Passive</label>
     {{#each burst}}<label><input type="checkbox" name="system.{{key}}" {{#if on}}checked{{/if}} {{#unless @root.editable}}disabled{{/unless}}> {{label}}</label>{{/each}}
     <label><input type="checkbox" name="system.isHighBlasphemy" {{#if system.isHighBlasphemy}}checked{{/if}} {{#unless editable}}disabled{{/unless}}> High blasphemy</label>
   </div>
   <label class="castle-item-keywords"><span>Keywords</span><input type="text" name="system.keywords" value="{{keywords}}" placeholder="Separate with commas" {{#unless editable}}disabled{{/unless}}></label>
-  {{/if}}
+  {{else}}{{> castleFacts this}}{{/if}}{{/if}}
   {{#if isGear}}<div class="castle-item-fields">
     <label><span>Type</span><input type="text" name="system.type" value="{{system.type}}" {{#unless editable}}disabled{{/unless}}></label>
     {{#each numbers}}<label><span>{{label}}</span><input type="number" name="system.{{key}}" value="{{value}}" min="{{min}}" step="any" {{#unless @root.editable}}disabled{{/unless}}></label>{{/each}}

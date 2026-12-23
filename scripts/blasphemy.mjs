@@ -34,9 +34,14 @@ export const burstPowers = actor => ownedPowers(actor).map(power => power.item).
 /** The cost a power's labels suggest. Labels can be wrong or missing, so it is only a starting point. */
 export const suggestedCost = ({ system: s }) => ({ bursts: paid(s) ? 1 : 0, listed: labelled(s) });
 
+// CAIN keeps range and duration among the keywords. Whatever these do not know stays with the other keywords.
+const RANGE = /\b(distance|area|range|touch|self|adjacent|melee|extreme)\b|^(short|close|long|far)$/i;
+const DURATION = /\b(instant|permanent|\d*scenes?|rest|missions?|hunt|action)\b/i;
+const columnOf = label => RANGE.test(label) ? "range" : DURATION.test(label) ? "duration" : undefined;
+
 /** A keyword entry often holds several, such as "Transmute, Touch, 1 scene, 1/rest." */
 const keywordFacts = s => (s.keywords ?? []).flatMap(entry => entry.split(","))
-  .map(word => word.trim().replace(/\.$/, "")).filter(Boolean).map(label => ({ label }));
+  .map(word => word.trim().replace(/\.$/, "")).filter(Boolean).map(label => ({ label, column: columnOf(label) }));
 
 /** What a power costs, what kind it is, and its keywords. Costs have a star: "free", "one" or "many". */
 export const powerFacts = ({ system: s }) => [
@@ -50,34 +55,74 @@ export const powerFacts = ({ system: s }) => [
   ...keywordFacts(s)
 ].filter(Boolean);
 
-export async function blasphemyContext(actor, toggled) {
-  const powerEntry = async (id, owned) => {
+/** Facts sorted into the parts of a list row. The mark is the dearest cost: a free mode does not make a power free. */
+function rowParts(item, facts) {
+  const labels = column => facts.filter(fact => !fact.star && fact.column === column).map(fact => fact.label).join(", ");
+  const costs = facts.filter(fact => fact.star);
+  const range = labels("range"), duration = labels("duration"), sub = labels(undefined);
+  return {
+    range, duration, sub,
+    // For narrow windows, which have no columns.
+    more: [sub && (range || duration) ? " " : "", range, duration].filter(Boolean).join(" / "),
+    star: costs.at(-1)?.star ?? (item.system.isPassive ? "passive" : "unknown"),
+    cost: costs.map(fact => fact.label).join(", ")
+  };
+}
+
+export async function blasphemyContext(actor) {
+  const powerEntry = async id => {
     const item = resolve(actor, id);
-    const s = item?.system ?? {};
-    const bond = owned && item && bondOf(actor, item);
+    const row = entry(actor, POWERS, id);
+    if (!item) return row;
+    const bond = bondOf(actor, item);
+    const facts = [...powerFacts(item), ...(bond ? [{ label: `Bond: ${bond.name}` }] : [])];
     return {
-      ...entry(actor, POWERS, id), open: owned && toggled.has(id), passive: !!s.isPassive,
-      usesBurst: !!item && usable(s),
-      facts: item ? [...powerFacts(item), ...(bond ? [{ label: `Bond: ${bond.name}` }] : [])] : [],
+      ...row, ...rowParts(item, facts), facts, passive: item.system.isPassive, usesBurst: usable(item.system),
       description: await describe(actor, item)
     };
   };
   const owned = ownedPowers(actor);
   const list = ids(actor, BLASPHEMIES).map(id => ({ id, item: resolve(actor, id) }));
-  const entries = powers => Promise.all(powers.map(power => powerEntry(power.id, true)));
+  const entries = powers => Promise.all(powers.map(power => powerEntry(power.id)));
 
   const blasphemies = await Promise.all(list.map(async ({ id, item }) => {
     const mine = await entries(owned.filter(power => item && power.item && belongsTo(item, power.item)));
-    const available = catalogue(item).filter(power => resolve(actor, power) && !holds(actor, POWERS, power));
     return {
       ...entry(actor, BLASPHEMIES, id), img: item?.img,
-      powers: [...mine.filter(power => power.passive), ...mine.filter(power => !power.passive)],
-      available: await Promise.all(available.map(power => powerEntry(power, false))),
-      availableOpen: toggled.has(`available-${id}`)
+      powers: [...mine.filter(power => power.passive), ...mine.filter(power => !power.passive)]
     };
   }));
   const other = owned.filter(power => !power.item || !list.some(({ item }) => item && belongsTo(item, power.item)));
   return { list: blasphemies, other: await entries(other) };
+}
+
+/** What the "+" on the Blasphemy tab offers. */
+export function blasphemyPicker(actor, add) {
+  const held = item => item.type === "bond" ? (actor.system.bonds ?? []).some(({ bondId }) => bondId === item.id)
+    : holds(actor, item.type === "blasphemy" ? BLASPHEMIES : POWERS, item.id);
+  const others = type => game.items.filter(item => item.type === type && !held(item)).sort((a, b) => a.name.localeCompare(b.name));
+  return {
+    placeholder: "Search all blasphemies, bonds and powers",
+    types: { blasphemy: "Blasphemies", bond: "Bonds", blasphemyPower: "Powers" },
+    held, add,
+    groups: () => [
+      ...ids(actor, BLASPHEMIES).map(id => resolve(actor, id)).filter(Boolean).map(blasphemy => ({
+        title: `More from ${blasphemy.name}`,
+        items: catalogue(blasphemy).map(id => game.items.get(id)).filter(power => power && !held(power))
+      })),
+      { title: "Bonds", items: others("bond") },
+      { title: "Blasphemies", items: others("blasphemy") }
+    ],
+    row: item => {
+      if (item.type !== "blasphemyPower") return { sub: "", facts: [] };
+      const facts = powerFacts(item), { star, sub, range, duration } = rowParts(item, facts);
+      return { star, facts, sub: [sub, range, duration].filter(Boolean).join(" / ") };
+    },
+    write: [
+      { label: "Power", create: () => createBlasphemyItem(actor, "blasphemyPower") },
+      { label: "Blasphemy", create: () => createBlasphemyItem(actor, "blasphemy") }
+    ]
+  };
 }
 
 const names = actor => ids(actor, BLASPHEMIES).map(id => resolve(actor, id)?.name).filter(Boolean).join(", ");

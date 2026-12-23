@@ -1,7 +1,7 @@
 import { belongsTo, powerFacts } from "./blasphemy.mjs";
 import { RICH_TYPES, SHEET_ID, isCustom, originId } from "./links.mjs";
 import { isAbilityOf } from "./sin.mjs";
-import { TEXT_FIELD, describe, editorHtml, toHtml, toStored } from "./text.mjs";
+import { TEXT_FIELD, describe, editorHtml, plain, toStored } from "./text.mjs";
 
 const MODULE = "cain-castle";
 // Key, label and smallest allowed value.
@@ -9,11 +9,7 @@ const GEAR_NUMBERS = [["quantity", "Quantity", 1], ["scripValue", "Scrip", 0], [
 const BURST = [["psycheBurstNoCost", "Free mode"], ["psycheBurstCost", "1 burst"], ["psycheBurstMultCost", "Multiple bursts"]];
 
 /** "Pet a dog" from the stored text of a task, for places that only show an item's name. */
-function plainName(text) {
-  const element = document.createElement("div");
-  element.innerHTML = toHtml(text).replace(/<(br|\/p|\/li)>/g, " $&");
-  return element.textContent.replace(/\s+/g, " ").trim().slice(0, 100) || "New task";
-}
+const plainName = text => plain(text).slice(0, 100) || "New task";
 
 /**
  * Everything an agenda, blasphemy, sin mark or bond offers, as the vanilla windows list it.
@@ -94,6 +90,7 @@ export function registerItemWindow() {
         showSave: this.isEditable && this.item.type in TEXT_FIELD,
         isTask: this.item.type === "agendaTask", isGear: this.item.type === "item",
         numbers: GEAR_NUMBERS.map(([key, label, min]) => ({ key, label, min, value: system[key] })), target: this.castleTarget,
+        facts: isPower ? powerFacts(this.item) : [],
         burst: isPower ? BURST.map(([key, label]) => ({ key, label, on: system[key] })) : [],
         keywords: isPower ? system.keywords.join(", ") : "",
         description: await describe(this.castleActor, this.item)

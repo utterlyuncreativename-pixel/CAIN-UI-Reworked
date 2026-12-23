@@ -14,8 +14,8 @@
 .cain-castle .castle-form textarea:focus{outline:0;box-shadow:none;border-image-source:url('../assets/icons/button-ink-red.svg');}
 .cain-castle .castle-form ::placeholder{color:#857b6c;opacity:1;}
 /* Buttons with text have a broken ink frame. */
-.cain-castle .castle-form :is(.castle-psyche-actions button:not(.castle-paper),.castle-item-controls button:not(.castle-icon),.castle-secondary,.castle-save,[data-bond-active]){border:5px solid transparent;border-image:url('../assets/icons/button-ink.svg') 5 stretch;border-radius:0;padding:1px 5px;}
-.cain-castle .castle-form :is(.castle-psyche-actions button:not(.castle-paper),.castle-item-controls button:not(.castle-icon),.castle-secondary,.castle-save,[data-bond-active]):not(:disabled):is(:hover,:focus-visible){border-image-source:url('../assets/icons/button-ink-red.svg');}
+.cain-castle .castle-form :is(.castle-psyche-actions button:not(.castle-paper),.castle-item-controls button:not(.castle-icon),.castle-secondary,.castle-save){border:5px solid transparent;border-image:url('../assets/icons/button-ink.svg') 5 stretch;border-radius:0;padding:1px 5px;}
+.cain-castle .castle-form :is(.castle-psyche-actions button:not(.castle-paper),.castle-item-controls button:not(.castle-icon),.castle-secondary,.castle-save):not(:disabled):is(:hover,:focus-visible){border-image-source:url('../assets/icons/button-ink-red.svg');}
 /* Buttons with only an icon are bare, and get scratched when pointed at. */
 .cain-castle .castle-form button.castle-icon,.cain-castle .castle-form button.castle-icon:not(:disabled):hover{position:relative;flex:none;border:0;border-radius:0;background:none;padding:6px 5px;line-height:1;color:#c9bda8;}
 .cain-castle .castle-form button.castle-icon:not(:disabled):is(:hover,:focus-visible){color:#d0605a;outline:0;}
@@ -181,12 +181,12 @@
 .cain-castle .castle-body{flex:1;min-height:0;overflow:auto;}
 /* Scrollbar: a rough stroke. Browsers without these selectors keep Foundry's thin bar. */
 @supports selector(::-webkit-scrollbar){
-.cain-castle :is(.castle-body,.castle-rail,.castle-search-results,.castle-form){scrollbar-width:auto;scrollbar-color:auto;}
-.cain-castle :is(.castle-body,.castle-rail,.castle-search-results,.castle-form)::-webkit-scrollbar{width:9px;height:9px;background:none;}
-.cain-castle :is(.castle-body,.castle-rail,.castle-search-results,.castle-form)::-webkit-scrollbar-button{display:none;}
-.cain-castle :is(.castle-body,.castle-rail,.castle-search-results,.castle-form)::-webkit-scrollbar-track{background:none;border:0;}
-.cain-castle :is(.castle-body,.castle-rail,.castle-search-results,.castle-form)::-webkit-scrollbar-thumb{border:0;border-radius:0;background:url('../assets/icons/scroll-ink.svg') center / 100% 100% no-repeat;}
-.cain-castle :is(.castle-body,.castle-rail,.castle-search-results,.castle-form)::-webkit-scrollbar-thumb:hover{background-image:url('../assets/icons/scroll-ink-hover.svg');}
+.cain-castle :is(.castle-body,.castle-rail,.castle-search-results,.castle-picker-list,.castle-form){scrollbar-width:auto;scrollbar-color:auto;}
+.cain-castle :is(.castle-body,.castle-rail,.castle-search-results,.castle-picker-list,.castle-form)::-webkit-scrollbar{width:9px;height:9px;background:none;}
+.cain-castle :is(.castle-body,.castle-rail,.castle-search-results,.castle-picker-list,.castle-form)::-webkit-scrollbar-button{display:none;}
+.cain-castle :is(.castle-body,.castle-rail,.castle-search-results,.castle-picker-list,.castle-form)::-webkit-scrollbar-track{background:none;border:0;}
+.cain-castle :is(.castle-body,.castle-rail,.castle-search-results,.castle-picker-list,.castle-form)::-webkit-scrollbar-thumb{border:0;border-radius:0;background:url('../assets/icons/scroll-ink.svg') center / 100% 100% no-repeat;}
+.cain-castle :is(.castle-body,.castle-rail,.castle-search-results,.castle-picker-list,.castle-form)::-webkit-scrollbar-thumb:hover{background-image:url('../assets/icons/scroll-ink-hover.svg');}
 }
 .cain-castle .castle-body .tab{display:none;}.cain-castle .castle-body .tab.active{display:block;}
 .cain-castle .castle-grid{display:grid;grid-template-columns:minmax(250px,1.06fr) minmax(240px,1fr);gap:12px;align-items:start;}
@@ -357,8 +357,6 @@
 .cain-castle .castle-psyche-actions{display:flex;gap:8px;margin-bottom:8px;}
 .cain-castle .castle-psyche-actions button{flex:1;}
 .cain-castle .castle-blasphemy .castle-agenda-name{margin-bottom:6px;}
-.cain-castle .castle-form button.castle-use{margin-left:auto;color:#d0605a;}
-.cain-castle .castle-use + .castle-item-controls{margin-left:0;}
 .cain-castle .castle-available{margin-top:6px;}
 .cain-castle .castle-available>.castle-entry{margin-left:14px;}
 .cain-castle .castle-task-text,.cain-castle .castle-entry-text{overflow-wrap:anywhere;}
@@ -381,15 +379,71 @@
 .cain-castle .castle-mark-look>span{font:15px/1.2 var(--castle-display);letter-spacing:.03em;text-transform:lowercase;color:var(--castle-muted);}
 .cain-castle .castle-form .castle-clear{display:block;margin:10px 0 0 auto;}
 .cain-castle .castle-form .castle-item-controls button:disabled{opacity:.45;}
+/* Item lists: a band for each source, one row per item. The mark shows the burst cost and uses the item. */
+.cain-castle .castle-list-top{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.cain-castle .castle-list-top .castle-psyche-actions{flex:1;margin:0;}
+.cain-castle .castle-form .castle-list-top .castle-icon i{width:21px;height:21px;}
+.cain-castle .castle-list{margin-bottom:14px;}
+.cain-castle .castle-band{position:relative;isolation:isolate;display:flex;align-items:center;gap:10px;min-height:38px;padding:2px 6px 2px 8px;margin-bottom:2px;border:0;}
+.cain-castle .castle-band::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#5a1f1f,#351a1a 70%,#2a1919);clip-path:polygon(0 8%,9% 3%,22% 9%,41% 2%,63% 7%,80% 1%,100% 6%,99.4% 48%,100% 93%,84% 98%,66% 92%,47% 99%,28% 93%,11% 98%,.4% 92%,.8% 50%);}
+.cain-castle .castle-list:nth-of-type(even)>.castle-band::before{scale:1 -1;}
+.cain-castle .castle-list.is-active>.castle-band::before{background:linear-gradient(90deg,#8a2a2a,#4a1c1c 70%,#351a1a);}
+.cain-castle .castle-band img{flex:none;width:30px;height:30px;object-fit:contain;border:0;}
+.cain-castle .castle-band strong{flex:0 1 auto;min-width:0;font:20px/1.15 var(--castle-display);letter-spacing:.03em;text-transform:lowercase;}
+.cain-castle .castle-band small{color:#d9c3b4;font-size:12.5px;font-variant-numeric:lining-nums;}
+.cain-castle .castle-band [data-menu]{margin-left:auto;}
+.cain-castle .castle-band .castle-bond-level{margin-left:auto;}
+.cain-castle .castle-band :is(.castle-bond-level,.castle-col)~[data-menu]{margin-left:0;}
+.cain-castle .castle-col{flex:none;width:112px;text-align:center;font-size:13px;color:#d3c8b5;font-variant-numeric:lining-nums;}
+.cain-castle .castle-band .castle-col{font-size:12.5px;color:#cbb6a4;}
+.cain-castle .castle-band strong+.castle-col{margin-left:auto;}
+.cain-castle .castle-band-gap{flex:none;width:28px;}
+.cain-castle .castle-row{display:flex;align-items:center;gap:10px;min-height:44px;padding:3px 6px 5px 8px;background:url('../assets/icons/line-dim.svg') 0 100% / 100% 5px no-repeat;}
+.cain-castle .castle-row:nth-child(even){background-position-x:70%;background-size:140% 5px;}
+.cain-castle .castle-row:last-child{background-image:none;}
+.cain-castle [data-read]{cursor:pointer;}
+.cain-castle .castle-row-name{flex:1;min-width:0;line-height:1.25;}
+.cain-castle .castle-row-name>:is(a,span){font-weight:bold;overflow-wrap:anywhere;}
+.cain-castle .castle-row-name small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;color:var(--castle-muted);font-variant-numeric:lining-nums;}
+.cain-castle .castle-row-name .castle-personal{margin-left:6px;}
+.cain-castle .castle-narrow{display:none;}
+.cain-castle [data-read] a[role=button]{color:var(--castle-ink);text-shadow:none;}
+.cain-castle [data-read]:hover a[role=button],.cain-castle [data-read] a[role=button]:focus-visible{color:#e0736b;text-shadow:none;outline:0;}
+.cain-castle .castle-row>img{flex:none;width:32px;height:32px;object-fit:contain;border:0;}
+.cain-castle .castle-row .castle-mark,.cain-castle .castle-row .castle-mark:not(:disabled):hover{position:relative;isolation:isolate;flex:none;display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:0;background:none;color:#d4c5ae;font:bold 15px/1 Georgia,'Times New Roman',serif;font-variant-numeric:lining-nums;}
+.cain-castle .castle-row .castle-mark::before{content:'';position:absolute;inset:0;z-index:-1;border:5px solid transparent;border-image:url('../assets/icons/button-ink.svg') 5 stretch;background:#1d1e1f;}
+.cain-castle .castle-row .castle-mark:is(.is-one,.is-many){color:#f3e4cf;}
+.cain-castle .castle-row .castle-mark:is(.is-one,.is-many)::before{background:#782424;border-image-source:url('../assets/icons/button-ink-red.svg');}
+.cain-castle .castle-row button.castle-mark:is(:hover,:focus-visible){outline:0;}
+.cain-castle .castle-row button.castle-mark:is(:hover,:focus-visible)::before{background:#a43535;border-image-source:url('../assets/icons/button-ink-red.svg');}
+.cain-castle .castle-row .castle-mark .castle-star{width:18px;height:18px;}
+.cain-castle .castle-row .castle-mark.is-many .castle-star{width:23px;}
+.cain-castle .castle-row .castle-mark.is-passive .castle-star{width:9px;height:9px;rotate:45deg;background:#8a7d6b;mask:none;}
+.cain-castle .castle-row .castle-mark.is-unknown .castle-star{width:auto;height:auto;background:none;mask:none;font-style:normal;}
+.cain-castle .castle-row .castle-mark.is-unknown .castle-star::before{content:'?';}
+.cain-castle .castle-form button.castle-icon .castle-dots{width:15px;height:15px;background:radial-gradient(circle at 48% 15%,currentColor 0 1.7px,transparent 2.1px),radial-gradient(circle at 54% 50%,currentColor 0 1.9px,transparent 2.3px),radial-gradient(circle at 46% 86%,currentColor 0 1.7px,transparent 2.1px);}
+/* The hover card, the menu and the picker sit on the page, outside the sheet. */
+.castle-popup{position:fixed;left:0;top:0;border:6px solid transparent;border-image:url('../assets/icons/button-ink.svg') 5 stretch;background:#202122;box-shadow:0 8px 28px #000c;}
+.castle-popup .castle-form{display:block;height:auto;overflow:visible;padding:0;background:none;}
+.castle-popup-card{width:400px;max-height:calc(100vh - 16px);overflow:hidden;padding:8px 12px;pointer-events:none;}
+.castle-popup-card .castle-form>strong{display:block;margin-bottom:6px;font:19px/1.2 var(--castle-display);letter-spacing:.03em;text-transform:lowercase;}
+.castle-popup-card p{margin:0 0 .5em;}
+.castle-popup-menu{min-width:180px;padding:2px;}
+.cain-castle.castle-popup-menu .castle-form button,.cain-castle.castle-popup-menu .castle-form button:not(:disabled):hover{display:flex;align-items:center;justify-content:flex-start;gap:9px;width:100%;border:0;background:none;text-align:left;padding:5px 8px;}
+.cain-castle.castle-popup-menu .castle-form button:not(:disabled):is(:hover,:focus-visible){color:#d0605a;outline:0;}
+.castle-popup-picker{width:560px;max-width:calc(100vw - 16px);padding:6px 12px 10px;}
+.castle-popup-picker .castle-picker-list{height:min(480px,60vh);margin:6px 0 10px;overflow:auto;}
+.castle-popup-picker h3{margin:10px 0 2px;border:0;font:16px/1.2 var(--castle-display);letter-spacing:.03em;text-transform:lowercase;color:var(--castle-muted);}
+.castle-popup-picker h3:first-child{margin-top:2px;}
+.castle-popup-picker .castle-picker-foot{display:flex;align-items:center;gap:8px;color:var(--castle-muted);}
+.cain-castle.castle-popup-picker .castle-form button:disabled{opacity:.5;}
 /* Bonds. Strictures only apply while bonding, so they are dimmed otherwise. */
-.cain-castle .castle-bond.is-active::after{border-image-source:url('../assets/icons/panel-ink-red.svg');}
-.cain-castle .castle-form .castle-bond.is-active [data-bond-active]{background:#782424;border-image-source:url('../assets/icons/button-ink-red.svg');}
 .cain-castle .castle-bond-level{flex:none;display:flex;align-items:center;gap:8px;white-space:nowrap;}
 .cain-castle .castle-bond-level .castle-pips{margin:0;flex-wrap:nowrap;}
-.cain-castle .castle-strictures{margin-bottom:8px;padding:6px 10px;border-left:3px solid #514a40;opacity:.65;}
-.cain-castle .castle-bond.is-active .castle-strictures{border-color:#a43535;opacity:1;}
-.cain-castle .castle-strictures h3{margin:0 0 3px;}
-.cain-castle .castle-strictures ul{margin:0;padding-left:18px;}
+.cain-castle .castle-strictures{display:flex;align-items:center;gap:14px;padding:6px 8px 6px 12px;}
+.cain-castle .castle-strictures ul{flex:1;margin:0;padding-left:16px;opacity:.65;}
+.cain-castle .castle-list.is-active .castle-strictures ul{opacity:1;}
+.cain-castle .castle-strictures .castle-psyche-actions{flex:none;flex-direction:column;gap:4px;width:200px;margin:0;}
 /* Window for editing a power, ability or task. */
 .cain-castle .castle-item-head{display:flex;align-items:center;gap:10px;font-size:18px;}
 .cain-castle .castle-item-head img{flex:0 0 48px;width:48px;height:48px;object-fit:contain;border:1px solid #514a40;background:#242526;}
@@ -460,6 +514,7 @@ body:has(.cain-castle .editor-menu) #prosemirror-dropdown li:hover{background:#7
 /* Smaller tabs keep all seven on one row in a narrow window. */
 @container (max-width:600px){.cain-castle .castle-tabs .item{flex:1 0 auto;padding-inline:2px;font-size:16px;letter-spacing:0;}}
 @container (max-width:500px){.cain-castle .castle-tabs .item{padding-inline:1px;font-size:13px;}}
+@container (max-width:540px){.cain-castle .castle-list .castle-col{display:none;}.cain-castle .castle-list .castle-band .castle-col~[data-menu]{margin-left:auto;}.cain-castle .castle-narrow{display:inline;}.cain-castle .castle-strictures{flex-wrap:wrap;}}
 @container (max-width:540px){.cain-castle .castle-grid{grid-template-columns:minmax(0,1fr);}}
 
 /* Explicit native control palette: Chromium/Electron may otherwise inherit a light menu. */

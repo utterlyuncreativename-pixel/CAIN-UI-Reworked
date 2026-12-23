@@ -43,39 +43,29 @@
         {{#if afflictionNotes.records.length}}{{> castleRecordGroup afflictionNotes}}{{/if}}
       </div>
       <div class="tab" data-group="primary" data-tab="blasphemy">
-        {{#if (or editable (not blasphemy.list.length))}}<div class="castle-panel"><h2>Blasphemies {{#if editable}}<button type="button" class="castle-icon castle-add" data-create="blasphemy" data-tooltip="Write a new blasphemy" aria-label="Write a new blasphemy"><i class="fas fa-plus"></i></button>{{/if}}</h2>
-          {{#if editable}}<div class="castle-psyche-actions"><button type="button" data-roll-skill="psyche"><i class="fas fa-dice"></i> Roll Psyche ({{psyche}}D)</button><button type="button" data-use-burst><i class="fas fa-bolt"></i> Use psyche burst ({{bursts}} left)</button></div>
-          {{> castleItemSearch type="blasphemy" placeholder="Search world blasphemies, or drag one onto the sheet"}}{{/if}}
-          {{#unless blasphemy.list.length}}<p class="castle-empty">No blasphemy yet.</p>{{/unless}}
-        </div>{{/if}}
-        {{#each blasphemy.list}}<div class="castle-panel castle-blasphemy">
-          <div class="castle-agenda-name">{{#if img}}<img src="{{img}}" alt="">{{/if}}<strong>{{name}}</strong>{{#if @root.editable}}<span class="castle-item-controls"><button type="button" class="castle-icon" data-create="blasphemyPower" data-parent="{{id}}" data-tooltip="Write a new power" aria-label="Write a new power for {{name}}"><i class="fas fa-plus"></i></button>{{#unless missing}}{{#if personal}}<button type="button" class="castle-icon" data-link-edit data-field="{{field}}" data-link="{{id}}" data-tooltip="Details, name and image" aria-label="Open {{name}}"><i class="fas fa-pen"></i></button>{{else}}<button type="button" class="castle-icon" data-link-details="{{id}}" data-tooltip="Details" aria-label="Details of {{name}}"><i class="fas fa-magnifying-glass"></i></button>{{/if}}{{/unless}}<button type="button" class="castle-icon" data-blasphemy-remove="{{id}}" data-tooltip="Remove" aria-label="Remove {{name}}"><i class="fas fa-trash"></i></button></span>{{/if}}</div>
-          {{#each powers}}{{> castlePower this}}{{else}}<p class="castle-empty">No powers yet.</p>{{/each}}
-          {{#if @root.editable}}{{#if available.length}}<details class="castle-entry castle-available" data-entry="available-{{id}}" data-start="closed" {{#if availableOpen}}open{{/if}}><summary><span>Add powers ({{available.length}} available)</span></summary>
-            {{#each available}}<details class="castle-entry is-available"><summary><span>{{name}}</span><span class="castle-item-controls"><button type="button" data-add="{{id}}" aria-label="Add {{name}}">Add</button></span></summary><div class="castle-entry-text">{{> castleFacts this}}<div>{{{description}}}</div></div></details>{{/each}}
-          </details>{{/if}}{{/if}}
-        </div>{{/each}}
-        <div class="castle-panel"><h2>Bonds</h2>
-          {{#unless bonds.list.length}}<p class="castle-empty">No bonds yet.</p>{{/unless}}
-          {{#if editable}}{{#if bonds.addable.length}}<details class="castle-entry castle-available" data-entry="available-bonds" data-start="closed" {{#if bonds.addableOpen}}open{{/if}}><summary><span>Add a bond ({{bonds.addable.length}} available)</span></summary>
-            {{#each bonds.addable}}<div class="castle-task"><span>{{name}}</span><span class="castle-item-controls"><button type="button" class="castle-icon" data-link-details="{{id}}" data-tooltip="Details" aria-label="Details of {{name}}"><i class="fas fa-magnifying-glass"></i></button><button type="button" data-add="{{id}}" aria-label="Add {{name}}">Add</button></span></div>{{/each}}
-          </details>{{/if}}{{/if}}
-        </div>
-        {{#each bonds.list}}<div class="castle-panel castle-blasphemy castle-bond {{#if active}}is-active{{/if}}">
-          <div class="castle-agenda-name">{{#if img}}<img src="{{img}}" alt="">{{/if}}<strong>{{name}}{{#if virtue}} <small>{{virtue}}</small>{{/if}}</strong>
-            <span class="castle-bond-level"><small>Level {{level}}</small><span class="castle-pips dot">{{#each pips}}<button type="button" class="castle-pip {{#if on}}is-on{{/if}}" data-bond="{{../id}}" data-bond-pip="{{n}}" aria-label="{{../name}} level {{n}}" {{#unless @root.editMode}}disabled{{/unless}}></button>{{/each}}</span></span>
-            {{#if @root.editable}}<span class="castle-item-controls">{{#unless missing}}<button type="button" data-bond-active="{{id}}" data-tooltip="{{#if active}}Stop bonding{{else}}Bond with this virtue for the mission{{/if}}">{{#if active}}Bonding{{else}}Bond{{/if}}</button><button type="button" class="castle-icon" data-link-details="{{id}}" data-tooltip="Details" aria-label="Details of {{name}}"><i class="fas fa-magnifying-glass"></i></button>{{/unless}}<button type="button" class="castle-icon" data-bond-remove="{{id}}" data-tooltip="Remove" aria-label="Remove {{name}}"><i class="fas fa-trash"></i></button></span>{{/if}}</div>
-          {{#if strictures.length}}<div class="castle-strictures"><h3>Strictures</h3><ul>{{#each strictures}}<li>{{this}}</li>{{/each}}</ul></div>{{/if}}
-          {{#if active}}{{#if @root.editable}}<div class="castle-psyche-actions"><button type="button" data-bond-break data-tooltip="Ignore a stricture for one action roll"><i class="fas fa-link-slash"></i> Ignore stricture (1d3 stress)</button><button type="button" data-bond-survived="{{id}}" data-tooltip="{{#if isMax}}Already at the highest level{{else}}Raises the bond by one level and ends the bonding{{/if}}" {{#if isMax}}disabled{{/if}}><i class="fas fa-flag-checkered"></i> Mission survived</button></div>{{/if}}{{/if}}
-          {{#each unlocked}}<details class="castle-entry" data-entry="{{id}}" data-start="open" {{#if open}}open{{/if}}><summary><span>{{name}}</span>{{#if @root.editable}}{{#if cost}}<button type="button" class="castle-icon castle-use" data-bond-use="{{id}}" data-tooltip="Spend the bursts and use" aria-label="Use {{name}}"><i class="fas fa-bolt"></i></button>{{/if}}<span class="castle-item-controls"><button type="button" class="castle-icon" data-bond-chat="{{id}}" data-tooltip="Send to chat" aria-label="Send {{name}} to chat"><i class="fas fa-comment"></i></button></span>{{/if}}</summary><div class="castle-entry-text">{{> castleFacts this}}{{{description}}}</div></details>{{/each}}
-          {{#if locked.length}}<details class="castle-entry castle-available" data-entry="locked-{{id}}" data-start="closed" {{#if lockedOpen}}open{{/if}}><summary><span>Locked ({{locked.length}})</span></summary>
-            {{#each locked}}<details class="castle-entry is-available"><summary><span>{{name}}</span><em class="castle-level">Level {{level}}</em></summary><div class="castle-entry-text">{{> castleFacts this}}{{{description}}}</div></details>{{/each}}
-          </details>{{/if}}
-        </div>{{/each}}
-        <div class="castle-panel"><h2>Other powers {{#if editable}}<button type="button" class="castle-icon castle-add" data-create="blasphemyPower" data-tooltip="Write a new power" aria-label="Write a new power"><i class="fas fa-plus"></i></button>{{/if}}</h2>
-          {{#each blasphemy.other}}{{> castlePower this}}{{else}}<p class="castle-empty">No powers outside your blasphemies.</p>{{/each}}
-          {{#if editable}}{{> castleItemSearch type="blasphemyPower" placeholder="Search all powers"}}{{/if}}
-        </div>
+        {{#if editable}}<div class="castle-list-top"><div class="castle-psyche-actions"><button type="button" data-roll-skill="psyche"><i class="fas fa-dice"></i> Roll Psyche ({{psyche}}D)</button><button type="button" data-use-burst><i class="fas fa-bolt"></i> Use psyche burst ({{bursts}} left)</button></div><button type="button" class="castle-icon" data-picker="blasphemy" data-tooltip="Add a blasphemy, bond or power" aria-label="Add a blasphemy, bond or power"><i class="fas fa-plus"></i></button></div>{{/if}}
+        {{#unless blasphemy.list.length}}<p class="castle-empty">No blasphemy yet.{{#if editable}} Add one with the plus, or drag it onto the sheet.{{/if}}</p>{{/unless}}
+        {{#each blasphemy.list}}<section class="castle-list">
+          <header class="castle-band" data-menu-host {{#unless missing}}data-read="{{id}}"{{/unless}}>{{#if img}}<img src="{{img}}" alt="">{{/if}}<strong>{{#if missing}}{{name}}{{else}}<a role="button" tabindex="0">{{name}}</a>{{/if}}</strong><span class="castle-col">Range</span><span class="castle-col">Duration</span>
+            {{#if @root.editable}}{{> castleMenuButton this}}<div class="castle-menu" hidden><button type="button" data-create="blasphemyPower" data-parent="{{id}}"><i class="fas fa-plus"></i>Write a new power</button>{{#if personal}}<button type="button" data-link-edit data-field="{{field}}" data-link="{{id}}"><i class="fas fa-pen"></i>Edit name and image</button>{{/if}}<button type="button" data-blasphemy-remove="{{id}}"><i class="fas fa-trash"></i>Remove</button></div>{{/if}}</header>
+          {{#each powers}}{{> castlePowerRow this}}{{else}}<p class="castle-empty">No powers yet.</p>{{/each}}
+        </section>{{/each}}
+        {{#each bonds.list}}<section class="castle-list {{#if active}}is-active{{/if}}">
+          <header class="castle-band" data-menu-host {{#unless missing}}data-read="{{id}}"{{/unless}}>{{#if img}}<img src="{{img}}" alt="">{{/if}}<strong>{{#if missing}}{{name}}{{else}}<a role="button" tabindex="0">{{name}}</a>{{/if}}</strong><small>{{#if virtue}}{{virtue}}, {{/if}}level {{level}}{{#if active}}, bonding{{/if}}</small>
+            {{#if @root.editMode}}<span class="castle-bond-level"><span class="castle-pips dot">{{#each pips}}<button type="button" class="castle-pip {{#if on}}is-on{{/if}}" data-bond="{{../id}}" data-bond-pip="{{n}}" aria-label="{{../name}} level {{n}}"></button>{{/each}}</span></span>{{/if}}
+            {{#if @root.editable}}{{> castleMenuButton this}}<div class="castle-menu" hidden>{{#unless missing}}<button type="button" data-bond-active="{{id}}"><i class="fas {{#if active}}fa-link-slash{{else}}fa-check{{/if}}"></i>{{#if active}}Stop bonding{{else}}Bond for this mission{{/if}}</button>{{/unless}}<button type="button" data-bond-remove="{{id}}"><i class="fas fa-trash"></i>Remove</button></div>{{/if}}</header>
+          {{#if strictures.length}}<div class="castle-strictures"><ul>{{#each strictures}}<li>{{this}}</li>{{/each}}</ul>
+            {{#if @root.editable}}<div class="castle-psyche-actions">{{#if active}}<button type="button" data-bond-break data-tooltip="Ignore a stricture for one action roll"><i class="fas fa-link-slash"></i> Ignore (1d3 stress)</button><button type="button" data-bond-survived="{{id}}" data-tooltip="{{#if isMax}}Already at the highest level{{else}}Raises the bond by one level and ends the bonding{{/if}}" {{#if isMax}}disabled{{/if}}><i class="fas fa-flag-checkered"></i> Mission survived</button>{{else}}<button type="button" data-bond-active="{{id}}" data-tooltip="Strictures only apply while bonding">Bond for this mission</button>{{/if}}</div>{{/if}}</div>{{/if}}
+          {{#each unlocked}}<div class="castle-row" data-menu-host data-read="{{id}}">
+            {{#if cost}}{{#if @root.editable}}<button type="button" class="castle-mark is-many" data-bond-use="{{id}}" data-tooltip="Use: {{cost}}" aria-label="Use {{name}}"><i class="castle-star"></i></button>{{else}}<span class="castle-mark is-many"><i class="castle-star"></i></span>{{/if}}{{else}}<span class="castle-mark">{{level}}</span>{{/if}}
+            <div class="castle-row-name"><a role="button" tabindex="0">{{name}}</a><small>{{#if cost}}Level {{level}}, {{cost}}{{else}}{{summary}}{{/if}}</small></div>
+            {{#if @root.editable}}{{> castleMenuButton this}}<div class="castle-menu" hidden><button type="button" data-bond-chat="{{id}}"><i class="fas fa-comment"></i>Send to chat</button></div>{{/if}}
+            {{> castleCard this}}</div>{{/each}}
+        </section>{{/each}}
+        {{#if blasphemy.other.length}}<section class="castle-list">
+          <header class="castle-band"><strong>Other powers</strong><span class="castle-col">Range</span><span class="castle-col">Duration</span>{{#if editable}}<span class="castle-band-gap"></span>{{/if}}</header>
+          {{#each blasphemy.other}}{{> castlePowerRow this}}{{/each}}
+        </section>{{/if}}
         {{#if blasphemies.records.length}}{{> castleRecordGroup blasphemies}}{{/if}}
       </div>
       <div class="tab" data-group="primary" data-tab="sin">
@@ -160,8 +150,20 @@
 {{#*inline "castleFacts"}}
 {{#if facts.length}}<div class="castle-facts">{{#each facts}}<span class="{{#if star}}is-{{star}}{{/if}}">{{#if star}}<i class="castle-star"></i>{{/if}}{{label}}</span>{{/each}}</div>{{/if}}
 {{/inline}}
-{{#*inline "castlePower"}}
-<details class="castle-entry" data-entry="{{id}}" data-start="closed" {{#if open}}open{{/if}}><summary><span>{{name}}</span>{{#if @root.editable}}{{#if usesBurst}}<button type="button" class="castle-icon castle-use" data-use-burst="{{id}}" data-tooltip="Use with a psyche burst" aria-label="Use {{name}}"><i class="fas fa-bolt"></i></button>{{/if}}{{/if}}{{> castleLinkControls this}}</summary><div class="castle-entry-text">{{> castleFacts this}}<div>{{{description}}}</div></div></details>
+{{#*inline "castleMenuButton"}}
+<button type="button" class="castle-icon" data-menu aria-label="More for {{name}}" aria-haspopup="true"><i class="castle-dots"></i></button>
+{{/inline}}
+{{#*inline "castleCard"}}
+<div class="castle-card" hidden><strong>{{name}}</strong>{{> castleFacts this}}<div>{{{description}}}</div></div>
+{{/inline}}
+{{#*inline "castlePowerRow"}}
+<div class="castle-row" data-menu-host {{#unless missing}}data-read="{{id}}"{{/unless}}>
+  {{#if missing}}<span class="castle-mark"></span>{{else if usesBurst}}{{#if @root.editable}}<button type="button" class="castle-mark is-{{star}}" data-use-burst="{{id}}" data-tooltip="Use{{#if cost}}: {{cost}}{{/if}}" aria-label="Use {{name}}"><i class="castle-star"></i></button>{{else}}<span class="castle-mark is-{{star}}"><i class="castle-star"></i></span>{{/if}}{{else}}<span class="castle-mark is-passive"><i class="castle-star"></i></span>{{/if}}
+  <div class="castle-row-name">{{#if missing}}<span>{{name}}</span>{{else}}<a role="button" tabindex="0">{{name}}</a>{{/if}}{{#if personal}}<i class="fas fa-user-pen castle-personal" data-tooltip="This character's own version"></i>{{/if}}<small>{{sub}}<span class="castle-narrow">{{more}}</span></small></div>
+  {{#unless missing}}<span class="castle-col">{{#if this.range}}{{this.range}}{{else}}&ndash;{{/if}}</span><span class="castle-col">{{#if this.duration}}{{this.duration}}{{else}}&ndash;{{/if}}</span>{{/unless}}
+  {{#if @root.editable}}{{> castleMenuButton this}}<div class="castle-menu" hidden>{{#unless missing}}<button type="button" data-link-chat data-field="{{field}}" data-link="{{id}}"><i class="fas fa-comment"></i>Send to chat</button><button type="button" data-link-edit data-field="{{field}}" data-link="{{id}}"><i class="fas fa-pen"></i>Edit</button>{{/unless}}<button type="button" data-link-remove data-field="{{field}}" data-link="{{id}}"><i class="fas fa-trash"></i>Remove</button></div>{{/if}}
+  {{#unless missing}}{{> castleCard this}}{{/unless}}
+</div>
 {{/inline}}
 {{#*inline "castleOpenEntry"}}
 <details class="castle-entry" data-entry="{{id}}" data-start="open" {{#if open}}open{{/if}}><summary><span>{{name}}</span>{{> castleLinkControls this}}</summary><div class="castle-entry-text">{{{description}}}</div></details>

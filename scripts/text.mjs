@@ -72,6 +72,15 @@ function plainInline(node) {
   return out;
 }
 
+/** Stored text as one line of plain text. */
+export function plain(text) {
+  const element = new DOMParser().parseFromString(toHtml(text).replace(/<(br|\/p|\/li)>/g, " $&"), "text/html").body;
+  return element.textContent.replace(/\s+/g, " ").trim();
+}
+
+/** An item's rules text on one line, for a list. */
+export const plainText = item => plain(rawText(item));
+
 /** An item's text as HTML for the editor. */
 export const editorHtml = item => HTML_TYPES.includes(item?.type) ? escapeCodes(rawText(item)) : toHtml(rawText(item));
 

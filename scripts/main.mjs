@@ -4,7 +4,7 @@ import {activateItemSearch,ownPicture} from "./item-search.mjs";
 import {edit,openItem,registerNameSync,removeFrom,resolve,withOurWindow} from "./links.mjs";
 import {biographyHtml,chatContent,toChat} from "./text.mjs";
 import {ABILITIES,AGENDA_TYPES,BOLD,PLAIN,agendaContext,attachAgendaItem,createAgendaItem,registerAgendaHooks,removeAgenda} from "./agenda.mjs";
-import {BLASPHEMIES,BLASPHEMY_TYPES,POWERS,attachBlasphemyItem,blasphemyContext,createBlasphemyItem,removeBlasphemy} from "./blasphemy.mjs";
+import {BLASPHEMIES,BLASPHEMY_TYPES,POWERS,attachBlasphemyItem,blasphemyContext,blasphemyPicker,createBlasphemyItem,removeBlasphemy} from "./blasphemy.mjs";
 import {AFFLICTIONS,MARKS,MARK_ABILITIES,SIN_TYPES,attachSinItem,clearMarks,createSinItem,evolveMark,removeMark,rollMark,rollResist,rollSin,sinContext} from "./sin.mjs";
 import {BOND_TYPES,attachBond,bondAbilityToChat,bondContext,breakStricture,removeBond,setBondLevel,surviveMission,toggleActiveBond,useBondAbility} from "./bonds.mjs";
 import {endSession,gainXp} from "./progress.mjs";
@@ -12,6 +12,7 @@ import {restDice,rollRest} from "./rest.mjs";
 import {addTalisman,markTalisman,removeTalisman,renameTalisman,resizeTalisman,syncExecution,talismanContext,ensureExecution} from "./talismans.mjs";
 import {usePsycheBurst} from "./burst-dialog.mjs";
 import {registerItemWindow,showDetails} from "./item-window.mjs";
+import {ItemLists} from "./item-list.mjs";
 const ID = "cain-castle";
 // Actor fields whose ids the sheet's buttons may edit or remove.
 const LINK_FIELDS = ["currentAgenda",PLAIN,BOLD,ABILITIES,BLASPHEMIES,POWERS,AFFLICTIONS,MARKS,MARK_ABILITIES];
@@ -78,6 +79,10 @@ Hooks.once("init", () => {
           button.innerHTML=`<i class="${icon}"></i> ${label}`;
         }});
         return buttons;
+      }
+      async close(...args){
+        this._castleLists?.close();
+        return super.close(...args);
       }
       _castleSaveScroll(root){
         this._castleScroll = {};
@@ -217,9 +222,9 @@ Hooks.once("init", () => {
           cats:roman.map((label,value)=>({label:this._castleCatLabel(label,value),value,on:number(s.CATLEVEL?.value)===value})),
           hooks,talismans,talismanNotes:makeGroup(this.actor,"talismans"),
           rest:{dice:Math.max(0,restDice(this.actor)),modifier:s.restDiceModifier},
-          blasphemy:await blasphemyContext(this.actor,this._castleToggled??=new Set()),bursts:number(s.psycheBurst.value),blasphemies:makeGroup(this.actor,"blasphemies"),
-          sin:await sinContext(this.actor,this._castleToggled),afflictionNotes:makeGroup(this.actor,"afflictions"),sinMarkNotes:makeGroup(this.actor,"sinMarks"),sinMarkCount:s.sinMarks.length,
-          bonds:await bondContext(this.actor,this._castleToggled),
+          blasphemy:await blasphemyContext(this.actor),bursts:number(s.psycheBurst.value),blasphemies:makeGroup(this.actor,"blasphemies"),
+          sin:await sinContext(this.actor,this._castleToggled??=new Set()),afflictionNotes:makeGroup(this.actor,"afflictions"),sinMarkNotes:makeGroup(this.actor,"sinMarks"),sinMarkCount:s.sinMarks.length,
+          bonds:await bondContext(this.actor),
           agenda:await agendaContext(this.actor,this._castleToggled),agendas:makeGroup(this.actor,"agendas"),equipment:makeGroup(this.actor,"equipment"),
           gearPictures:this.actor.items.some(i=>i.type==="item"&&ownPicture(i)),
           gear:this.actor.items.filter(i=>i.type==="item").sort((a,b)=>a.sort-b.sort).map(i=>({id:i.id,name:i.name,img:ownPicture(i),
@@ -230,6 +235,8 @@ Hooks.once("init", () => {
         coreSheet.activateListeners.call(this,html);
         // Viewing an item needs no edit rights on the character.
         html.on("click","[data-item-open]",ev=>{ev.preventDefault();const item=this.actor.items.get(ev.currentTarget.dataset.itemOpen);if(item)openItem(item);});
+        this._castleLists??=new ItemLists(this);
+        this._castleLists.activate(html[0],{blasphemy:blasphemyPicker(this.actor,item=>this._onDropItemCreate(item.toObject()))});
         if(!this.isEditable)return;
         // Does nothing when the character has it. Otherwise the save renders the sheet again.
         ensureExecution(this.actor).catch(e=>console.error(`${ID} | Could not add the Execution talisman`,e));

@@ -1,7 +1,7 @@
 import { POWERS } from "./blasphemy.mjs";
 import { confirm, deleteCopies, embed, holds, ids, isCustom, originId, resolve } from "./links.mjs";
 import { once, roll } from "./sin.mjs";
-import { chatContent, describe, toChat } from "./text.mjs";
+import { chatContent, describe, plainText, toChat } from "./text.mjs";
 
 export const BOND_TYPES = ["bond"];
 const MAX_LEVEL = 3;
@@ -34,28 +34,24 @@ const costFacts = ability => {
   return label ? [{ label, star: ability.system.psycheBurstCost === 1 ? "one" : "many" }] : [];
 };
 
-export async function bondContext(actor, toggled) {
+export async function bondContext(actor) {
   const row = async ability => ({
     id: ability.id, name: ability.name, level: ability.system.bondLevel, cost: costLabel(ability), facts: costFacts(ability),
-    open: !toggled.has(ability.id), description: await describe(actor, ability)
+    description: await describe(actor, ability), summary: plainText(ability)
   });
-  const list = bondList(actor);
   return {
-    list: await Promise.all(list.map(async ({ bondId, currentLevel }) => {
+    list: await Promise.all(bondList(actor).map(async ({ bondId, currentLevel }) => {
       const bond = resolve(actor, bondId);
-      const rows = await Promise.all(abilitiesOf(bond).map(row));
+      const unlocked = abilitiesOf(bond).filter(ability => ability.system.bondLevel <= currentLevel);
       return {
         id: bondId, name: bond?.name ?? "Missing bond", missing: !bond, img: bond?.img, virtue: bond?.system.virtueName,
         level: currentLevel, isMax: currentLevel >= MAX_LEVEL, active: isActive(actor, bondId),
         pips: Array.from({ length: MAX_LEVEL }, (_, i) => ({ n: i + 1, on: i < currentLevel })),
         strictures: bond?.system.strictures ?? [],
-        unlocked: rows.filter(ability => ability.level <= currentLevel),
-        locked: rows.filter(ability => ability.level > currentLevel), lockedOpen: toggled.has(`locked-${bondId}`)
+        // The locked ones are in the bond's details window.
+        unlocked: await Promise.all(unlocked.map(row))
       };
-    })),
-    addable: game.items.filter(item => item.type === "bond" && !list.some(bond => bond.bondId === item.id))
-      .sort((a, b) => a.name.localeCompare(b.name)).map(({ id, name }) => ({ id, name })),
-    addableOpen: toggled.has("available-bonds")
+    }))
   };
 }
 
