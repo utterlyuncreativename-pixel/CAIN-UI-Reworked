@@ -9,7 +9,7 @@ import {AFFLICTIONS,MARKS,MARK_ABILITIES,SIN_TYPES,attachSinItem,clearMarks,crea
 import {BOND_TYPES,attachBond,bondAbilityToChat,bondContext,breakStricture,removeBond,setBondLevel,surviveMission,toggleActiveBond,useBondAbility} from "./bonds.mjs";
 import {endSession,gainXp} from "./progress.mjs";
 import {restDice,rollRest} from "./rest.mjs";
-import {addTalisman,markTalisman,removeTalisman,renameTalisman,resizeTalisman,talismanContext} from "./talismans.mjs";
+import {addTalisman,markTalisman,removeTalisman,renameTalisman,resizeTalisman,syncExecution,talismanContext,ensureExecution} from "./talismans.mjs";
 import {usePsycheBurst} from "./burst-dialog.mjs";
 import {registerItemWindow,showDetails} from "./item-window.mjs";
 const ID = "cain-castle";
@@ -231,6 +231,8 @@ Hooks.once("init", () => {
         // Viewing an item needs no edit rights on the character.
         html.on("click","[data-item-open]",ev=>{ev.preventDefault();const item=this.actor.items.get(ev.currentTarget.dataset.itemOpen);if(item)openItem(item);});
         if(!this.isEditable)return;
+        // Does nothing when the character has it. Otherwise the save renders the sheet again.
+        ensureExecution(this.actor).catch(e=>console.error(`${ID} | Could not add the Execution talisman`,e));
         const root=html[0];
         this._castleRestoreScroll(html);
         const guarded=fn=>async ev=>{try{this._castleSaveScroll(root);await fn(ev);}catch(e){console.error(`${ID} |`,e);ui.notifications.error(`CASTLE: ${e.message}`);}};
@@ -332,6 +334,10 @@ Hooks.once("init", () => {
     registerItemWindow();
     registerNameSync();
     registerAgendaHooks();
+    // Only for characters on our sheet: on the vanilla sheet the two stay separate, as the system has them.
+    Hooks.on("preUpdateActor",(actor,changes)=>{
+      if(actor.type==="character" && (changes.system?.stress||changes.system?.talismans) && actor.sheet instanceof CastleExorcistSheet)syncExecution(actor,changes);
+    });
     console.info(`${ID} | Registered CASTLE character sheet`);
   } catch(e){console.error(`${ID} | Registration failed`,e);Hooks.once("ready",()=>ui.notifications.error(`CASTLE could not register: ${e.message}`));}
 });
