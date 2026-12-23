@@ -81,8 +81,6 @@
 .cain-castle .castle-form small{color:var(--castle-muted);font-size:11px;}
 .cain-castle .castle-pips{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:6px;}
 .cain-castle .castle-pips .castle-pip{position:relative;width:15px;height:15px;min-width:15px;padding:0;border:1px solid #a99b87;background:#191a1b;flex:0 0 auto;}
-.cain-castle .castle-pips.dot .castle-pip{border-radius:50%;}
-.cain-castle .castle-pips.dot .castle-pip.is-on{background:#d4c5ae;}
 .cain-castle .castle-pips.strike .castle-pip{border-radius:2px;border-color:#766454;}
 /* Struck segments retain the same graphite fill. The blood mark may extend beyond the border. */
 .cain-castle .castle-pips.strike .castle-pip{background:#191a1b;overflow:visible;}
@@ -211,14 +209,14 @@
 .cain-castle .castle-form .castle-skill>button,.cain-castle .castle-form .castle-skill>button:not(:disabled):hover{border:0;background:none;text-align:left;font:17px/1.2 var(--castle-display);text-transform:lowercase;letter-spacing:.03em;padding:5px 0;}
 .cain-castle .castle-form .castle-skill>button:not(:disabled):is(:hover,:focus-visible){color:#d0605a;outline:0;}
 .cain-castle .castle-skill .castle-pips{margin:0;gap:8px;}
-.cain-castle :is(.castle-skill,.castle-bond-level,.castle-equipment-head) .castle-pips .castle-pip:not(.castle-skill :nth-child(4)),.cain-castle :is(.castle-skill,.castle-bond-level,.castle-equipment-head) .castle-pips .castle-pip:not(.castle-skill :nth-child(4)):not(:disabled):hover{width:18px;height:18px;border:0;border-radius:0;background:none;}
-.cain-castle :is(.castle-skill,.castle-bond-level,.castle-equipment-head) .castle-pips .castle-pip:not(.castle-skill :nth-child(4))::before{content:'';position:absolute;inset:0;pointer-events:none;background:#8a7d6b;mask:url('../assets/icons/skill-ring.svg') center / contain no-repeat;}
-.cain-castle :is(.castle-skill,.castle-bond-level,.castle-equipment-head) .castle-pips .castle-pip:not(.castle-skill :nth-child(4)).is-on::before{background:#d4c5ae;mask-image:url('../assets/icons/skill-ring-marked.svg');}
-.cain-castle :is(.castle-skill,.castle-bond-level,.castle-equipment-head) .castle-pips .castle-pip:nth-child(3n+2)::before{rotate:80deg;}
-.cain-castle :is(.castle-skill,.castle-bond-level,.castle-equipment-head) .castle-pips .castle-pip:nth-child(3n)::before{rotate:-95deg;}
+.cain-castle :is(.castle-skill,.castle-bond-level) .castle-pips .castle-pip:not(.castle-skill :nth-child(4)),.cain-castle :is(.castle-skill,.castle-bond-level) .castle-pips .castle-pip:not(.castle-skill :nth-child(4)):not(:disabled):hover{width:18px;height:18px;border:0;border-radius:0;background:none;}
+.cain-castle :is(.castle-skill,.castle-bond-level) .castle-pips .castle-pip:not(.castle-skill :nth-child(4))::before{content:'';position:absolute;inset:0;pointer-events:none;background:#8a7d6b;mask:url('../assets/icons/skill-ring.svg') center / contain no-repeat;}
+.cain-castle :is(.castle-skill,.castle-bond-level) .castle-pips .castle-pip:not(.castle-skill :nth-child(4)).is-on::before{background:#d4c5ae;mask-image:url('../assets/icons/skill-ring-marked.svg');}
+.cain-castle :is(.castle-skill,.castle-bond-level) .castle-pips .castle-pip:nth-child(3n+2)::before{rotate:80deg;}
+.cain-castle :is(.castle-skill,.castle-bond-level) .castle-pips .castle-pip:nth-child(3n)::before{rotate:-95deg;}
 .cain-castle .castle-skill:nth-child(even) .castle-pip:not(:nth-child(4))::before{scale:-1 1;}
-.cain-castle :is(.castle-skill,.castle-bond-level,.castle-equipment-head) .castle-pips .castle-pip:not(.castle-skill :nth-child(4)):not(:disabled):hover::before{filter:brightness(1.35);}
-.cain-castle :is(.castle-skill,.castle-bond-level,.castle-equipment-head) .castle-pips .castle-pip:not(.castle-skill :nth-child(4)).is-fresh::before{animation:castle-strike .22s ease-out backwards;}
+.cain-castle :is(.castle-skill,.castle-bond-level) .castle-pips .castle-pip:not(.castle-skill :nth-child(4)):not(:disabled):hover::before{filter:brightness(1.35);}
+.cain-castle :is(.castle-skill,.castle-bond-level) .castle-pips .castle-pip:not(.castle-skill :nth-child(4)).is-fresh::before{animation:castle-strike .22s ease-out backwards;}
 /* The fourth rank comes from sin marks: a cracked ring, slashed open when marked. */
 .cain-castle .castle-skill .castle-pips .castle-pip:nth-child(4),.cain-castle .castle-skill .castle-pips .castle-pip:nth-child(4):not(:disabled):hover{width:22px;height:22px;margin:-3px;border:0;border-radius:0;background:url('../assets/icons/rank-ring.svg') center / contain no-repeat;}
 .cain-castle .castle-skill .castle-pips .castle-pip.is-on:nth-child(4),.cain-castle .castle-skill .castle-pips .castle-pip.is-on:nth-child(4):not(:disabled):hover{background-image:url('../assets/icons/rank-ring-broken.svg');}
@@ -289,7 +287,13 @@
 .cain-castle .castle-equipment-head{display:flex;flex-wrap:wrap;align-items:center;gap:0 48px;}
 .cain-castle .castle-equipment-head>h2{flex:0 0 100%;}
 .cain-castle .castle-equipment-head .castle-adv{gap:12px;}
-.cain-castle .castle-equipment-head .castle-pips{gap:8px;}
+/* Kit points are the vanilla sheet's own tokens, unchanged. */
+.cain-castle .castle-equipment-head .castle-pips{gap:5px;}
+.cain-castle .castle-equipment-head .castle-pips .castle-pip,.cain-castle .castle-equipment-head .castle-pips .castle-pip:not(:disabled):hover{width:28px;height:28px;min-width:28px;border:0;border-radius:0;background:none;}
+.cain-castle .castle-equipment-head .castle-pips .castle-pip::before{content:'';position:absolute;inset:0;pointer-events:none;background:url('../../../systems/cain/assets/KIT/KIT-empty.png') center / contain no-repeat;}
+.cain-castle .castle-equipment-head .castle-pips .castle-pip.is-on::before{background-image:url('../../../systems/cain/assets/KIT/KIT-filled.png');}
+.cain-castle .castle-equipment-head .castle-pips .castle-pip:not(:disabled):hover::before{filter:brightness(1.2);}
+.cain-castle .castle-equipment-head .castle-pips .castle-pip.is-fresh::before{animation:castle-gather .3s ease-out calc((var(--fresh,1) - 1)*.08s) backwards;}
 .cain-castle .castle-equipment-head .castle-max{margin-top:0;}
 .cain-castle .castle-scrip{display:flex;gap:8px;align-items:center;}
 .cain-castle .castle-scrip input{max-width:100px;}
