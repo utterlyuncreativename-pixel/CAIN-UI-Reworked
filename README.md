@@ -1,4 +1,4 @@
-# CAIN: CASTLE Character Sheet — 0.3.2 (experimental)
+# CAIN: CASTLE Character Sheet — 0.4.0 (experimental)
 
 An optional dark exorcist sheet for the CAIN Foundry system. Based on the public CAIN 1.3.26 source interface. Tested on Foundry 14; Foundry 13 should work but is untested.
 
@@ -73,3 +73,18 @@ Not run inside Foundry. If registration/rendering fails, send the Foundry versio
 ## 0.3.2 changes
 
 - Fixed: GitHub release flow is added. No sheet changes.
+
+## 0.4.0 changes
+
+- **Item lists:** agendas, blasphemies, bonds, sin marks, afflictions, hooks and equipment are now compact lists instead of cards that fold. Hover over a row to read the full text, or click it to open it.
+- **Abilities tab:** Agenda and Blasphemy are merged into one tab, as on the original sheet. Tab order is Overview, Abilities, Sin, Talismans, Equipment, Dossier.
+- **Row menu:** send to chat, edit and remove are in a menu at the end of each row. Right-clicking the row opens it too.
+- **Adding:** one plus button per list opens a window with what your agenda, blasphemies and sin marks still have to offer, a search, and buttons to write your own. It replaces the search boxes.
+- **Symbols:** each type has its own symbol, such as stars for blasphemy powers and a heart for sin. The square in front of a power shows its burst cost, and clicking it uses the power.
+- **Range and duration:** powers show both in columns, taken from their CAIN keywords.
+- **Bonds:** abilities you have not unlocked yet are now only in the bond's own window.
+- **Hooks:** written and edited in a small window instead of edit mode, and they can be sent to chat.
+- **Equipment:** clicking an item opens it for reading. Editing is in the row menu.
+- **Psyche bursts:** plus and minus buttons for the number of bursts. "Minor uses" is now "Common uses", with the same list as the original sheet.
+- **Skill rolls:** Divine Agony shows how much is left, like psyche bursts.
+- Fixed: closing the window for choosing a sin mark after rolling a 6 no longer loses the 6. The next click asks again.
