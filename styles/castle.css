@@ -360,7 +360,19 @@
 .cain-castle .castle-task-text,.cain-castle .castle-entry-text{overflow-wrap:anywhere;}
 .cain-castle :is(.castle-task-text,.castle-entry-text) p{margin:0 0 .6em;}
 .cain-castle :is(.castle-task-text,.castle-entry-text) p:last-child{margin-bottom:0;}
-/* Sin marks. */
+/* Sin marks. Evolve gives itself away, as on the vanilla sheet: a twitch now and then, and tearing while pointed at. */
+.cain-castle .castle-form button.castle-evolve,.cain-castle .castle-form button.castle-evolve:not(:disabled):hover{padding:1px 4px;background:#151617;}
+.cain-castle .castle-form button.castle-evolve>span{position:relative;display:block;min-width:64px;font:17px/1.2 var(--castle-display);letter-spacing:.03em;text-align:center;}
+.cain-castle .castle-form button.castle-evolve>span::before,.cain-castle .castle-form button.castle-evolve>span::after{content:'succumb';position:absolute;inset:0 -4px;pointer-events:none;background:#151617;color:#d0605a;clip-path:inset(0 0 100% 0);}
+.cain-castle .castle-form button.castle-evolve>span::after{color:#e9836f;}
+.cain-castle .castle-form button.castle-evolve:not(:disabled)>span::before{animation:castle-twitch 7s steps(1,end) infinite;}
+.cain-castle .castle-panel:nth-child(even) button.castle-evolve:not(:disabled):not(:hover,:focus-visible)>span::before{animation-delay:-3.2s;}
+.cain-castle .castle-form button.castle-evolve:not(:disabled):is(:hover,:focus-visible)>span::before{animation:castle-tear-a 1.3s steps(1,end) infinite;}
+.cain-castle .castle-form button.castle-evolve:not(:disabled):is(:hover,:focus-visible)>span::after{animation:castle-tear-b 1.3s steps(1,end) infinite;}
+@keyframes castle-twitch{0%{clip-path:inset(0 0 100% 0);}95%{clip-path:inset(20% 0 50% 0);transform:translateX(-3px);}96.5%{clip-path:inset(55% 0 12% 0);transform:translateX(3px);}98%{clip-path:inset(0);transform:none;}99.5%,100%{clip-path:inset(0 0 100% 0);}}
+@keyframes castle-tear-a{0%{clip-path:inset(12% 0 55% 0);transform:translateX(-3px);}12%{clip-path:inset(60% 0 8% 0);transform:translateX(2px);}24%{clip-path:inset(30% 0 40% 0);transform:translateX(-1px);}36%{clip-path:inset(0 0 62% 0);transform:translateX(3px);}48%{clip-path:inset(0);transform:none;}76%{clip-path:inset(45% 0 20% 0);transform:translateX(-2px);}88%,100%{clip-path:inset(0 0 100% 0);}}
+@keyframes castle-tear-b{0%{clip-path:inset(0 0 100% 0);}6%{clip-path:inset(70% 0 5% 0);transform:translateX(4px);}18%{clip-path:inset(5% 0 78% 0);transform:translateX(-4px);}30%{clip-path:inset(48% 0 34% 0);transform:translateX(3px);}42%{clip-path:inset(80% 0 0 0);transform:translateX(-2px);}48%{clip-path:inset(0 0 100% 0);}78%{clip-path:inset(20% 0 62% 0);transform:translateX(4px);}90%,100%{clip-path:inset(0 0 100% 0);}}
+@media (prefers-reduced-motion:reduce){.cain-castle .castle-form button.castle-evolve>span::before,.cain-castle .castle-form button.castle-evolve>span::after{animation:none!important;}.cain-castle .castle-form button.castle-evolve:not(:disabled):is(:hover,:focus-visible)>span::before{clip-path:inset(0);}}
 .cain-castle .castle-mark-look{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
 .cain-castle .castle-mark-look>span{font:15px/1.2 var(--castle-display);letter-spacing:.03em;text-transform:lowercase;color:var(--castle-muted);}
 .cain-castle .castle-form .castle-clear{display:block;margin:10px 0 0 auto;}
