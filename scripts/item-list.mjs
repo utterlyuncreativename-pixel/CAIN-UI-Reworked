@@ -37,6 +37,8 @@ export const factChips = facts => facts?.length ? `<div class="castle-facts">${f
 /** One sheet's card, menu and picker. */
 export class ItemLists {
   #sheet; #card; #hover; #timer; #menu; #picker; #opener;
+  // The press that closed a menu, and whether the click that follows belongs to it.
+  #dismissal; #dismissing = false;
 
   constructor(sheet) { this.#sheet = sheet; }
 
@@ -45,7 +47,10 @@ export class ItemLists {
     this.#hideCard();
     this.closeMenu();
     this.#hoverable(root, row => row.querySelector(".castle-card")?.innerHTML);
+    root.addEventListener("pointerdown", event => { this.#dismissing = event === this.#dismissal; });
     root.addEventListener("click", event => {
+      // Clicking beside an open menu only closes it.
+      if (this.#dismissing) return;
       const row = event.target.closest("[data-read]");
       if (row && !event.target.closest("button, input, select, .castle-menu, .castle-pips")) this.#press(row);
     });
@@ -133,20 +138,35 @@ export class ItemLists {
       return copy;
     }));
     place(element, box, { alignRight });
-    const outside = event => { if (!element.contains(event.target) && !event.target.closest?.("[data-menu]")) this.closeMenu(); };
+    const outside = event => {
+      if (element.contains(event.target) || event.target.closest?.("[data-menu]")) return;
+      this.#dismissal = event;
+      this.closeMenu();
+    };
     document.addEventListener("pointerdown", outside, true);
+    // Mouse and arrow keys move the same highlight, so there is only ever one.
+    element.addEventListener("mouseover", event => event.target.closest("button")?.focus());
+    element.addEventListener("contextmenu", event => event.preventDefault());
     element.addEventListener("keydown", event => {
       const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
       if (event.key === "Escape") this.closeMenu();
       else if (step) {
-        const items = [...element.querySelectorAll("button")];
-        items.at((items.indexOf(document.activeElement) + step) % items.length).focus();
+        const items = [...element.querySelectorAll("button")], at = items.indexOf(document.activeElement);
+        items.at(at < 0 && step < 0 ? -1 : (at + step) % items.length).focus();
         event.preventDefault();
       }
       event.stopPropagation();
     });
-    this.#menu = { host, remove: () => { document.removeEventListener("pointerdown", outside, true); element.remove(); } };
-    element.querySelector("button").focus({ focusVisible: false });
+    const opener = host.querySelector("[data-menu]");
+    opener.setAttribute("aria-expanded", "true");
+    this.#menu = { host, remove: () => {
+      document.removeEventListener("pointerdown", outside, true);
+      opener.removeAttribute("aria-expanded");
+      element.remove();
+    } };
+    // Ready for the arrow keys, with nothing highlighted yet.
+    element.tabIndex = -1;
+    element.focus();
   }
 
   closeMenu() {
