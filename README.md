@@ -78,6 +78,7 @@ Not run inside Foundry. If registration/rendering fails, send the Foundry versio
 
 - **Item lists:** agendas, blasphemies, bonds, sin marks, afflictions, hooks and equipment are now compact lists instead of cards that fold. Hover over a row to read the full text, or click it to open it.
 - **Abilities tab:** Agenda and Blasphemy are merged into one tab, as on the original sheet. Tab order is Overview, Abilities, Sin, Talismans, Equipment, Dossier.
+- **Index tabs:** a torn tab above each group on the Abilities tab says whether it is an agenda, a blasphemy or a bond.
 - **Row menu:** send to chat, edit and remove are in a menu at the end of each row. Right-clicking the row opens it too.
 - **Adding:** one plus button per list opens a window with what your agenda, blasphemies and sin marks still have to offer, a search, and buttons to write your own. It replaces the search boxes.
 - **Symbols:** each type has its own symbol, such as stars for blasphemy powers and a heart for sin. The square in front of a power shows its burst cost, and clicking it uses the power.

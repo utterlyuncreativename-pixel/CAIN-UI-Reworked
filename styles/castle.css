@@ -359,6 +359,9 @@
 .cain-castle .castle-band::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#5a1f1f,#351a1a 70%,#2a1919);clip-path:polygon(0 8%,9% 3%,22% 9%,41% 2%,63% 7%,80% 1%,100% 6%,99.4% 48%,100% 93%,84% 98%,66% 92%,47% 99%,28% 93%,11% 98%,.4% 92%,.8% 50%);}
 .cain-castle .castle-list:nth-of-type(even)>.castle-band::before{scale:1 -1;}
 .cain-castle .castle-list.is-active>.castle-band::before{background:linear-gradient(90deg,#8a2a2a,#4a1c1c 70%,#351a1a);}
+/* What the band is: a torn index tab sticking up behind it, in the colour of the band's left end. */
+.cain-castle .castle-index{display:block;width:max-content;margin:0 0 -4px 14px;padding:4px 16px 6px 12px;background:#5a1f1f;font:15px/1.1 var(--castle-display);letter-spacing:.04em;text-transform:lowercase;color:#e3c9b6;clip-path:polygon(2% 12%,30% 3%,62% 10%,93% 0,97% 45%,100% 100%,0 100%,1.5% 55%);}
+.cain-castle .castle-list.is-active>.castle-index{background:#8a2a2a;}
 .cain-castle .castle-band img{flex:none;width:30px;height:30px;object-fit:contain;border:0;}
 .cain-castle .castle-band strong{flex:0 1 auto;min-width:0;font:20px/1.15 var(--castle-display);letter-spacing:.03em;text-transform:lowercase;}
 .cain-castle .castle-band small{color:#d9c3b4;font-size:12.5px;font-variant-numeric:lining-nums;}
