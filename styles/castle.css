@@ -395,7 +395,15 @@
 .cain-castle .castle-item-head img{flex:0 0 48px;width:48px;height:48px;object-fit:contain;border:1px solid #514a40;background:#242526;}
 .cain-castle .castle-item-options{display:flex;flex-wrap:wrap;gap:6px 16px;}
 .cain-castle .castle-item-options label{display:flex;align-items:center;gap:6px;cursor:pointer;}
-.cain-castle .castle-item-options input{width:16px;height:16px;margin:0;accent-color:#a43535;color-scheme:dark;}
+/* The same slashed box as in the dialogs, drawn on the native checkbox itself. */
+@media (prefers-reduced-motion:reduce){.cain-castle .castle-item-options input::after,.cain-castle .castle-rich .editor-menu button::after{transition:none!important;}}
+.cain-castle .castle-form .castle-item-options input{position:relative;flex:none;appearance:none;width:19px;height:19px;margin:0;padding:0;border:0;background:none;box-shadow:none;cursor:pointer;}
+.cain-castle .castle-item-options input::before,.cain-castle .castle-item-options input::after{content:'';position:absolute;inset:0;width:auto;height:auto;margin:0;background:#8a7d6b;mask:url('../assets/icons/check-box.svg') center / contain no-repeat;}
+.cain-castle .castle-item-options input::after{inset:-3px;background:#c23a3a;mask-image:url('../assets/icons/ink-cross.svg');clip-path:inset(0 100% 0 0);}
+.cain-castle .castle-item-options input:checked::after{clip-path:inset(0);transition:clip-path .15s ease-out;}
+.cain-castle .castle-item-options input:focus-visible{outline:1px solid #d8c8ae;outline-offset:3px;}
+.cain-castle .castle-item-options label:has(input:not(:disabled)):hover{color:#d0605a;}
+.cain-castle :is(.castle-item-keywords,.castle-item-fields label)>span{font:15px/1.2 var(--castle-display);letter-spacing:.03em;text-transform:lowercase;color:var(--castle-muted);}
 .cain-castle .castle-item-fields{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px;}
 .cain-castle .castle-item-fields label{display:grid;gap:3px;}
 .cain-castle .castle-item-keywords{display:flex;align-items:center;gap:10px;}
@@ -415,9 +423,38 @@
 .cain-castle .castle-rich .editor-edit{position:absolute;top:2px;right:2px;display:block;width:auto;height:auto;padding:4px 8px;border:0;background:none;color:#c9bda8;box-shadow:none;z-index:1;}
 .cain-castle .castle-rich .editor-edit:hover{color:#d0605a;}
 .cain-castle .castle-rich .editor-container{position:relative;height:auto;}
-/* The CAIN system forces a white toolbar with !important. In v13+ a system layer's !important
-   always beats a module's, so darken the toolbar with a filter instead of colours. */
-.cain-castle .castle-rich .editor-menu{filter:invert(.88) sepia(.2);}
+/* The CAIN system forces white buttons, grey borders and dark icons with !important. In v13+ a system layer's !important
+   always beats a module's. So the toolbar is inverted, the contrast pushes boxes and borders to black, and screening it over
+   the panel makes black vanish: only bone icons are left. Colours inside it must be given as their opposite. */
+.cain-castle .castle-rich .editor-menu{filter:invert(1) contrast(1.6) sepia(.3) brightness(.85);mix-blend-mode:screen;}
+.cain-castle .castle-rich .editor-menu::after{content:'';position:absolute;inset:auto 0 0;height:7px;pointer-events:none;background:#8f8f8f;mask:url('../assets/icons/scratch.svg') center / 100% 100% no-repeat;}
+/* Pointed at, the forced border is too light to vanish, so it is cut off. The menus live elsewhere and are not cut. */
+.cain-castle .castle-rich .editor-menu button{position:relative;box-shadow:none;clip-path:inset(1.5px);}
+.cain-castle .castle-rich .editor-menu button>i:is(.fa-font,.fa-text-size,.fa-palette,.fa-list-ul,.fa-list-ol,.fa-horizontal-rule,.fa-image,.fa-link,.fa-text-slash,.fa-wand-magic-sparkles,.fa-save,.fa-floppy-disk-circle-arrow-right,.fa-code,.fa-table,.fa-chevron-down){display:inline-block;width:15px;height:15px;vertical-align:-3px;background:#333;mask:var(--icon) center / contain no-repeat;}
+.cain-castle .castle-rich .editor-menu button>i:is(.fa-font,.fa-text-size,.fa-palette,.fa-list-ul,.fa-list-ol,.fa-horizontal-rule,.fa-image,.fa-link,.fa-text-slash,.fa-wand-magic-sparkles,.fa-save,.fa-floppy-disk-circle-arrow-right,.fa-code,.fa-table,.fa-chevron-down)::before{content:none;}
+.cain-castle .castle-rich .editor-menu button>i.fa-chevron-down{width:9px;height:9px;margin-left:5px;vertical-align:0;}
+.cain-castle .castle-rich .editor-menu button::after{content:'';position:absolute;inset:auto 3px 2px;height:6px;background:rgb(10% 72% 72%);mask:url('../assets/icons/scratch.svg') center / 100% 100% no-repeat;clip-path:inset(0 100% 0 0);transition:clip-path .15s ease-out;}
+.cain-castle .castle-rich .editor-menu button:is(:hover,:focus-visible,.active)::after{clip-path:inset(0);}
+.cain-castle .castle-rich .editor-menu .pm-dropdown.format>span{font:16px/1.2 var(--castle-display);letter-spacing:.03em;text-transform:lowercase;}
+.cain-castle .castle-rich .editor-menu .fa-font{--icon:url('../assets/icons/ink-letter.svg');}
+.cain-castle .castle-rich .editor-menu .fa-text-size{--icon:url('../assets/icons/ink-size.svg');}
+.cain-castle .castle-rich .editor-menu .fa-palette{--icon:url('../assets/icons/ink-palette.svg');}
+.cain-castle .castle-rich .editor-menu .fa-list-ul{--icon:url('../assets/icons/ink-list.svg');}
+.cain-castle .castle-rich .editor-menu .fa-list-ol{--icon:url('../assets/icons/ink-numbers.svg');}
+.cain-castle .castle-rich .editor-menu .fa-horizontal-rule{--icon:url('../assets/icons/ink-rule.svg');}
+.cain-castle .castle-rich .editor-menu .fa-image{--icon:url('../assets/icons/ink-image.svg');}
+.cain-castle .castle-rich .editor-menu .fa-link{--icon:url('../assets/icons/ink-link.svg');}
+.cain-castle .castle-rich .editor-menu .fa-text-slash{--icon:url('../assets/icons/ink-clear.svg');}
+.cain-castle .castle-rich .editor-menu .fa-wand-magic-sparkles{--icon:url('../assets/icons/ink-wand.svg');}
+.cain-castle .castle-rich .editor-menu :is(.fa-save,.fa-floppy-disk-circle-arrow-right){--icon:url('../assets/icons/ink-save.svg');}
+.cain-castle .castle-rich .editor-menu .fa-code{--icon:url('../assets/icons/ink-code.svg');}
+.cain-castle .castle-rich .editor-menu .fa-table{--icon:url('../assets/icons/ink-table.svg');}
+.cain-castle .castle-rich .editor-menu .fa-chevron-down{--icon:url('../assets/icons/ink-down.svg');}
+/* Foundry draws the toolbar's menus at the end of the page, so they can only be matched while one of our editors is open. */
+body:has(.cain-castle .editor-menu) #prosemirror-dropdown{border:0;border-radius:0;background:#1f2021;box-shadow:0 0 0 1px #514a40,0 4px 12px #0008;color:#ded4c2;}
+body:has(.cain-castle .editor-menu) #prosemirror-dropdown :is(li,ul,span,i){color:#ded4c2;}
+body:has(.cain-castle .editor-menu) #prosemirror-dropdown ul{border-radius:0;background:#1f2021;}
+body:has(.cain-castle .editor-menu) #prosemirror-dropdown li:hover{background:#782424;}
 .cain-castle .castle-body :is(a.inline-roll,a.content-link){background:#302725;border:1px solid #665d4f;color:var(--castle-ink);}
 .cain-castle .castle-body :is(a.inline-roll,a.content-link)>i{color:var(--castle-muted);}
 /* Smaller tabs keep all seven on one row in a narrow window. */
