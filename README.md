@@ -1,4 +1,4 @@
-# CAIN: CASTLE Character Sheet — 0.3.1 (experimental)
+# CAIN: CASTLE Character Sheet — 0.3.2 (experimental)
 
 An optional dark exorcist sheet for the CAIN Foundry system. Based on the public CAIN 1.3.26 source interface. Tested on Foundry 14; Foundry 13 should work but is untested.
 
@@ -69,3 +69,7 @@ Not run inside Foundry. If registration/rendering fails, send the Foundry versio
 - **Stress and the Execution talisman are linked:** they are the same track, so marking one marks the other, and they share their maximum. If they differed before, stress wins. Characters on the original sheet are not affected.
 - Every character on this sheet always has the Execution talisman. It cannot be renamed or deleted, and a missing one is added when the sheet is opened by someone who can edit the character.
 - The empty Blasphemies card is hidden for people who can only view a character.
+
+## 0.3.2 changes
+
+- Fixed: GitHub release flow is added. No sheet changes.
