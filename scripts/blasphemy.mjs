@@ -34,9 +34,21 @@ export const burstPowers = actor => ownedPowers(actor).map(power => power.item).
 /** The cost a power's labels suggest. Labels can be wrong or missing, so it is only a starting point. */
 export const suggestedCost = ({ system: s }) => ({ bursts: paid(s) ? 1 : 0, listed: labelled(s) });
 
-/** A power's costs as short labels. */
-export const powerChips = ({ system: s }) => [s.psycheBurstNoCost && (paid(s) ? "Free mode" : "Free"), s.psycheBurstCost && "1 burst",
-  s.psycheBurstMultCost && "Multiple bursts", !s.isPassive && !labelled(s) && "No cost listed", s.isHighBlasphemy && "High blasphemy"].filter(Boolean);
+/** A keyword entry often holds several, such as "Transmute, Touch, 1 scene, 1/rest." */
+const keywordFacts = s => (s.keywords ?? []).flatMap(entry => entry.split(","))
+  .map(word => word.trim().replace(/\.$/, "")).filter(Boolean).map(label => ({ label }));
+
+/** What a power costs, what kind it is, and its keywords. Costs have a star: "free", "one" or "many". */
+export const powerFacts = ({ system: s }) => [
+  s.psycheBurstNoCost && { label: paid(s) ? "Free mode" : "Free", star: "free" },
+  s.psycheBurstCost && { label: "1 burst", star: "one" },
+  s.psycheBurstMultCost && { label: "Multiple bursts", star: "many" },
+  !s.isPassive && !labelled(s) && { label: "No cost listed" },
+  // Most passives already say so in their keywords.
+  s.isPassive && !(s.keywords ?? []).some(keyword => /passive/i.test(keyword)) && { label: "Passive" },
+  s.isHighBlasphemy && { label: "High blasphemy" },
+  ...keywordFacts(s)
+].filter(Boolean);
 
 export async function blasphemyContext(actor, toggled) {
   const powerEntry = async (id, owned) => {
@@ -46,8 +58,8 @@ export async function blasphemyContext(actor, toggled) {
     return {
       ...entry(actor, POWERS, id), open: owned && toggled.has(id), passive: !!s.isPassive,
       usesBurst: !!item && usable(s),
-      chips: item ? [...(bond ? [`Bond: ${bond.name}`] : []), ...powerChips(item)] : [],
-      keywords: (s.keywords ?? []).join(", "), description: await describe(actor, item)
+      facts: item ? [...powerFacts(item), ...(bond ? [{ label: `Bond: ${bond.name}` }] : [])] : [],
+      description: await describe(actor, item)
     };
   };
   const owned = ownedPowers(actor);

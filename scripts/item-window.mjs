@@ -1,4 +1,4 @@
-import { belongsTo, powerChips } from "./blasphemy.mjs";
+import { belongsTo, powerFacts } from "./blasphemy.mjs";
 import { RICH_TYPES, SHEET_ID, isCustom, originId } from "./links.mjs";
 import { isAbilityOf } from "./sin.mjs";
 import { TEXT_FIELD, describe, editorHtml, toHtml, toStored } from "./text.mjs";
@@ -36,7 +36,7 @@ async function contents(item, actor) {
   } else if (item.type === "blasphemy") {
     const written = actor?.items.filter(own => own.type === "blasphemyPower" && !s.powers.includes(originId(own)) && belongsTo(item, own)) ?? [];
     const all = await rows([...s.powers, ...written.map(own => own.id)], power => ({
-      passive: power.system.isPassive, chips: powerChips(power), keywords: power.system.keywords.join(", ")
+      passive: power.system.isPassive, facts: powerFacts(power)
     }));
     sections = [
       { title: "Passives", rows: all.filter(power => power.passive) },
@@ -48,8 +48,8 @@ async function contents(item, actor) {
   } else if (item.type === "bond") {
     sections = [
       { title: "Strictures", rows: s.strictures.map(text => ({ isTask: true, text: Handlebars.escapeExpression(text) })) },
-      { title: "Abilities", rows: await rows(s.abilities, ability => ({ chips: [`Level ${ability.system.bondLevel}`] })) },
-      { title: "High blasphemy", rows: await rows([s.highBlasphemy], power => ({ chips: powerChips(power) })) }
+      { title: "Abilities", rows: await rows(s.abilities, ability => ({ facts: [{ label: `Level ${ability.system.bondLevel}` }] })) },
+      { title: "High blasphemy", rows: await rows([s.highBlasphemy], power => ({ facts: powerFacts(power) })) }
     ];
   }
   return sections.filter(section => section.rows.length);

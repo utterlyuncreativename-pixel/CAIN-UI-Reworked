@@ -29,9 +29,14 @@ function costLabel({ system: s }) {
   return s.psycheBurstCost ? `${s.psycheBurstCost} burst${s.psycheBurstCost > 1 ? "s" : ""}` : "All bursts, min 1";
 }
 
+const costFacts = ability => {
+  const label = costLabel(ability);
+  return label ? [{ label, star: ability.system.psycheBurstCost === 1 ? "one" : "many" }] : [];
+};
+
 export async function bondContext(actor, toggled) {
   const row = async ability => ({
-    id: ability.id, name: ability.name, level: ability.system.bondLevel, cost: costLabel(ability),
+    id: ability.id, name: ability.name, level: ability.system.bondLevel, cost: costLabel(ability), facts: costFacts(ability),
     open: !toggled.has(ability.id), description: await describe(actor, ability)
   });
   const list = bondList(actor);

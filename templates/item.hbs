@@ -18,8 +18,11 @@
   </div>{{/if}}
   {{#each sections}}<section class="castle-panel castle-contents"><h2>{{title}}</h2>
     {{#each rows}}{{#if isTask}}<div class="castle-task {{#if bold}}is-bold{{/if}}"><div class="castle-task-text">{{{text}}}</div>{{#if personal}}<i class="fas fa-user-pen castle-personal" data-tooltip="This character's own version"></i>{{/if}}</div>
-    {{else}}<details class="castle-entry" open><summary><span>{{name}}</span><span class="castle-chips">{{#each chips}}<span class="castle-chip">{{this}}</span>{{/each}}</span>{{#if personal}}<i class="fas fa-user-pen castle-personal" data-tooltip="This character's own version"></i>{{/if}}</summary><div class="castle-entry-text">{{#if keywords}}<small>{{keywords}}</small>{{/if}}<div>{{{text}}}</div></div></details>{{/if}}{{/each}}
+    {{else}}<details class="castle-entry" open><summary><span>{{name}}</span>{{#if personal}}<i class="fas fa-user-pen castle-personal" data-tooltip="This character's own version"></i>{{/if}}</summary><div class="castle-entry-text">{{> castleFacts this}}<div>{{{text}}}</div></div></details>{{/if}}{{/each}}
   </section>{{/each}}
   {{#if hasText}}<div class="castle-panel castle-rich">{{editor description target=target engine="prosemirror" button=false editable=editable}}</div>{{else}}{{#unless sections.length}}<p class="castle-empty">Nothing listed. Add entries on the character sheet.</p>{{/unless}}{{/if}}
   {{#if showSave}}<button type="button" class="castle-save" data-save-close><i class="fas fa-check"></i> Save and close</button>{{/if}}
 </form>
+{{#*inline "castleFacts"}}
+{{#if facts.length}}<div class="castle-facts">{{#each facts}}<span class="{{#if star}}is-{{star}}{{/if}}">{{#if star}}<i class="castle-star"></i>{{/if}}{{label}}</span>{{/each}}</div>{{/if}}
+{{/inline}}

@@ -211,14 +211,14 @@
 .cain-castle .castle-form .castle-skill>button,.cain-castle .castle-form .castle-skill>button:not(:disabled):hover{border:0;background:none;text-align:left;font:17px/1.2 var(--castle-display);text-transform:lowercase;letter-spacing:.03em;padding:5px 0;}
 .cain-castle .castle-form .castle-skill>button:not(:disabled):is(:hover,:focus-visible){color:#d0605a;outline:0;}
 .cain-castle .castle-skill .castle-pips{margin:0;gap:8px;}
-.cain-castle .castle-skill .castle-pips .castle-pip:not(:nth-child(4)),.cain-castle .castle-skill .castle-pips .castle-pip:not(:nth-child(4)):not(:disabled):hover{width:18px;height:18px;border:0;border-radius:0;background:none;}
-.cain-castle .castle-skill .castle-pips .castle-pip:not(:nth-child(4))::before{content:'';position:absolute;inset:0;pointer-events:none;background:#8a7d6b;mask:url('../assets/icons/skill-ring.svg') center / contain no-repeat;}
-.cain-castle .castle-skill .castle-pips .castle-pip:not(:nth-child(4)).is-on::before{background:#d4c5ae;mask-image:url('../assets/icons/skill-ring-marked.svg');}
+.cain-castle :is(.castle-skill,.castle-bond-level) .castle-pips .castle-pip:not(:nth-child(4)),.cain-castle :is(.castle-skill,.castle-bond-level) .castle-pips .castle-pip:not(:nth-child(4)):not(:disabled):hover{width:18px;height:18px;border:0;border-radius:0;background:none;}
+.cain-castle :is(.castle-skill,.castle-bond-level) .castle-pips .castle-pip:not(:nth-child(4))::before{content:'';position:absolute;inset:0;pointer-events:none;background:#8a7d6b;mask:url('../assets/icons/skill-ring.svg') center / contain no-repeat;}
+.cain-castle :is(.castle-skill,.castle-bond-level) .castle-pips .castle-pip:not(:nth-child(4)).is-on::before{background:#d4c5ae;mask-image:url('../assets/icons/skill-ring-marked.svg');}
 .cain-castle .castle-skill .castle-pips .castle-pip:nth-child(2)::before{rotate:80deg;}
 .cain-castle .castle-skill .castle-pips .castle-pip:nth-child(3)::before{rotate:-95deg;}
 .cain-castle .castle-skill:nth-child(even) .castle-pip:not(:nth-child(4))::before{scale:-1 1;}
-.cain-castle .castle-skill .castle-pips .castle-pip:not(:nth-child(4)):not(:disabled):hover::before{filter:brightness(1.35);}
-.cain-castle .castle-skill .castle-pips .castle-pip:not(:nth-child(4)).is-fresh::before{animation:castle-strike .22s ease-out backwards;}
+.cain-castle :is(.castle-skill,.castle-bond-level) .castle-pips .castle-pip:not(:nth-child(4)):not(:disabled):hover::before{filter:brightness(1.35);}
+.cain-castle :is(.castle-skill,.castle-bond-level) .castle-pips .castle-pip:not(:nth-child(4)).is-fresh::before{animation:castle-strike .22s ease-out backwards;}
 /* The fourth rank comes from sin marks: a cracked ring, slashed open when marked. */
 .cain-castle .castle-skill .castle-pips .castle-pip:nth-child(4),.cain-castle .castle-skill .castle-pips .castle-pip:nth-child(4):not(:disabled):hover{width:22px;height:22px;margin:-3px;border:0;border-radius:0;background:url('../assets/icons/rank-ring.svg') center / contain no-repeat;}
 .cain-castle .castle-skill .castle-pips .castle-pip.is-on:nth-child(4),.cain-castle .castle-skill .castle-pips .castle-pip.is-on:nth-child(4):not(:disabled):hover{background-image:url('../assets/icons/rank-ring-broken.svg');}
@@ -325,11 +325,21 @@
 .cain-castle .castle-entry-text{padding:0 4px 8px 20px;color:#c9c1b6;overflow-wrap:anywhere;}
 .cain-castle .castle-personal{color:var(--castle-muted);font-size:11px;margin-right:4px;}
 .cain-castle .castle-entry + .castle-search{margin-top:10px;}
-/* Blasphemies: powers, with their burst cost as chips. */
+/* Opened entries start with their facts as chips: burst cost with its star, then kind and keywords. Red spends bursts. */
+.cain-castle .castle-facts{display:flex;flex-wrap:wrap;gap:6px;margin:1px 0 8px;}
+.cain-castle .castle-facts span{position:relative;isolation:isolate;display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;font-size:12.5px;line-height:1;white-space:nowrap;font-variant-numeric:lining-nums;color:#d3c8b5;}
+.cain-castle .castle-facts span::before{content:'';position:absolute;inset:0;z-index:-1;border:5px solid transparent;border-image:url('../assets/icons/button-ink.svg') 5 stretch;background:#302d28;}
+.cain-castle .castle-facts span:nth-child(even)::before{scale:-1 1;}
+.cain-castle .castle-facts span:is(.is-one,.is-many){color:#f3e4cf;}
+.cain-castle .castle-facts span:is(.is-one,.is-many)::before{background:#782424;border-image-source:url('../assets/icons/button-ink-red.svg');}
+.cain-castle .castle-star{flex:none;width:14px;height:14px;background:currentColor;mask:url('../assets/icons/star-one.svg') center / contain no-repeat;}
+.cain-castle .is-many>.castle-star{width:21px;mask-image:url('../assets/icons/star-many.svg');}
+.cain-castle .is-free>.castle-star{mask-image:url('../assets/icons/star-free.svg');}
+.cain-castle .castle-level{font-weight:normal;font-size:12px;color:var(--castle-muted);}
+/* Blasphemies. */
 .cain-castle .castle-psyche-actions{display:flex;gap:8px;margin-bottom:8px;}
 .cain-castle .castle-psyche-actions button{flex:1;}
 .cain-castle .castle-blasphemy .castle-agenda-name{margin-bottom:6px;}
-.cain-castle .castle-entry .castle-chip{font-weight:normal;}
 .cain-castle .castle-form button.castle-use{margin-left:auto;color:#d0605a;}
 .cain-castle .castle-use + .castle-item-controls{margin-left:0;}
 .cain-castle .castle-available{margin-top:6px;}
