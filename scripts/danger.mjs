@@ -142,3 +142,26 @@ export async function setInjuries(actor, wanted, ask = true) {
     [`flags.${MODULE}.${TAKEN}`]: taken(actor) - back
   });
 }
+
+/** Offer the Divine Agony that comes with something bad. Asks nothing when it is full already. */
+export async function offerAgony(actor, reason) {
+  const { DialogV2 } = foundry.applications.api;
+  const { value, max } = actor.system.divineAgony;
+  if (value >= max) return;
+  const id = `castle-agony-${actor.id}`;
+  await foundry.applications.instances.get(id)?.close();
+  const action = await DialogV2.wait({
+    id,
+    classes: ["castle-roll-dialog"],
+    window: { title: "Divine Agony" },
+    position: { width: 340 },
+    content: `${who(actor)}<p class="castle-roll-description">${Handlebars.escapeExpression(reason)}</p>
+      <p class="castle-pool">${arrow("Divine Agony", value, value + 1)}</p>`,
+    rejectClose: false,
+    buttons: [{ action: "gain", label: "Gain it", class: "castle-paper", default: true }, { action: "skip", label: "No" }]
+  });
+  if (action !== "gain") return;
+  // It may have changed while the window was open.
+  const now = actor.system.divineAgony;
+  await actor.update({ "system.divineAgony.value": Math.min(now.max, now.value + 1) });
+}

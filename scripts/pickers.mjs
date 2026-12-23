@@ -84,7 +84,7 @@ export function sinPicker(actor, add) {
 }
 
 /** What the "+" on the Afflictions panel offers. */
-export function afflictionPicker(actor, add) {
+export function afflictionPicker(actor, add, afflict) {
   const held = item => holds(actor, AFFLICTIONS, item.id);
   return {
     placeholder: "Search afflictions",
@@ -93,7 +93,7 @@ export function afflictionPicker(actor, add) {
     groups: () => [others("affliction", "Afflictions", held)],
     // Their pictures show the kind of sin they come from.
     row: item => plainRow(item, plainText(item)),
-    write: [{ label: "Affliction", create: () => createSinItem(actor, "affliction") }]
+    write: [{ label: "Affliction", create: () => afflict(() => createSinItem(actor, "affliction")) }]
   };
 }
 

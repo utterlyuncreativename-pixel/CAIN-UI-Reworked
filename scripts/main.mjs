@@ -10,7 +10,7 @@ import {BOND_TYPES,attachBond,bondAbilityToChat,bondContext,breakStricture,remov
 import {endSession,gainXp} from "./progress.mjs";
 import {restDice,rollRest} from "./rest.mjs";
 import {addTalisman,markTalisman,removeTalisman,renameTalisman,resizeTalisman,syncExecution,talismanContext,ensureExecution} from "./talismans.mjs";
-import {setInjuries,setStress} from "./danger.mjs";
+import {offerAgony,setInjuries,setStress} from "./danger.mjs";
 import {usePsycheBurst} from "./burst-dialog.mjs";
 import {registerItemWindow} from "./item-window.mjs";
 import {editHook,hookToChat,removeHook} from "./hooks.mjs";
@@ -181,9 +181,15 @@ Hooks.once("init", () => {
         const data=itemData instanceof Array?itemData:[itemData];
         const supported=data.filter(d=>d.type==="item"),linked=data.filter(d=>attacherOf(d.type));
         if(supported.length+linked.length<data.length)ui.notifications.warn("This sheet has no place for some of these items. Bond abilities come with their bond.");
-        for(const d of linked)await attacherOf(d.type)(this.actor,d);
+        await this._castleAfflict(async()=>{for(const d of linked)await attacherOf(d.type)(this.actor,d);});
         const last=this._castleLastSort();
         return supported.length?super._onDropItemCreate(supported.map((d,i)=>({...withOurWindow(d),sort:last+(i+1)*CONST.SORT_INTEGER_DENSITY})),event):[];
+      }
+      // A new affliction gives Divine Agony. Edit mode is for corrections, so nothing asks there.
+      async _castleAfflict(fn){
+        const before=this.actor.system.afflictions.length;
+        await fn();
+        if(!this._castleEdit&&this.actor.system.afflictions.length>before)await offerAgony(this.actor,"You gained an affliction.");
       }
       // New items go to the end. With tied sort values, drag reordering lands in the wrong place.
       _castleLastSort(){return Math.max(0,...this.actor.items.map(i=>i.sort));}
@@ -260,7 +266,7 @@ Hooks.once("init", () => {
         coreSheet.activateListeners.call(this,html);
         this._castleLists??=new ItemLists(this);
         const add=item=>this._onDropItemCreate(item.toObject());
-        this._castleLists.activate(html[0],{abilities:abilitiesPicker(this.actor,add),sin:sinPicker(this.actor,add),afflictions:afflictionPicker(this.actor,add),gear:gearPicker(add,()=>this._castleCreateItem())});
+        this._castleLists.activate(html[0],{abilities:abilitiesPicker(this.actor,add),sin:sinPicker(this.actor,add),afflictions:afflictionPicker(this.actor,add,fn=>this._castleAfflict(fn)),gear:gearPicker(add,()=>this._castleCreateItem())});
         if(!this.isEditable)return;
         // Does nothing when the character has it. Otherwise the save renders the sheet again.
         ensureExecution(this.actor).catch(e=>console.error(`${ID} | Could not add the Execution talisman`,e));
@@ -349,7 +355,16 @@ Hooks.once("init", () => {
           if(el.dataset.recordField==="max"){r.max=clamp(el.value,1,60);r.value=Math.min(r.value,r.max);}
           else if(["name","description"].includes(el.dataset.recordField))r[el.dataset.recordField]=el.value;
         }));
-        act("[data-record-pip]",el=>mutate(el,list=>{const r=list.find(r=>r.id===el.dataset.id);if(!r)return;const n=clamp(el.dataset.recordPip,1,r.max);r.value=r.value===n?n-1:n;}));
+        act("[data-record-pip]",async el=>{
+          let filled=null;
+          await mutate(el,list=>{
+            const r=list.find(r=>r.id===el.dataset.id);if(!r)return;
+            const n=clamp(el.dataset.recordPip,1,r.max),before=r.value;
+            r.value=before===n?n-1:n;
+            if(before<r.max&&r.value>=r.max)filled=r;
+          });
+          if(filled&&el.dataset.group==="hooks"&&!this._castleEdit)await offerAgony(this.actor,`The hook "${filled.name||"Untitled"}" is full.`);
+        });
         act("[data-child-remove]",el=>mutate(el,list=>{const r=list.find(r=>r.id===el.dataset.parent);if(r)r.children=r.children.filter(c=>c.id!==el.dataset.childRemove);}));
         change("[data-child-field]",el=>mutate(el,list=>{const r=list.find(r=>r.id===el.dataset.parent);const c=r?.children?.find(c=>c.id===el.dataset.id);if(c&&["name","description"].includes(el.dataset.childField))c[el.dataset.childField]=el.value;}));
       }
