@@ -1,4 +1,4 @@
-# CAIN: CASTLE Character Sheet — 0.2.0 (experimental)
+# CAIN: CASTLE Character Sheet — 0.3.1 (experimental)
 
 An optional dark exorcist sheet for the CAIN Foundry system. Based on the public CAIN 1.3.26 source interface. Tested on Foundry 14; Foundry 13 should work but is untested.
 
@@ -51,3 +51,21 @@ Not run inside Foundry. If registration/rendering fails, send the Foundry versio
 - **Talismans:** now use CAIN's own talismans, with artwork.
 - **Dossier:** rich text biography, and appearance is now saved. Line breaks in older plain-text biographies are kept.
 - **GM:** show or hide a character in the Divine Agony tracker from the sheet header.
+
+## 0.3.0 changes
+
+- **New look:** the whole sheet is restyled as a hand-made case file, with scratched lettering, ink borders and hand-drawn icons on the same dark colors. The dialogs, item windows and text editor match it.
+- **Trackers:** each one has its own mark, such as stitched wounds, slashed talisman paper, CAIN's sin eyes and hooks, and its own small animation when it changes. "Execution" in the left column is now called "Stress".
+- **Layout:** talismans have their own tab, bonds moved from Dossier to Blasphemy, and Overview shows skills beside hooks with afflictions below. Tab order is Overview, Blasphemy, Agenda, Sin, Talismans, Equipment, Dossier.
+- **Talismans:** larger, and the talisman itself is the tracker. Click to add a slash, right-click to remove one.
+- **Skills:** the fourth rank, gained from sin marks, is always shown.
+- **Skill rolls:** the dialog draws the dice you are about to roll.
+- **Powers:** burst cost and keywords are shown as labels when a power is opened.
+- **Equipment:** kit points use CAIN's own tokens, and the generic kit icon is no longer repeated on every item.
+- **Reduced motion:** animations are turned off when your system asks for reduced motion.
+
+## 0.3.1 changes
+
+- **Stress and the Execution talisman are linked:** they are the same track, so marking one marks the other, and they share their maximum. If they differed before, stress wins. Characters on the original sheet are not affected.
+- Every character on this sheet always has the Execution talisman. It cannot be renamed or deleted, and a missing one is added when the sheet is opened by someone who can edit the character.
+- The empty Blasphemies card is hidden for people who can only view a character.
