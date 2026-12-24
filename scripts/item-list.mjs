@@ -73,7 +73,7 @@ export class ItemLists {
     });
     for (const button of root.querySelectorAll("[data-picker]")) button.addEventListener("click", () => {
       if (this.#picker) this.closePicker();
-      else this.#openPicker(button, pickers[button.dataset.picker]);
+      else this.openPicker(button, pickers[button.dataset.picker]);
     });
     this.#picker?.refresh();
   }
@@ -184,7 +184,7 @@ export class ItemLists {
    * @param {(item: Item) => Promise<void>} source.add
    * @param {{label: string, create: () => Promise<void>}[]} source.write
    */
-  #openPicker(opener, source) {
+  openPicker(opener, source) {
     if (!source) return;
     const element = popup("picker", `<input type="search" placeholder="${escape(source.placeholder)}" aria-label="${escape(source.placeholder)}">
       <div class="castle-picker-list"></div>

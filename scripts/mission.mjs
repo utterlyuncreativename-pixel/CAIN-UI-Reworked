@@ -2,7 +2,8 @@ import { activeBond, surviveMission } from "./bonds.mjs";
 import { allHealed } from "./danger.mjs";
 import { removeHooks, readHooks } from "./hooks.mjs";
 import { confirm, deleteCopies, ids, question, resolve } from "./links.mjs";
-import { option, who } from "./roll-dialog.mjs";
+import { afterGain } from "./progress.mjs";
+import { counter, option, who, wireCounters } from "./roll-dialog.mjs";
 import { AFFLICTIONS, once } from "./sin.mjs";
 import { toChat } from "./text.mjs";
 
@@ -15,7 +16,8 @@ const RULES = {
   halveSin: ["halve sin", "Offer to halve sin, rounded up."],
   healInjuries: ["heal injuries", "Offer to heal all injuries and give back the maximum stress they took."],
   clearAfflictions: ["clear afflictions", "Offer to remove afflictions."],
-  resetHooks: ["reset hooks", "Offer to remove hooks."]
+  resetHooks: ["reset hooks", "Offer to remove hooks."],
+  payScrip: ["pay scrip", "Ask how the hunt went and pay scrip for it, plus 1 XP and 1 scrip for each dead exorcist recovered."]
 };
 const setting = rule => `endMission.${rule}`;
 const follows = rule => game.settings.get(MODULE, setting(rule));
@@ -27,9 +29,13 @@ export function registerMissionSettings() {
 }
 
 /** What the start of a mission sets, as vanilla's "Reset Mission" does. Only what is not there yet. */
-function startChanges({ system: { stress, psycheBurst, kitPoints } }) {
+function startChanges(actor) {
+  const { stress, psycheBurst, kitPoints, injuries } = actor.system, hooks = readHooks(actor);
   return [
     { key: "stress", option: "Clear stress", label: "Stress", from: stress.value, to: 0 },
+    // Left over from before, or kept on purpose at the end of the last mission.
+    ...(follows("healInjuries") ? [{ key: "injuries", option: "Heal injuries", label: "Injuries", from: injuries.value, to: 0, update: allHealed(actor).update }] : []),
+    ...(follows("resetHooks") ? [{ key: "hooks", option: "Remove hooks", label: "Hooks", from: hooks.length, to: 0, update: removeHooks(actor, hooks.map(hook => hook.id)) }] : []),
     { key: "psycheBurst", option: "Ready psyche bursts", label: "Burst", from: psycheBurst.value, to: Math.min(BURSTS, psycheBurst.max) },
     { key: "kitPoints", option: "Refill kit points", label: "Kit points", from: kitPoints.value, to: kitPoints.max }
   ].filter(change => change.from !== change.to);
@@ -42,11 +48,13 @@ export const onMission = actor => !!actor.getFlag(MODULE, ACTIVE);
 
 export const startMission = actor => once(actor, async () => {
   const list = startChanges(actor);
+  const without = ["stress", ...(follows("healInjuries") ? ["injuries"] : []), ...(follows("resetHooks") ? ["hooks"] : [])]
+    .join(", ").replace(/, (\w+)$/, " or $1");
   const chosen = await foundry.applications.api.DialogV2.wait({
     classes: ["castle-roll-dialog"],
     window: { title: "Start mission" },
     position: { width: 380 },
-    content: `${who(actor)}<p class="castle-roll-description">A new hunt begins. An exorcist starts it with no stress, ${BURSTS} psyche bursts and full kit points.</p>${list.length ? `<div class="castle-roll-options is-named">
+    content: `${who(actor)}<p class="castle-roll-description">A new hunt begins. An exorcist starts it with no ${without}, ${BURSTS} psyche bursts and full kit points.</p>${list.length ? `<div class="castle-roll-options is-named">
       ${list.map(change => option(change.key, change.option, [step(change)], false, true)).join("")}</div>` : ""}`,
     rejectClose: false,
     buttons: [
@@ -61,7 +69,7 @@ export const startMission = actor => once(actor, async () => {
   // The character may have changed while the window was open.
   const changes = startChanges(actor).filter(change => chosen.includes(change.key));
   await actor.update({
-    [`flags.${MODULE}.${ACTIVE}`]: true, ...Object.fromEntries(changes.map(change => [`system.${change.key}.value`, change.to]))
+    [`flags.${MODULE}.${ACTIVE}`]: true, ...Object.assign({}, ...changes.map(change => change.update ?? { [`system.${change.key}.value`]: change.to }))
   });
   const lines = changes.map(change => `<li>${change.label}: ${step(change)}</li>`).join("");
   await toChat(actor, `<h3>Mission start</h3>${lines ? `<ul>${lines}</ul>` : ""}`);
@@ -113,6 +121,27 @@ function countMission(actor) {
   return { missions: { from, to }, cat: after === cat ? null : { from: CATS[cat], to: CATS[after] } };
 }
 
+/** How a hunt can end for those who survive it, and what CAIN pays. */
+const OUTCOMES = {
+  executed: ["Sin executed", 5], spared: ["Sin spared", 3], gone: ["No sin left, hazard pay", 3], failed: ["Execution failed", -1]
+};
+const MAX_RECOVERED = 9, MAX_SCRIP = 1000;
+
+/** Scrip and XP for the way the hunt ended. XP is null when there is no room for the advance it would give. */
+function payment(actor, { outcome, recovered }) {
+  const { scrip, xp } = actor.system;
+  const total = Math.min(MAX_SCRIP, Math.max(0, scrip + (OUTCOMES[outcome]?.[1] ?? 0) + recovered));
+  return { scrip: { from: scrip, to: total }, xp: recovered ? afterGain(actor, recovered) : { value: xp.value, advances: actor.system.advancements.value } };
+}
+
+function describePayment(actor, answers) {
+  const { scrip, xp } = payment(actor, answers);
+  return [
+    `Scrip: ${step(scrip)}`,
+    ...(answers.recovered ? [xp ? `XP: +${answers.recovered}${xp.advances > actor.system.advancements.value ? ", and an advance" : ""}` : "No room for more XP: spend an advance first"] : [])
+  ];
+}
+
 /** Everything the end of a mission can change, by the rules this world follows. */
 function endChanges(actor) {
   const { sinOverflow, injuries } = actor.system;
@@ -141,7 +170,15 @@ async function settleMission(actor) {
   const list = (title, rows) => rows.length ? `<h3>${title}</h3>${rows.map(row => option(row.key, escape(row.name), [], false, true)).join("")}` : "";
   const maxStress = offer.injuries && offer.injuries.maxStress !== actor.system.stress.max
     ? [`Max stress ${step({ from: actor.system.stress.max, to: offer.injuries.maxStress })}`] : [];
-  const ticked = await foundry.applications.api.DialogV2.wait({
+  const pays = follows("payScrip");
+  const read = form => ({
+    ticked: [...form.querySelectorAll("input[type=checkbox]:checked")].map(input => input.name),
+    ...(pays ? {
+      outcome: form.elements.outcome.value,
+      recovered: Math.min(MAX_RECOVERED, Math.max(0, Math.trunc(Number(form.elements.recovered.value)) || 0))
+    } : {})
+  });
+  const answers = await foundry.applications.api.DialogV2.wait({
     id,
     classes: ["castle-roll-dialog"],
     window: { title: "End mission" },
@@ -149,30 +186,53 @@ async function settleMission(actor) {
     content: `${question(actor, "The hunt is over and your exorcist survived.", offer.afflictions.map(row => row.id))}
       ${offer.injuries || offer.afflictions.length
     ? `<p class="castle-roll-description">End the session first if you still need its XP: it asks about injuries and afflictions.</p>` : ""}
+      ${pays ? `<div class="castle-fields castle-outcome">
+        <label><span>Outcome</span><select name="outcome">${Object.entries(OUTCOMES).map(([key, [label, scrip]]) =>
+    `<option value="${key}">${label} (${scrip > 0 ? "+" : "\u2212"}${Math.abs(scrip)} scrip)</option>`).join("")}</select></label>
+        <label for="${id}-recovered"><span>Dead recovered</span>${counter("recovered", { id: `${id}-recovered`, max: MAX_RECOVERED })}</label></div>` : ""}
       <div class="castle-roll-options is-named">
         ${offer.sin ? option("sin", "Halve sin", [step(offer.sin)], false, true) : ""}
         ${offer.injuries ? option("injuries", "Heal injuries", [step(offer.injuries), ...maxStress], false, true) : ""}
         ${offer.bond ? option("bond", "Raise bond", [`${escape(offer.bond.name)} ${step(offer.bond)}`], false, true) : ""}
         ${list("Afflictions to clear", offer.afflictions)}${list("Hooks to remove", offer.hooks)}
       </div>
-      <div class="castle-pool"><div>Missions survived: ${step(offer.missions)}</div>
+      <div class="castle-pool" aria-live="polite"><div class="castle-payment"></div><div>Missions survived: ${step(offer.missions)}</div>
         ${offer.cat ? `<div>CAT ${offer.cat.from} \u2192 CAT ${offer.cat.to}</div>` : ""}</div>`,
     rejectClose: false,
     buttons: [
       {
         action: "end", label: "End mission", class: "castle-paper", default: true,
-        callback: (event, button) => [...button.form.querySelectorAll("input[type=checkbox]:checked")].map(input => input.name)
+        callback: (event, button) => read(button.form)
       },
       { action: "cancel", label: "Cancel", callback: () => null }
-    ]
+    ],
+    // v13+ passes the dialog as the second argument; v12 passes its element.
+    render: (event, target) => {
+      if (!pays) return;
+      const root = target.element ?? target;
+      const form = root.querySelector("form") ?? root.closest("form");
+      wireCounters(form);
+      const refresh = () => {
+        form.querySelector(".castle-payment").innerHTML = describePayment(actor, read(form)).map(line => `<div>${line}</div>`).join("");
+      };
+      form.addEventListener("input", refresh);
+      refresh();
+    }
   });
-  if (!Array.isArray(ticked)) return null;
+  if (!answers || typeof answers !== "object") return null;
 
   // The character may have changed while the window was open.
-  const now = endChanges(actor), has = key => ticked.includes(key);
+  const now = endChanges(actor), has = key => answers.ticked.includes(key);
   const afflictions = now.afflictions.filter(row => has(row.key)), hooks = now.hooks.filter(row => has(row.key));
   const gone = afflictions.map(row => row.id);
   const update = { ...missionUpdate(actor, now.missions.to), [`flags.${MODULE}.${ACTIVE}`]: false }, lines = [];
+  if (pays) {
+    const { scrip, xp } = payment(actor, answers);
+    update["system.scrip"] = scrip.to;
+    if (xp && answers.recovered) Object.assign(update, { "system.xp.value": xp.value, "system.advancements.value": xp.advances });
+    lines.push(OUTCOMES[answers.outcome][0], ...describePayment(actor, answers));
+    if (answers.recovered) lines.push(`Dead exorcists recovered: ${answers.recovered}`);
+  }
   if (now.sin && has("sin")) {
     update["system.sinOverflow.value"] = now.sin.to;
     lines.push(`Sin: ${step(now.sin)}`);

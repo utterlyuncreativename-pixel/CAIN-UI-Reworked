@@ -7,6 +7,7 @@ import {ABILITIES,AGENDA_TYPES,BOLD,PLAIN,agendaContext,attachAgendaItem,createA
 import {BLASPHEMIES,BLASPHEMY_TYPES,POWERS,attachBlasphemyItem,blasphemyContext,createBlasphemyItem,removeBlasphemy} from "./blasphemy.mjs";
 import {AFFLICTIONS,MARKS,MARK_ABILITIES,SIN_TYPES,attachSinItem,clearMarks,createSinItem,evolveMark,gainSin,removeAbility,removeMark,rollMark,rollResist,rollSin,setSin,sinContext,sinOverflow} from "./sin.mjs";
 import {BOND_TYPES,attachBond,bondAbilityToChat,bondContext,breakStricture,removeBond,setBondLevel,surviveMission,toggleActiveBond,useBondAbility} from "./bonds.mjs";
+import {setSkillIncreases,skillIncreases,spendAdvance,MAX_INCREASES} from "./advance.mjs";
 import {endSession,gainXp} from "./progress.mjs";
 import {cancelMission,endMission,missionsSurvived,onMission,registerMissionSettings,setMissions,startMission} from "./mission.mjs";
 import {restDice,rollRest} from "./rest.mjs";
@@ -237,7 +238,7 @@ Hooks.once("init", () => {
           const segments=pips(value,max);
           // As on the vanilla sheet, each sheet starts at a random eye.
           if(kind==="eye")for(const segment of segments)segment.eye=eye(segment.n+(this.sheetConstants?.SINVisualOffset??0),segment.on);
-          return {key,label,kind,min,cap,max,value,overflow:key==="sinOverflow"&&value>=max,segments:this._castleChanges(key,value,segments)};
+          return {key,label,kind,spend:key==="advancements"&&value>0,min,cap,max,value,overflow:key==="sinOverflow"&&value>=max,segments:this._castleChanges(key,value,segments)};
         });
         const skills=Object.entries(s.skills??{}).map(([key,v])=>({key,label:game.i18n.localize(`CAIN.Skill.${key}.long`),tooltip:game.i18n.localize(`CAIN.Skill.${key}.description`),value:number(v.value),segments:this._castleChanges(`skill-${key}`,number(v.value),pips(v.value,4)).map(rank=>({...rank,locked:!!this._castleEdit&&isSinRank(this.actor,key,rank.n)})),max:4}));
         const enrichOptions={secrets:this.actor.isOwner,rollData:this.actor.getRollData(),relativeTo:this.actor};
@@ -250,7 +251,7 @@ Hooks.once("init", () => {
         for(const talisman of talismans)this._castleChanges(`talisman-${talisman.index}-${talisman.name}`,talisman.value,talisman.segments);
         return {...ctx,actor:this.actor,system:s,editable:this.isEditable,enrichedBiography,enrichedMarkLook,
           // The CAIN character schema has no appearance field, so it lives in a module flag.
-          appearance:this.actor.getFlag(ID,"appearance")??"",missions:missionsSurvived(this.actor),onMission:onMission(this.actor),vitals:vitalDefs.map(([key,label])=>({key,label,value:s[key]})),
+          appearance:this.actor.getFlag(ID,"appearance")??"",missions:missionsSurvived(this.actor),increases:{value:skillIncreases(this.actor),max:MAX_INCREASES},onMission:onMission(this.actor),vitals:vitalDefs.map(([key,label])=>({key,label,value:s[key]})),
           editMode:!!this._castleEdit,skills,psyche:s.psyche,resources:resources.filter(r=>!["xp","advancements","kitPoints"].includes(r.key)),
           advancement:resources.filter(r=>["xp","advancements"].includes(r.key)),kit:resources.filter(r=>r.key==="kitPoints"),
           cat:roman[number(s.CATLEVEL?.value)]??s.CATLEVEL?.value,
@@ -278,6 +279,8 @@ Hooks.once("init", () => {
         const act=(selector,fn)=>html.on("click",selector,guarded(async ev=>{ev.preventDefault();if(!this.actor.isOwner)return;await fn(ev.currentTarget,ev);}));
         const change=(selector,fn)=>html.on("change",selector,guarded(async ev=>{if(!this.actor.isOwner)return;await fn(ev.currentTarget,ev);}));
         act("[data-edit-toggle]",async()=>{this._castleEdit=!this._castleEdit;this.render(false);});
+        act("[data-advance]",()=>spendAdvance(this));
+        change("[data-increases]",el=>setSkillIncreases(this.actor,el.value));
         change("[data-missions]",el=>setMissions(this.actor,el.value));
         change("[data-cat]",async el=>this.actor.update({"system.CATLEVEL.value":clamp(el.value,0,roman.length-1)}));
         act("[data-resource-pip]",async el=>{

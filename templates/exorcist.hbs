@@ -26,7 +26,7 @@
               </div>
             </div>
           </header></div>
-          <div class="castle-panel"><h2>Advancement</h2>{{#each advancement}}<div class="castle-adv"><span>{{label}} <small>{{value}}/{{max}}</small></span><div class="castle-pips {{kind}}">{{#each segments}}<button type="button" class="castle-pip {{#if on}}is-on{{/if}} {{change}}" data-resource-pip="{{../key}}" data-n="{{n}}" {{#unless @root.editable}}disabled{{/unless}} aria-label="{{../label}} {{n}}"></button>{{/each}}</div>{{#if @root.editMode}}<label class="castle-max">Max <input type="number" data-resource-max="{{key}}" value="{{max}}" min="{{min}}" max="{{cap}}"></label>{{/if}}</div>{{/each}}
+          <div class="castle-panel"><h2>Advancement</h2>{{#each advancement}}<div class="castle-adv"><span>{{label}} <small>{{value}}/{{max}}</small></span>{{#if spend}}{{#if @root.editable}}{{#unless @root.editMode}}<button type="button" class="castle-secondary castle-spend" data-advance>Spend</button>{{/unless}}{{/if}}{{/if}}<div class="castle-pips {{kind}}">{{#each segments}}<button type="button" class="castle-pip {{#if on}}is-on{{/if}} {{change}}" data-resource-pip="{{../key}}" data-n="{{n}}" {{#unless @root.editable}}disabled{{/unless}} aria-label="{{../label}} {{n}}"></button>{{/each}}</div>{{#if @root.editMode}}<label class="castle-max">Max <input type="number" data-resource-max="{{key}}" value="{{max}}" min="{{min}}" max="{{cap}}"></label>{{/if}}</div>{{/each}}
             {{#if editable}}<div class="castle-psyche-actions castle-advance-actions"><button type="button" class="castle-paper" data-xp-gain>Gain 1 XP</button>{{#if onMission}}{{#if editMode}}<button type="button" class="castle-paper" data-mission-cancel data-tooltip="Leave the mission without ending it">Cancel mission</button>{{else}}<button type="button" class="castle-paper" data-mission-end data-tooltip="After a hunt you survived: recover and count the mission">End mission</button>{{/if}}{{else}}<button type="button" class="castle-paper" data-mission-start>Start mission</button>{{/if}}<button type="button" class="castle-paper" data-session-end data-tooltip="After every evening of play: the XP questions">End session</button></div>{{/if}}</div>
         </div>
         <div class="castle-grid">
@@ -120,10 +120,14 @@
       <div class="tab" data-group="primary" data-tab="dossier">
         <div class="castle-panel"><h2>Personal dossier</h2>
           <div class="castle-dossier-top">
-            <div class="castle-vitals">{{#each vitals}}<label><span>{{label}}</span><input type="text" name="system.{{key}}" value="{{value}}" {{#unless @root.editable}}disabled{{/unless}}></label>{{/each}}<label data-tooltip="Missions survived"><span>Missions</span>{{#if editMode}}<input type="number" data-missions value="{{missions}}" min="0" step="1" aria-label="Missions survived">{{else}}<strong>{{missions}}</strong>{{/if}}</label></div>
+            <div class="castle-vitals">{{#each vitals}}<label><span>{{label}}</span><input type="text" name="system.{{key}}" value="{{value}}" {{#unless @root.editable}}disabled{{/unless}}></label>{{/each}}</div>
             <label class="castle-appearance"><span>Appearance</span><textarea name="flags.cain-castle.appearance" {{#unless editable}}disabled{{/unless}}>{{appearance}}</textarea></label>
           </div>
         </div>
+        <div class="castle-panel"><h2>Service record</h2><div class="castle-service">
+          <label><span>Missions survived</span>{{#if editMode}}<input type="number" data-missions value="{{missions}}" min="0" step="1">{{else}}<strong>{{missions}}</strong>{{/if}}</label>
+          <label><span>Skill increases</span>{{#if editMode}}<input type="number" data-increases value="{{increases.value}}" min="0" max="{{increases.max}}" step="1">{{else}}<strong>{{increases.value}}/{{increases.max}}</strong>{{/if}}</label>
+        </div></div>
         <div class="castle-panel castle-rich"><h2>Biography</h2>{{editor enrichedBiography target="system.biography" engine="prosemirror" button=true editable=editable}}</div>
       </div>
     </section>

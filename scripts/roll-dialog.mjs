@@ -6,10 +6,10 @@ function baseDice(actor, skill) {
 /** Whose dialog it is. Not in the title: the display font draws a colon like a semicolon. */
 export const who = actor => `<p class="castle-roll-who">${Handlebars.escapeExpression(actor.name)}</p>`;
 
-/** A checkbox row. Facts are labels, or { label, star } for a burst cost, shown as chips. */
-export function option(name, label, facts, disabled = false, checked = false) {
+/** A checkbox row, or one of several choices when "radio" holds its value. Facts are labels, or { label, star } for a burst cost, shown as chips. */
+export function option(name, label, facts, disabled = false, checked = false, radio = "") {
   const chip = fact => fact.star ? `<span class="is-${fact.star}"><i class="castle-star"></i>${fact.label}</span>` : `<span>${fact}</span>`;
-  return `<label class="castle-check ${disabled ? "is-disabled" : ""}"><input type="checkbox" name="${name}" ${disabled ? "disabled" : ""} ${checked ? "checked" : ""}>
+  return `<label class="castle-check ${disabled ? "is-disabled" : ""}"><input type="${radio ? "radio" : "checkbox"}" name="${name}" ${radio ? `value="${radio}"` : ""} ${disabled ? "disabled" : ""} ${checked ? "checked" : ""}>
     <span class="castle-check-box" aria-hidden="true"></span><span class="castle-check-label">${label}</span>
     ${facts.length ? `<span class="castle-facts">${facts.map(chip).join("")}</span>` : ""}</label>`;
 }

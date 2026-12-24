@@ -64,6 +64,25 @@ export function abilitiesPicker(actor, add) {
   };
 }
 
+const UPGRADES = {
+  ability: { types: { agendaAbility: "Agenda abilities" }, placeholder: "Search agenda abilities", write: ["Agenda ability"] },
+  power: { types: { blasphemyPower: "Powers", blasphemy: "Blasphemies" }, placeholder: "Search powers and blasphemies", write: ["Power", "Blasphemy"] }
+};
+
+/** What an advance can buy: a part of what the Abilities tab offers. "buy" wraps whatever gains the item. */
+export function advancePicker(actor, kind, buy, add) {
+  const { types, placeholder, write } = UPGRADES[kind];
+  const source = abilitiesPicker(actor, item => buy(item.name, () => add(item)));
+  return {
+    ...source, types, placeholder,
+    groups: () => {
+      const groups = source.groups().map(group => ({ ...group, items: group.items.filter(item => item.type in types) })).filter(group => group.items.length);
+      return groups.length ? groups : Object.entries(types).map(([type, title]) => others(type, title, source.held));
+    },
+    write: source.write.filter(({ label }) => write.includes(label)).map(({ label, create }) => ({ label, create: () => buy(`a new ${label.toLowerCase()}`, create) }))
+  };
+}
+
 /** What the "+" on the Sin tab offers. */
 export function sinPicker(actor, add) {
   const held = item => holds(actor, item.type === "sinMark" ? MARKS : MARK_ABILITIES, item.id);

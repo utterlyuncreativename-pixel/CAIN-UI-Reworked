@@ -7,7 +7,7 @@ import { describe, toChat } from "./text.mjs";
 const escape = text => Handlebars.escapeExpression(text);
 
 /** XP and advances after gaining some XP, or null when the advances would not fit. */
-function afterGain(actor, gained) {
+export function afterGain(actor, gained) {
   const { xp, advancements } = actor.system;
   const total = xp.value + gained;
   const value = total % xp.max, advances = advancements.value + Math.floor(total / xp.max);

@@ -145,30 +145,39 @@ export async function once(actor, fn) {
   try { await fn(); } finally { rolling.delete(actor.uuid); }
 }
 
-/** Gain an ability, then offer the skill rank it may give. That window can stay open, so it must not hold up other rolls. */
-async function gainOnce(actor, fn) {
+/**
+ * Gain an ability, then offer the skill rank it may give. That window can stay open, so it must not hold up other rolls.
+ * @param {Function} [pay] Called once something was really gained.
+ */
+async function gainOnce(actor, fn, pay) {
   let ability = null;
   await once(actor, async () => { ability = await fn(); });
-  if (ability) await offerSkill(actor, ability);
+  if (!ability) return;
+  await pay?.();
+  await offerSkill(actor, ability);
 }
 
-/** Give a random ability of a mark that the character lacks, and the mark itself if it is new. Returns the ability's id. */
-async function gainAbility(actor, mark, title, rolls, how) {
-  const note = how ? `<p><em>${how}</em></p>` : "";
-  const pool = missingAbilities(actor, mark);
-  if (!pool.length) {
-    await rollCard(actor, rolls, `<h3>${escape(title)}</h3>${note}<p>No abilities of ${escape(mark.name)} are left to gain.</p>`);
-    return null;
-  }
-  const pick = await roll(`1d${pool.length}`);
-  const ability = pool[pick.total - 1];
-  const isNew = !holds(actor, MARKS, originId(mark));
+const isComplete = async (actor, mark, title, rolls) => {
+  if (missingAbilities(actor, mark).length) return false;
+  await rollCard(actor, rolls, `<h3>${escape(title)}</h3><p>No abilities of ${escape(mark.name)} are left to gain.</p>`);
+  return true;
+};
+
+/** Give an ability of a mark, and the mark itself if it is new. Returns the ability's id. */
+async function giveAbility(actor, mark, ability, title, rolls, how) {
   await actor.update({
-    ...(isNew ? { [`system.${MARKS}`]: [...ids(actor, MARKS), mark.id] } : {}),
+    ...(holds(actor, MARKS, originId(mark)) ? {} : { [`system.${MARKS}`]: [...ids(actor, MARKS), mark.id] }),
     [`system.${MARK_ABILITIES}`]: [...ids(actor, MARK_ABILITIES), ability]
   });
-  await rollCard(actor, [...rolls, pick], `<p><strong>${escape(title)}</strong></p>${note}${chatContent(actor, resolve(actor, ability))}`);
+  await rollCard(actor, rolls, `<p><strong>${escape(title)}</strong></p><p><em>${how}</em></p>${chatContent(actor, resolve(actor, ability))}`);
   return ability;
+}
+
+/** Give a random ability of a mark that the character lacks. */
+async function gainAbility(actor, mark, title, rolls, how) {
+  if (await isComplete(actor, mark, title, rolls)) return null;
+  const pool = missingAbilities(actor, mark), pick = await roll(`1d${pool.length}`);
+  return giveAbility(actor, mark, pool[pick.total - 1], title, [...rolls, pick], how);
 }
 
 async function chooseMark(actor, marks) {
@@ -220,10 +229,46 @@ export const rollMark = actor => gainOnce(actor, async () => {
     isSix ? "Rolled a 6: chosen mark." : `Rolled a ${first.total}: random mark.`);
 });
 
-export const evolveMark = (actor, id) => gainOnce(actor, async () => {
-  const mark = resolve(actor, id);
-  if (mark && ids(actor, MARKS).includes(id)) return gainAbility(actor, mark, `${mark.name} evolves`, [], "");
-});
+async function chooseAbility(actor, mark) {
+  const choices = missingAbilities(actor, mark).map(id => resolve(actor, id));
+  return foundry.applications.api.DialogV2.wait({
+    classes: ["castle-roll-dialog"],
+    window: { title: `${mark.name} evolves` },
+    position: { width: 440 },
+    content: `${who(actor)}<p class="castle-roll-description">You have the rolled ability already, so choose a new one.</p>
+      <div class="castle-roll-options">${choices.map((item, i) =>
+    option("ability", `<strong>${escape(item.name)}</strong><br>${escape(plainText(item))}`, [], false, !i, item.id)).join("")}</div>`,
+    rejectClose: false,
+    buttons: [{ action: "choose", label: "Choose", class: "castle-paper", default: true, callback: (event, button) => button.form.elements.ability.value }]
+  });
+}
+
+// Marks that rolled a duplicate while the choice was put off. The next click asks again instead of rolling anew.
+const duplicates = new Set();
+
+/** The marks that still have abilities to gain. */
+export const evolvable = actor => ids(actor, MARKS).map(id => ({ id, item: resolve(actor, id) }))
+  .filter(({ item }) => item && missingAbilities(actor, item).length).map(({ id, item }) => ({ id, name: item.name }));
+
+/** Roll one of the mark's abilities. On a duplicate the player chooses. */
+export const evolveMark = (actor, id, pay) => gainOnce(actor, async () => {
+  const mark = resolve(actor, id), title = `${mark?.name} evolves`;
+  if (!mark || !ids(actor, MARKS).includes(id) || await isComplete(actor, mark, title, [])) return null;
+  const all = catalogue(mark).filter(ability => resolve(actor, ability)), key = `${actor.uuid} ${originId(mark)}`;
+  const waiting = duplicates.has(key), die = waiting ? null : await roll(`1d${all.length}`), rolls = die ? [die] : [];
+  const rolled = die && all[die.total - 1];
+  if (rolled && !holds(actor, MARK_ABILITIES, rolled)) return giveAbility(actor, mark, rolled, title, rolls, `Rolled a ${die.total}.`);
+
+  const missing = missingAbilities(actor, mark);
+  const ability = missing.length === 1 ? missing[0] : await chooseAbility(actor, mark);
+  if (!missing.includes(ability)) {
+    duplicates.add(key);
+    if (die) await rollCard(actor, rolls, `<h3>${escape(title)}</h3><p><em>Rolled a ${die.total}, a duplicate. The ability is still to be chosen.</em></p>`);
+    return null;
+  }
+  duplicates.delete(key);
+  return giveAbility(actor, mark, ability, title, rolls, die ? `Rolled a ${die.total}, a duplicate: chosen ability.` : "Chosen after a duplicate.");
+}, pay);
 
 /** Set sin from the tracker. Filling it opens the overflow window. */
 export async function setSin(actor, wanted, ask = true) {

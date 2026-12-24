@@ -233,6 +233,7 @@
 .cain-castle :is(.castle-adv,.castle-scrip)>span{font:16px/1.2 var(--castle-display);text-transform:lowercase;letter-spacing:.03em;}
 .cain-castle .castle-adv>span small{font-family:Georgia,'Times New Roman',serif;letter-spacing:0;}
 .cain-castle .castle-adv .castle-pips{margin:0;}
+.cain-castle .castle-form .castle-spend{margin-right:auto;min-height:0;line-height:1.2;}
 .cain-castle .castle-adv .castle-pip{width:12px;height:12px;min-width:12px;}
 /* Entries are parted by a scratched line, drawn wider on every other one so they differ. */
 .cain-castle :is(.castle-record,.castle-task,.castle-entry){background:url('../assets/icons/line-dim.svg') 0 100% / 100% 5px no-repeat;}
@@ -476,7 +477,11 @@
 .cain-castle .castle-vitals label{display:grid;grid-template-columns:62px minmax(0,1fr);align-items:center;gap:6px;}
 .cain-castle .castle-vitals span,.cain-castle .castle-appearance span{font:15px/1.2 var(--castle-display);letter-spacing:.03em;text-transform:lowercase;color:var(--castle-muted);}
 .cain-castle .castle-form .castle-vitals input{padding:3px 6px;}
-.cain-castle .castle-vitals strong{padding:3px 6px;font-weight:normal;font-variant-numeric:lining-nums;}
+.cain-castle .castle-service{display:flex;flex-wrap:wrap;gap:4px 40px;}
+.cain-castle .castle-service label{display:flex;align-items:center;gap:10px;min-height:28px;}
+.cain-castle .castle-service span{font:15px/1.2 var(--castle-display);letter-spacing:.03em;text-transform:lowercase;color:var(--castle-muted);}
+.cain-castle .castle-service strong{font-weight:normal;font-variant-numeric:lining-nums;}
+.cain-castle .castle-form .castle-service input{width:52px;padding:3px 6px;}
 .cain-castle .castle-appearance{display:flex;flex-direction:column;gap:4px;}
 .cain-castle .castle-form .castle-appearance textarea{flex:1;min-height:130px;}
 .cain-castle .castle-rich .editor{position:relative;height:auto;min-height:220px;overflow:visible;color:var(--castle-ink);}
@@ -565,6 +570,18 @@ body:has(.cain-castle .editor-menu) #prosemirror-dropdown li:hover{background:#7
 .castle-roll-dialog .castle-question{margin:4px 0 14px;font-size:15px;}
 .castle-roll-dialog .castle-question:not(:last-child){margin-bottom:6px;}
 .castle-roll-dialog .castle-roll-description:last-child{margin-bottom:14px;}
+.castle-roll-dialog .castle-fields.castle-outcome label{grid-template-columns:140px minmax(0,1fr);}
+.castle-roll-dialog .castle-outcome{margin:8px 0;}
+.castle-roll-dialog .castle-upgrade{margin-top:12px;}
+.castle-roll-dialog .castle-upgrade option:disabled{color:#7d766b;}
+/* The Evolve button's glitch, on the row that spends an advance on it. */
+.castle-roll-dialog .castle-succumb{position:relative;display:inline-block;}
+.castle-roll-dialog .castle-succumb::before,.castle-roll-dialog .castle-succumb::after{content:'succumb to sin';position:absolute;inset:0 -4px;padding-left:4px;pointer-events:none;background:#191a1c;color:#d0605a;clip-path:inset(0 0 100% 0);}
+.castle-roll-dialog .castle-succumb::after{color:#e9836f;}
+.castle-roll-dialog .castle-succumb::before{animation:castle-twitch 7s steps(1,end) infinite;}
+.castle-roll-dialog label:is(:hover,:focus-within) .castle-succumb::before{animation:castle-tear-a 1.3s steps(1,end) infinite;}
+.castle-roll-dialog label:is(:hover,:focus-within) .castle-succumb::after{animation:castle-tear-b 1.3s steps(1,end) infinite;}
+@media (prefers-reduced-motion:reduce){.castle-roll-dialog .castle-succumb::before,.castle-roll-dialog .castle-succumb::after{animation:none!important;}.castle-roll-dialog label:is(:hover,:focus-within) .castle-succumb::before{clip-path:inset(0);}}
 .castle-roll-dialog .castle-roll-options{display:grid;gap:0;max-height:50vh;overflow-y:auto;}
 .castle-roll-dialog .castle-roll-options:last-child{margin-bottom:14px;}
 .castle-roll-dialog .castle-roll-options label{position:relative;display:flex;align-items:center;gap:10px;min-height:36px;padding:3px 0;cursor:pointer;background:url('../assets/icons/line-dim.svg') 0 100% / 100% 5px no-repeat;}
