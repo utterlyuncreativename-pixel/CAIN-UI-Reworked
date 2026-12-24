@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.1
+
+- **Choosing an agenda:** after you add an agenda or a blasphemy, the window goes straight to what it offers. A new character is asked to choose 1 agenda ability, and the Abilities tab says so while there is none.
+- **Double clicks:** double-clicking "Add" no longer adds a second item that moved under the cursor.
+- **Item windows:** show the same symbol as the list they were opened from.
+- **Tooltips:** all of them on the sheet and in item windows now look like the hover cards.
+- **Hooks and talismans:** their size is now called "Maximum", as on the trackers, instead of "Slashes".
+- **Portrait:** large pictures are scaled down smoothly. Clicking the portrait shows the whole picture, and changing it is only possible in edit mode.
+
 ## 1.0.0
 
 - **No longer experimental:** the sheet is now listed as "CAIN: CASTLE". Characters already using it keep it.

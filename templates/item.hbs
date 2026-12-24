@@ -1,6 +1,6 @@
-<form class="castle-form castle-item-form" autocomplete="off">
+<form class="castle-form castle-item-form" autocomplete="off" data-tooltip-class="castle-tooltip">
   <header class="castle-item-head">
-    <img src="{{item.img}}" data-edit="img" alt="" {{#if editable}}data-tooltip="Change image"{{/if}}>
+    <span class="castle-item-picture">{{#if isBondAbility}}<span class="castle-mark">{{system.bondLevel}}</span>{{else if mark}}<span class="castle-mark is-{{mark}}"><i class="castle-star"></i></span>{{/if}}{{#if editable}}<img src="{{item.img}}" data-edit="img" alt="" data-tooltip="Change image">{{else}}{{#unless (or mark isBondAbility)}}<img src="{{item.img}}" alt="">{{/unless}}{{/if}}</span>
     {{#if isTask}}<strong>Agenda task</strong>{{else if readOnlyName}}<strong>{{item.name}}</strong>{{else}}<input type="text" name="name" value="{{item.name}}" placeholder="Name" aria-label="Name" {{#unless editable}}disabled{{/unless}}>{{/if}}
   </header>
   {{#if isTask}}<div class="castle-item-options"><label><input type="checkbox" name="system.isBold" {{#if system.isBold}}checked{{/if}} {{#unless editable}}disabled{{/unless}}> Bold task</label></div>{{/if}}

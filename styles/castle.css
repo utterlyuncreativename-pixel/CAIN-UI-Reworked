@@ -48,6 +48,10 @@
 /* The portrait is a torn photo, with the XID stamped across it. */
 .cain-castle .castle-photo{position:relative;width:106px;margin-left:4px;}
 .cain-castle .castle-portrait{display:block;width:106px;height:128px;object-fit:cover;object-position:center;border:0;background:#26272a;clip-path:polygon(3% 2%,30% 0,62% 3%,98% 1%,100% 30%,97% 58%,100% 97%,70% 100%,40% 97%,2% 100%,0 66%,3% 34%);}
+/* A smoothly scaled copy, drawn over the picture itself. See portrait.mjs. */
+.cain-castle .castle-portrait-sharp{position:absolute;inset:0;pointer-events:none;}
+.cain-castle [data-portrait-view]{cursor:zoom-in;}
+.cain-castle [data-portrait-view]:has(:focus-visible){outline:1px solid #d8c8ae;outline-offset:3px;}
 /* A long XID gets smaller letters: a Courier letter is .6em wide, and 106px are free. */
 .cain-castle .castle-stamp{position:absolute;left:50%;bottom:6px;width:max-content;max-width:120px;padding:0 5px;translate:-50%;rotate:-9deg;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:2px solid #b03a3a;background:#1b1c1df2;font:bold clamp(9px,calc(106px / (var(--length) * .6)),16px)/1.1 'Courier New',monospace;text-transform:uppercase;color:#dc5a53;}
 .cain-castle .castle-identity h1{font-size:30px;margin-bottom:8px;overflow-wrap:anywhere;}
@@ -387,25 +391,25 @@
 .cain-castle [data-read] a[role=button]{color:var(--castle-ink);text-shadow:none;}
 .cain-castle [data-read]:hover:not(:has([data-menu]:hover)) a[role=button],.cain-castle [data-read] a[role=button]:focus-visible{color:#e0736b;text-shadow:none;outline:0;}
 .cain-castle .castle-row>img{flex:none;width:32px;height:32px;object-fit:contain;border:0;}
-.cain-castle :is(.castle-row,.castle-band) .castle-mark,.cain-castle :is(.castle-row,.castle-band) .castle-mark:not(:disabled):hover{position:relative;isolation:isolate;flex:none;display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:0;background:none;color:#d4c5ae;font:bold 15px/1 Georgia,'Times New Roman',serif;font-variant-numeric:lining-nums;}
-.cain-castle :is(.castle-row,.castle-band) .castle-mark::before{content:'';position:absolute;inset:0;z-index:-1;border:5px solid transparent;border-image:url('../assets/icons/button-ink.svg') 5 stretch;background:#1d1e1f;}
-.cain-castle :is(.castle-row,.castle-band) .castle-mark:is(.is-one,.is-many){color:#f3e4cf;}
-.cain-castle :is(.castle-row,.castle-band) .castle-mark:is(.is-one,.is-many)::before{background:#782424;border-image-source:url('../assets/icons/button-ink-red.svg');}
+.cain-castle :is(.castle-row,.castle-band,.castle-item-picture) .castle-mark,.cain-castle :is(.castle-row,.castle-band,.castle-item-picture) .castle-mark:not(:disabled):hover{position:relative;isolation:isolate;flex:none;display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:0;background:none;color:#d4c5ae;font:bold 15px/1 Georgia,'Times New Roman',serif;font-variant-numeric:lining-nums;}
+.cain-castle :is(.castle-row,.castle-band,.castle-item-picture) .castle-mark::before{content:'';position:absolute;inset:0;z-index:-1;border:5px solid transparent;border-image:url('../assets/icons/button-ink.svg') 5 stretch;background:#1d1e1f;}
+.cain-castle :is(.castle-row,.castle-band,.castle-item-picture) .castle-mark:is(.is-one,.is-many){color:#f3e4cf;}
+.cain-castle :is(.castle-row,.castle-band,.castle-item-picture) .castle-mark:is(.is-one,.is-many)::before{background:#782424;border-image-source:url('../assets/icons/button-ink-red.svg');}
 .cain-castle .castle-row button.castle-mark:is(:hover,:focus-visible){outline:0;}
 .cain-castle .castle-row button.castle-mark:is(:hover,:focus-visible)::before{background:#a43535;border-image-source:url('../assets/icons/button-ink-red.svg');}
-.cain-castle :is(.castle-row,.castle-band) .castle-mark .castle-star{width:18px;height:18px;}
-.cain-castle :is(.castle-row,.castle-band) .castle-mark.is-many .castle-star{width:23px;}
+.cain-castle :is(.castle-row,.castle-band,.castle-item-picture) .castle-mark .castle-star{width:18px;height:18px;}
+.cain-castle :is(.castle-row,.castle-band,.castle-item-picture) .castle-mark.is-many .castle-star{width:23px;}
 .cain-castle .castle-mark.is-passive .castle-star{mask-image:url('../assets/icons/star-hollow.svg');}
 .cain-castle .castle-mark.is-agenda .castle-star{mask-image:url('../assets/icons/type-agenda.svg');}
 .cain-castle .castle-mark.is-sin .castle-star{background:#a873cf;mask-image:url('../assets/icons/type-sin.svg');}
 .cain-castle .castle-mark.is-affliction .castle-star{mask:url('../../../systems/cain/assets/items/affliction.png') center / 145% no-repeat luminance;}
-.cain-castle :is(.castle-row,.castle-band) .castle-mark:is(.is-agenda,.is-sin,.is-kit) .castle-star{width:21px;height:21px;}
+.cain-castle :is(.castle-row,.castle-band,.castle-item-picture) .castle-mark:is(.is-agenda,.is-sin,.is-kit) .castle-star{width:21px;height:21px;}
 .cain-castle .castle-mark.is-kit .castle-star{mask-image:url('../assets/icons/type-kit.svg');}
 .cain-castle .castle-gear .castle-col{width:58px;}
 .cain-castle .castle-row-name .castle-quantity{margin-left:7px;font-weight:normal;color:var(--castle-muted);font-variant-numeric:lining-nums;}
-.cain-castle :is(.castle-row,.castle-band) .castle-mark.is-affliction .castle-star{width:26px;height:26px;}
-.cain-castle :is(.castle-row,.castle-band) .castle-mark.is-unknown .castle-star{width:auto;height:auto;background:none;mask:none;font-style:normal;}
-.cain-castle :is(.castle-row,.castle-band) .castle-mark.is-unknown .castle-star::before{content:'?';}
+.cain-castle :is(.castle-row,.castle-band,.castle-item-picture) .castle-mark.is-affliction .castle-star{width:26px;height:26px;}
+.cain-castle :is(.castle-row,.castle-band,.castle-item-picture) .castle-mark.is-unknown .castle-star{width:auto;height:auto;background:none;mask:none;font-style:normal;}
+.cain-castle :is(.castle-row,.castle-band,.castle-item-picture) .castle-mark.is-unknown .castle-star::before{content:'?';}
 .cain-castle .castle-form button.castle-icon .castle-dots{width:15px;height:15px;background:radial-gradient(circle at 48% 15%,currentColor 0 1.7px,transparent 2.1px),radial-gradient(circle at 54% 50%,currentColor 0 1.9px,transparent 2.3px),radial-gradient(circle at 46% 86%,currentColor 0 1.7px,transparent 2.1px);}
 .cain-castle .castle-form .castle-overflow{width:100%;margin-top:7px;}
 /* Purple belongs to sin. */
@@ -444,6 +448,9 @@
 .castle-popup-picker h3:first-child{margin-top:2px;}
 .castle-popup-picker .castle-picker-foot{display:flex;align-items:center;gap:8px;color:var(--castle-muted);}
 .cain-castle.castle-popup-picker .castle-form button:disabled{opacity:.5;}
+/* Foundry's tooltip, made to look like the hover card. */
+#tooltip.castle-tooltip,.locked-tooltip.castle-tooltip{max-width:340px;padding:4px 9px;border:6px solid transparent;border-radius:0;border-image:url('../assets/icons/button-ink.svg') 5 stretch;background:#202122;box-shadow:0 8px 28px #000c;color:#ded4c2;font:14px/1.45 Georgia,'Times New Roman',serif;text-align:left;text-shadow:none;}
+.castle-tooltip>strong{display:block;margin-bottom:4px;font:19px/1.2 Lacquer,'Courier New',monospace;letter-spacing:.03em;text-transform:lowercase;}
 /* Bonds. Strictures only apply while bonding, so they are dimmed otherwise. */
 .cain-castle .castle-bond-level{flex:none;display:flex;align-items:center;gap:8px;white-space:nowrap;}
 .cain-castle .castle-bond-level .castle-pips{margin:0;flex-wrap:nowrap;}
@@ -453,7 +460,12 @@
 .cain-castle .castle-strictures .castle-psyche-actions{flex:none;flex-direction:column;gap:4px;width:200px;margin:0;}
 /* Window for editing a power, ability or task. */
 .cain-castle .castle-item-head{display:flex;align-items:center;gap:10px;font-size:18px;}
-.cain-castle .castle-item-head img{flex:0 0 48px;width:48px;height:48px;object-fit:contain;border:1px solid #514a40;background:#242526;}
+.cain-castle .castle-item-picture{position:relative;flex:none;width:48px;height:48px;}
+.cain-castle .castle-item-picture .castle-mark{zoom:1.5;}
+/* Still there to be clicked, but a stock icon says less than the symbol under it. */
+.cain-castle .castle-item-picture .castle-mark~img{position:absolute;inset:0;}
+.cain-castle .castle-item-picture .castle-mark~img:is([src$="icons/svg/item-bag.svg"],[src$="assets/items/kp.png"]){opacity:0;}
+.cain-castle .castle-item-head img{display:block;width:48px;height:48px;object-fit:contain;border:1px solid #514a40;background:#242526;}
 .cain-castle .castle-item-options{display:flex;flex-wrap:wrap;gap:6px 16px;}
 .cain-castle .castle-item-options label{display:flex;align-items:center;gap:6px;cursor:pointer;}
 /* The same slashed box as in the dialogs, drawn on the native checkbox itself. */

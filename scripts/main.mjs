@@ -18,6 +18,7 @@ import {usePsycheBurst} from "./burst-dialog.mjs";
 import {registerItemWindow} from "./item-window.mjs";
 import {editHook,hookToChat,removeHook} from "./hooks.mjs";
 import {ItemLists} from "./item-list.mjs";
+import {sharpen,viewPortrait} from "./portrait.mjs";
 import {abilitiesPicker,afflictionPicker,gearPicker,sinPicker} from "./pickers.mjs";
 const ID = "cain-castle";
 // Actor fields whose ids the sheet's buttons may edit or remove.
@@ -270,6 +271,11 @@ Hooks.once("init", () => {
         this._castleLists??=new ItemLists(this);
         const add=item=>this._onDropItemCreate(item.toObject());
         this._castleLists.activate(html[0],{abilities:abilitiesPicker(this.actor,add),sin:sinPicker(this.actor,add),afflictions:afflictionPicker(this.actor,add,fn=>this._castleAfflict(fn)),gear:gearPicker(add,()=>this._castleCreateItem())});
+        sharpen(html[0].querySelector(".castle-portrait"));
+        // Viewers may look at the picture too.
+        const photo=html[0].querySelector("[data-portrait-view]");
+        photo?.addEventListener("click",()=>viewPortrait(this.actor));
+        photo?.addEventListener("keydown",ev=>{if(ev.key==="Enter"){ev.preventDefault();viewPortrait(this.actor);}});
         if(!this.isEditable)return;
         // Does nothing when the character has it. Otherwise the save renders the sheet again.
         ensureExecution(this.actor).catch(e=>console.error(`${ID} | Could not add the Execution talisman`,e));

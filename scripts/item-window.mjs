@@ -1,7 +1,8 @@
-import { belongsTo, powerFacts } from "./blasphemy.mjs";
-import { gearFacts } from "./gear.mjs";
+import { belongsTo, powerFacts, rowParts } from "./blasphemy.mjs";
+import { gearFacts, gearPicture } from "./gear.mjs";
 import { RICH_TYPES, SHEET_ID, isCustom, originId } from "./links.mjs";
 import { isAbilityOf } from "./sin.mjs";
+import { TYPE_MARK, ownPicture } from "./symbols.mjs";
 import { TEXT_FIELD, describe, editorHtml, plain, toStored } from "./text.mjs";
 
 const MODULE = "cain-castle";
@@ -11,6 +12,15 @@ const BURST = [["psycheBurstNoCost", "Free mode"], ["psycheBurstCost", "1 burst"
 
 /** "Pet a dog" from the stored text of a task, for places that only show an item's name. */
 const plainName = text => plain(text).slice(0, 100) || "New task";
+
+/** The symbol that stands for an item in the lists, or nothing where they show its picture. */
+function symbolOf(item, editable) {
+  const mark = item.type === "blasphemyPower" ? rowParts(item, powerFacts(item)).star : TYPE_MARK[item.type];
+  // A window for editing shows the picture, because it can be changed there.
+  if (editable) return ownPicture(item) ? undefined : mark;
+  if (["blasphemyPower", "agendaAbility", "sinMarkAbility"].includes(item.type)) return mark;
+  return (item.type === "item" ? gearPicture(item) : ownPicture(item)) ? undefined : mark;
+}
 
 /**
  * Everything an agenda, blasphemy, sin mark or bond offers, as the vanilla windows list it.
@@ -86,6 +96,7 @@ export function registerItemWindow() {
       const sections = await contents(this.item, this.castleActor);
       return {
         ...(await super.getData()), item: this.item, system, editable: this.isEditable, isPower, sections,
+        mark: symbolOf(this.item, this.isEditable), isBondAbility: this.item.type === "bondAbility",
         hasText: this.item.type in TEXT_FIELD, readOnlyName: !this.isEditable,
         // Agendas, blasphemies and sin marks are for reading; a new name or image is saved on closing.
         showSave: this.isEditable && this.item.type in TEXT_FIELD,

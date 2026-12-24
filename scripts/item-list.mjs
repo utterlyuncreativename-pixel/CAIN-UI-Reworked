@@ -182,6 +182,7 @@ export class ItemLists {
    * @param {(item: Item) => {star?: string, sub: string, facts: object[]}} source.row
    * @param {(item: Item) => boolean} source.held                   Whether the character has it.
    * @param {(item: Item) => Promise<void>} source.add
+   * @param {(item: Item) => boolean} [source.leadsOn]              Whether to show what the item offers once it is added.
    * @param {{label: string, create: () => Promise<void>}[]} source.write
    */
   openPicker(opener, source) {
@@ -208,11 +209,19 @@ export class ItemLists {
     const refresh = () => {
       const top = list.scrollTop, query = input.value.trim().toLowerCase();
       const groups = (query.length > 1 ? search(query) : source.groups()).filter(group => group.items.length);
-      list.innerHTML = groups.map(({ title, items, more }) => `<h3>${escape(title)}</h3>${items.map(row).join("")}
+      list.innerHTML = groups.map(({ title, from, items, more }) => `<h3 ${from ? `data-from="${from}"` : ""}>${escape(title)}</h3>${items.map(row).join("")}
         ${more > 0 ? `<p class="castle-empty">${more} more. Keep typing to narrow it down.</p>` : ""}`).join("")
         || "<p class=\"castle-empty\">Nothing found in this world.</p>";
       list.scrollTop = top;
     };
+    const leadOn = item => {
+      if (!source.leadsOn?.(item) || !source.held(item)) return;
+      input.value = "";
+      refresh();
+      const heading = list.querySelector(`[data-from="${item.id}"]`);
+      if (heading) list.scrollTop += heading.getBoundingClientRect().top - list.getBoundingClientRect().top;
+    };
+    let picked;
     const run = async fn => {
       try { await fn(); } catch (error) {
         console.error("cain-castle |", error);
@@ -224,8 +233,11 @@ export class ItemLists {
     element.addEventListener("click", event => {
       const button = event.target.closest("button"), item = game.items.get(button?.dataset.pick);
       if (item) {
+        // The list moves after an add, so the second half of a double click can land on another item.
+        if (event.detail > 1 && item.id !== picked) return;
+        picked = item.id;
         button.disabled = true;
-        run(() => source.add(item)).then(refresh);
+        run(() => source.add(item)).then(() => { refresh(); leadOn(item); });
       } else if (button?.dataset.write) {
         this.closePicker();
         run(source.write[button.dataset.write].create);

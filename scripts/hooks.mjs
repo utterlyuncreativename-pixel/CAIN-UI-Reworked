@@ -35,7 +35,7 @@ export async function editHook(actor, id) {
     content: `${who(actor)}<div class="castle-fields">
       <label><span>Name</span><input type="text" name="name" value="${escape(hook.name)}" autofocus></label>
       <label><span>Text</span><textarea name="description" rows="5" placeholder="What happens when it fills">${escape(hook.description)}</textarea></label>
-      <label><span>Slashes</span><input type="number" name="max" value="${hook.max}" min="1" max="${MAX_SLASHES}" step="1"></label>
+      <label><span>Maximum</span><input type="number" name="max" value="${hook.max}" min="1" max="${MAX_SLASHES}" step="1"></label>
     </div>`,
     rejectClose: false,
     buttons: [

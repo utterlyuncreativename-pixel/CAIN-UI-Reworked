@@ -7,8 +7,8 @@ import { TYPE_MARK, ownPicture } from "./symbols.mjs";
 import { plainText } from "./text.mjs";
 
 /** What a source still has to offer. */
-const more = (source, contents, held) => ({
-  title: `More from ${source.name}`, items: contents.map(id => game.items.get(id)).filter(item => item && !held(item))
+const more = (source, contents, held, title = `More from ${source.name}`) => ({
+  title, from: originId(source), items: contents.map(id => game.items.get(id)).filter(item => item && !held(item))
 });
 
 /** Everything of a type that the character does not have. */
@@ -37,10 +37,13 @@ export function abilitiesPicker(actor, add) {
       agenda: "Agendas", blasphemy: "Blasphemies", bond: "Bonds", blasphemyPower: "Powers", agendaAbility: "Agenda abilities"
     },
     held, add,
+    // What these offer is the next thing to choose from.
+    leadsOn: item => ["agenda", "blasphemy"].includes(item.type),
     groups: () => {
       const current = agenda(), agendas = others("agenda", "Agendas", held);
       return [
-        ...(current ? [more(current, current.system.abilities ?? [], held)] : []),
+        ...(current ? [more(current, current.system.abilities ?? [], held,
+          ids(actor, ABILITIES).length ? undefined : `Choose 1 ability from ${current.name}`)] : []),
         ...ids(actor, BLASPHEMIES).map(id => resolve(actor, id)).filter(Boolean).map(blasphemy => more(blasphemy, catalogue(blasphemy), held)),
         // There is only one agenda, so the others matter less once it is chosen.
         ...(current ? [] : [agendas]),
