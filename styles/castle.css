@@ -227,6 +227,8 @@
 .cain-castle .castle-skill .castle-pip.is-on:nth-child(4)::after{content:'';position:absolute;inset:-1px;pointer-events:none;background:url('../assets/icons/rank-slash.svg') center / contain no-repeat;}
 .cain-castle .castle-skill .castle-pip.is-fresh:nth-child(4)::after{animation:castle-slash .22s ease-in backwards;}
 .cain-castle .castle-skill .castle-pip:nth-child(4):not(:disabled):hover{filter:brightness(1.35);}
+/* A rank given by a sin mark, in edit mode: it cannot be taken away by hand. */
+.cain-castle .castle-form .castle-skill .castle-pips .castle-pip.is-locked{opacity:.4;cursor:not-allowed;filter:grayscale(1);}
 .cain-castle .castle-adv{display:flex;justify-content:space-between;gap:5px;align-items:center;flex-wrap:wrap;padding:4px 0;}
 .cain-castle :is(.castle-adv,.castle-scrip)>span{font:16px/1.2 var(--castle-display);text-transform:lowercase;letter-spacing:.03em;}
 .cain-castle .castle-adv>span small{font-family:Georgia,'Times New Roman',serif;letter-spacing:0;}
@@ -275,7 +277,7 @@
 .cain-castle .castle-hook-text{grid-row:2;grid-column:1 / 4;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;font-size:13px;line-height:1.3;color:#c9c1b6;}
 .cain-castle .castle-hook.is-full .castle-pips{animation:castle-throb 1.8s ease-in-out infinite;}
 @keyframes castle-throb{0%,100%{filter:drop-shadow(0 0 1px #c23a3a00);}50%{filter:drop-shadow(0 0 5px #c23a3a);}}
-.cain-castle .castle-top .castle-advance-actions{margin:auto 0 0;padding-top:8px;}
+.cain-castle .castle-top .castle-advance-actions{margin:auto 0 0;padding-top:8px;flex-wrap:wrap;}
 .cain-castle .castle-adv small{font-variant-numeric:lining-nums;}
 /* Buttons on a torn paper tag. The paper sits behind the text, so the focus outline is not clipped. */
 :is(.cain-castle .castle-form,.castle-roll-dialog .form-footer) button.castle-paper,:is(.cain-castle .castle-form,.castle-roll-dialog .form-footer) button.castle-paper:not(:disabled):hover{position:relative;isolation:isolate;height:28px;padding:0;border:0;background:none;color:#2a211b;font-size:13px;font-weight:bold;font-variant-numeric:lining-nums;}
@@ -559,7 +561,11 @@ body:has(.cain-castle .editor-menu) #prosemirror-dropdown li:hover{background:#7
 .castle-roll-dialog .castle-roll-who{margin:0 0 5px;font-size:12px;color:var(--castle-muted);}
 .castle-roll-dialog .castle-roll-description{margin:0 0 6px;font-style:italic;color:var(--castle-muted);}
 /* Rows, on scratched lines. */
+.castle-roll-dialog .castle-question{margin:4px 0 14px;font-size:15px;}
+.castle-roll-dialog .castle-question:not(:last-child){margin-bottom:6px;}
+.castle-roll-dialog .castle-roll-description:last-child{margin-bottom:14px;}
 .castle-roll-dialog .castle-roll-options{display:grid;gap:0;}
+.castle-roll-dialog .castle-roll-options:last-child{margin-bottom:14px;}
 .castle-roll-dialog .castle-roll-options label{position:relative;display:flex;align-items:center;gap:10px;min-height:36px;padding:3px 0;cursor:pointer;background:url('../assets/icons/line-dim.svg') 0 100% / 100% 5px no-repeat;}
 .castle-roll-dialog .castle-roll-options label:nth-child(even){background-position-x:70%;background-size:140% 5px;}
 .castle-roll-dialog .castle-roll-options label:not(.is-disabled):hover{background-image:url('../assets/icons/line-ink-red.svg');}

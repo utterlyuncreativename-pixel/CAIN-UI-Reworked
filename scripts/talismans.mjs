@@ -117,6 +117,6 @@ export const addTalisman = actor => actor.update({ "system.talismans": [
 export async function removeTalisman(actor, index) {
   if (isLinked(actor, index)) return;
   const name = actor.system.talismans[index]?.name;
-  if (name === undefined || !(await confirm("Delete talisman", `Delete "${name || "Untitled talisman"}"? This cannot be undone.`))) return;
+  if (name === undefined || !(await confirm(actor, "Remove talisman", `Remove "${name || "Untitled talisman"}"? This cannot be undone.`))) return;
   await actor.update({ "system.talismans": actor._source.system.talismans.filter((_, i) => i !== index) });
 }

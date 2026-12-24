@@ -1,6 +1,7 @@
-import { confirm, createIn, deleteCopies, embed, entry, holds, ids, linkId, openItem, originId, resolve } from "./links.mjs";
+import { along, createIn, deleteCopies, embed, entry, holds, ids, linkId, named, openItem, originId, removeFrom, resolve } from "./links.mjs";
 import { arrow } from "./danger.mjs";
 import { option, who } from "./roll-dialog.mjs";
+import { confirmLoss, offerSkill, raisesSkill } from "./skills.mjs";
 import { chatContent, describe, plainText, toChat } from "./text.mjs";
 import { TYPE_MARK, ownPicture } from "./symbols.mjs";
 
@@ -60,13 +61,15 @@ export async function attachSinItem(actor, data) {
     ui.notifications.info(`${data.name} is already on this character.`);
     return;
   }
-  const update = { [`system.${field}`]: [...ids(actor, field), await linkId(actor, data)] };
+  const id = await linkId(actor, data);
+  const update = { [`system.${field}`]: [...ids(actor, field), id] };
   if (data.type === "sinMarkAbility") {
     // An ability comes with the mark it belongs to.
     const mark = worldMarks().find(item => catalogue(item).includes(worldId));
     if (mark && !holds(actor, MARKS, mark.id)) update[`system.${MARKS}`] = [...ids(actor, MARKS), mark.id];
   }
   await actor.update(update);
+  if (data.type === "sinMarkAbility") await offerSkill(actor, id);
 }
 
 /** @param {string} [parentId] The sin mark entry a new ability is written for. */
@@ -89,15 +92,26 @@ export async function createSinItem(actor, type, parentId) {
   return createIn(actor, MARK_ABILITIES, data);
 }
 
+/** Remove one ability. Only one that raised a skill needs more than any other list entry. */
+export async function removeAbility(actor, id) {
+  if (!raisesSkill(actor, id)) return removeFrom(actor, MARK_ABILITIES, id);
+  const loss = await confirmLoss(actor, "Remove ability", `Remove "${resolve(actor, id).name}"?`, [id]);
+  if (!loss) return;
+  await actor.update({ ...loss, [`system.${MARK_ABILITIES}`]: ids(actor, MARK_ABILITIES).filter(other => other !== id) });
+  await deleteCopies(actor, [id]);
+}
+
 export async function removeMark(actor, id) {
   const mark = resolve(actor, id);
-  if (!(await confirm("Remove sin mark",
-    `Remove ${mark ? `"${mark.name}"` : "this sin mark"} and all its abilities? Abilities you wrote or edited are deleted for good.`))) return;
   const gone = ids(actor, MARK_ABILITIES).filter(ability => {
     const item = resolve(actor, ability);
     return mark && item && isAbilityOf(mark, item);
   });
+  const loss = await confirmLoss(actor, "Remove sin mark",
+    `Remove ${named(mark, "this sin mark")}${along(gone.length, "ability", "abilities")}?`, [id, ...gone]);
+  if (!loss) return;
   await actor.update({
+    ...loss,
     [`system.${MARKS}`]: ids(actor, MARKS).filter(other => other !== id),
     [`system.${MARK_ABILITIES}`]: ids(actor, MARK_ABILITIES).filter(ability => !gone.includes(ability))
   });
@@ -105,10 +119,11 @@ export async function removeMark(actor, id) {
 }
 
 export async function clearMarks(actor) {
-  if (!(await confirm("Clear sin marks",
-    "Remove all sin marks and their abilities? Anything you wrote or edited is deleted for good."))) return;
+  const loss = await confirmLoss(actor, "Clear sin marks", "Remove all sin marks and their abilities?",
+    [...ids(actor, MARKS), ...ids(actor, MARK_ABILITIES)]);
+  if (!loss) return;
   const removed = [...ids(actor, MARKS), ...ids(actor, MARK_ABILITIES)];
-  await actor.update({ [`system.${MARKS}`]: [], [`system.${MARK_ABILITIES}`]: [] });
+  await actor.update({ ...loss, [`system.${MARKS}`]: [], [`system.${MARK_ABILITIES}`]: [] });
   await deleteCopies(actor, removed);
 }
 
@@ -130,13 +145,20 @@ export async function once(actor, fn) {
   try { await fn(); } finally { rolling.delete(actor.uuid); }
 }
 
-/** Give a random ability of a mark that the character lacks, and the mark itself if it is new. */
+/** Gain an ability, then offer the skill rank it may give. That window can stay open, so it must not hold up other rolls. */
+async function gainOnce(actor, fn) {
+  let ability = null;
+  await once(actor, async () => { ability = await fn(); });
+  if (ability) await offerSkill(actor, ability);
+}
+
+/** Give a random ability of a mark that the character lacks, and the mark itself if it is new. Returns the ability's id. */
 async function gainAbility(actor, mark, title, rolls, how) {
   const note = how ? `<p><em>${how}</em></p>` : "";
   const pool = missingAbilities(actor, mark);
   if (!pool.length) {
     await rollCard(actor, rolls, `<h3>${escape(title)}</h3>${note}<p>No abilities of ${escape(mark.name)} are left to gain.</p>`);
-    return;
+    return null;
   }
   const pick = await roll(`1d${pool.length}`);
   const ability = pool[pick.total - 1];
@@ -146,6 +168,7 @@ async function gainAbility(actor, mark, title, rolls, how) {
     [`system.${MARK_ABILITIES}`]: [...ids(actor, MARK_ABILITIES), ability]
   });
   await rollCard(actor, [...rolls, pick], `<p><strong>${escape(title)}</strong></p>${note}${chatContent(actor, resolve(actor, ability))}`);
+  return ability;
 }
 
 async function chooseMark(actor, marks) {
@@ -166,7 +189,7 @@ async function chooseMark(actor, marks) {
 const choosing = new Set();
 
 /** As on the vanilla sheet: on a 6 the player picks the mark, otherwise it is random. */
-export const rollMark = actor => once(actor, async () => {
+export const rollMark = actor => gainOnce(actor, async () => {
   const marks = worldMarks().filter(mark => catalogue(mark).length);
   if (!marks.length) {
     ui.notifications.warn("There are no sin marks in this world. Import the Sin Marks compendium and keep document ids.");
@@ -193,13 +216,13 @@ export const rollMark = actor => once(actor, async () => {
   }
   // The character may have its own version of this mark.
   const own = ids(actor, MARKS).map(id => resolve(actor, id)).find(item => item && originId(item) === mark.id);
-  await gainAbility(actor, own ?? mark, `Sin mark: ${mark.name}`, rolls,
+  return gainAbility(actor, own ?? mark, `Sin mark: ${mark.name}`, rolls,
     isSix ? "Rolled a 6: chosen mark." : `Rolled a ${first.total}: random mark.`);
 });
 
-export const evolveMark = (actor, id) => once(actor, async () => {
+export const evolveMark = (actor, id) => gainOnce(actor, async () => {
   const mark = resolve(actor, id);
-  if (mark && ids(actor, MARKS).includes(id)) await gainAbility(actor, mark, `${mark.name} evolves`, [], "");
+  if (mark && ids(actor, MARKS).includes(id)) return gainAbility(actor, mark, `${mark.name} evolves`, [], "");
 });
 
 /** Set sin from the tracker. Filling it opens the overflow window. */

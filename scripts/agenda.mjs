@@ -1,4 +1,4 @@
-import { confirm, createIn, deleteCopies, entry, holds, ids, isCustom, linkId, openItem, originId, resolve } from "./links.mjs";
+import { confirm, createIn, deleteCopies, entry, holds, ids, isCustom, linkId, named, openItem, originId, resolve } from "./links.mjs";
 import { ownPicture } from "./symbols.mjs";
 import { describe, plainText } from "./text.mjs";
 
@@ -32,8 +32,9 @@ export async function agendaContext(actor) {
 async function setAgenda(actor, data) {
   const old = actor.system.currentAgenda;
   if (old === data._id) return;
-  if (old !== NONE && !(await confirm("Change agenda",
-    `Change to "${data.name}"? Its tasks replace the current plain tasks, including any you wrote or edited. Bold tasks and abilities stay.`))) return;
+  if (old !== NONE && !(await confirm(actor, "Change agenda",
+    `Change to "${data.name}"? Its tasks replace the current plain tasks. Bold tasks and abilities stay.`,
+    { removed: [old, ...ids(actor, PLAIN)], button: "Change" }))) return;
   const known = id => {
     if (resolve(actor, id)) return true;
     ui.notifications.warn("Some tasks of this agenda are not in this world. Import the Agendas compendium and keep document ids.");
@@ -70,9 +71,8 @@ export async function attachAgendaItem(actor, data) {
 export async function removeAgenda(actor) {
   const id = actor.system.currentAgenda;
   const agenda = resolve(actor, id);
-  if (!(await confirm("Remove agenda",
-    `Remove ${agenda ? `"${agenda.name}"` : "the agenda"} with all its tasks and abilities? Tasks and abilities you wrote or edited are deleted for good.`))) return;
   const removed = [id, ...ids(actor, PLAIN), ...ids(actor, BOLD), ...ids(actor, ABILITIES)];
+  if (!(await confirm(actor, "Remove agenda", `Remove ${named(agenda, "the agenda")} with all tasks and agenda abilities?`, { removed }))) return;
   const update = { "system.currentAgenda": NONE, [`system.${PLAIN}`]: [], [`system.${BOLD}`]: [], [`system.${ABILITIES}`]: [] };
   if (agenda && [agenda.name, agenda.system.agendaName].includes(actor.system.agenda)) update["system.agenda"] = "";
   await actor.update(update);

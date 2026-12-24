@@ -1,16 +1,18 @@
 import {CainActorSheet} from "../../../systems/cain/module/sheets/actor-sheet.mjs";
 import {askRollOptions} from "./roll-dialog.mjs";
 import {gearContext} from "./gear.mjs";
-import {edit,openItem,registerNameSync,removeFrom,resolve,withOurWindow} from "./links.mjs";
+import {confirm,edit,openItem,registerNameSync,removeFrom,resolve,withOurWindow} from "./links.mjs";
 import {biographyHtml,chatContent,simplest,toChat} from "./text.mjs";
 import {ABILITIES,AGENDA_TYPES,BOLD,PLAIN,agendaContext,attachAgendaItem,createAgendaItem,registerAgendaHooks,removeAgenda} from "./agenda.mjs";
 import {BLASPHEMIES,BLASPHEMY_TYPES,POWERS,attachBlasphemyItem,blasphemyContext,createBlasphemyItem,removeBlasphemy} from "./blasphemy.mjs";
-import {AFFLICTIONS,MARKS,MARK_ABILITIES,SIN_TYPES,attachSinItem,clearMarks,createSinItem,evolveMark,gainSin,removeMark,rollMark,rollResist,rollSin,setSin,sinContext,sinOverflow} from "./sin.mjs";
+import {AFFLICTIONS,MARKS,MARK_ABILITIES,SIN_TYPES,attachSinItem,clearMarks,createSinItem,evolveMark,gainSin,removeAbility,removeMark,rollMark,rollResist,rollSin,setSin,sinContext,sinOverflow} from "./sin.mjs";
 import {BOND_TYPES,attachBond,bondAbilityToChat,bondContext,breakStricture,removeBond,setBondLevel,surviveMission,toggleActiveBond,useBondAbility} from "./bonds.mjs";
 import {endSession,gainXp} from "./progress.mjs";
+import {startMission} from "./mission.mjs";
 import {restDice,rollRest} from "./rest.mjs";
 import {addTalisman,markTalisman,removeTalisman,renameTalisman,resizeTalisman,syncExecution,talismanContext,ensureExecution} from "./talismans.mjs";
 import {offerAgony,setInjuries,setStress} from "./danger.mjs";
+import {isSinRank,setSkill} from "./skills.mjs";
 import {usePsycheBurst} from "./burst-dialog.mjs";
 import {registerItemWindow} from "./item-window.mjs";
 import {editHook,hookToChat,removeHook} from "./hooks.mjs";
@@ -237,7 +239,7 @@ Hooks.once("init", () => {
           if(kind==="eye")for(const segment of segments)segment.eye=eye(segment.n+(this.sheetConstants?.SINVisualOffset??0),segment.on);
           return {key,label,kind,min,cap,max,value,overflow:key==="sinOverflow"&&value>=max,segments:this._castleChanges(key,value,segments)};
         });
-        const skills=Object.entries(s.skills??{}).map(([key,v])=>({key,label:game.i18n.localize(`CAIN.Skill.${key}.long`),tooltip:game.i18n.localize(`CAIN.Skill.${key}.description`),value:number(v.value),segments:this._castleChanges(`skill-${key}`,number(v.value),pips(v.value,4)),max:4}));
+        const skills=Object.entries(s.skills??{}).map(([key,v])=>({key,label:game.i18n.localize(`CAIN.Skill.${key}.long`),tooltip:game.i18n.localize(`CAIN.Skill.${key}.description`),value:number(v.value),segments:this._castleChanges(`skill-${key}`,number(v.value),pips(v.value,4)).map(rank=>({...rank,locked:!!this._castleEdit&&isSinRank(this.actor,key,rank.n)})),max:4}));
         const enrichOptions={secrets:this.actor.isOwner,rollData:this.actor.getRollData(),relativeTo:this.actor};
         const enrichedBiography=await enrich(biographyHtml(s.biography),enrichOptions);
         // The system keeps this field as plain text and does not clean it. Players write it and others see it.
@@ -294,6 +296,7 @@ Hooks.once("init", () => {
         });
         act("[data-xp-gain]",()=>gainXp(this.actor));
         act("[data-session-end]",()=>endSession(this.actor));
+        act("[data-mission-start]",()=>startMission(this.actor));
         act("[data-rest-roll]",()=>rollRest(this.actor));
         change("[data-rest-modifier]",el=>this.actor.update({"system.restDiceModifier":clamp(el.value,-3,3)}));
         act("[data-talisman-add]",()=>{this._castleEdit=true;return addTalisman(this.actor);});
@@ -304,13 +307,12 @@ Hooks.once("init", () => {
         change("[data-talisman-max]",el=>resizeTalisman(this.actor,number(el.dataset.talismanMax),el.value));
         act("[data-skill-pip]",async el=>{
           const key=el.dataset.skillPip;if(!this.actor.system.skills[key])return;
-          const n=number(el.dataset.n);const current=number(this.actor.system.skills[key].value);
-          await this.actor.update({[`system.skills.${key}.value`]:n===current?n-1:n});
+          await setSkill(this.actor,key,number(el.dataset.n));
         });
         act("[data-roll-skill]",el=>this._castleRoll(el.dataset.rollSkill));
         const link=(selector,fn)=>act(selector,async el=>{if(LINK_FIELDS.includes(el.dataset.field))await fn(el.dataset.field,el.dataset.link);});
         link("[data-link-edit]",(field,id)=>edit(this.actor,field,id));
-        link("[data-link-remove]",(field,id)=>removeFrom(this.actor,field,id));
+        link("[data-link-remove]",(field,id)=>field===MARK_ABILITIES?removeAbility(this.actor,id):removeFrom(this.actor,field,id));
         link("[data-link-chat]",async(field,id)=>{
           const item=resolve(this.actor,id);
           if(item)await toChat(this.actor,chatContent(this.actor,item));
@@ -343,7 +345,10 @@ Hooks.once("init", () => {
         act("[data-use-burst]",el=>usePsycheBurst(this.actor,el.dataset.useBurst));
         act("[data-item-edit]",async el=>{const item=this.actor.items.get(el.dataset.itemEdit);if(item)await openItem(item);});
         act("[data-item-chat]",async el=>{const item=this.actor.items.get(el.dataset.itemChat);if(item)await toChat(this.actor,chatContent(this.actor,item));});
-        act("[data-item-delete]",async el=>{await this.actor.items.get(el.dataset.itemDelete)?.deleteDialog();});
+        act("[data-item-delete]",async el=>{
+          const item=this.actor.items.get(el.dataset.itemDelete);
+          if(item&&await confirm(this.actor,"Remove item",`Remove "${item.name}"? This cannot be undone.`))await item.delete();
+        });
         const mutate=async(el,fn)=>{const group=el.dataset.group;if(!groups.some(g=>g.id===group))return;const list=readRecords(this.actor,group);await fn(list,groups.find(g=>g.id===group));if(el.dataset.recordField && el.dataset.recordField!=="max" || el.dataset.childField){await this.actor.update({[`flags.${ID}.${group}`]:list},{render:false});}else{await this.actor.setFlag(ID,group,list);}};
         act("[data-hook-add]",()=>editHook(this.actor));
         act("[data-hook-edit]",el=>editHook(this.actor,el.dataset.hookEdit));

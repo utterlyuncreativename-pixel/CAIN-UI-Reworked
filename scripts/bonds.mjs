@@ -1,5 +1,5 @@
 import { POWERS } from "./blasphemy.mjs";
-import { confirm, deleteCopies, embed, holds, ids, isCustom, originId, resolve } from "./links.mjs";
+import { confirm, deleteCopies, embed, holds, ids, isCustom, named, originId, resolve } from "./links.mjs";
 import { once, roll } from "./sin.mjs";
 import { chatContent, describe, plainText, toChat } from "./text.mjs";
 
@@ -71,8 +71,8 @@ export async function attachBond(actor, data) {
 /** Ask before an edited high blasphemy power is deleted. */
 async function mayLose(actor, powers) {
   const edited = powers.find(id => isCustom(actor, id));
-  return !edited || confirm("Delete personal copy",
-    `This takes away "${resolve(actor, edited).name}", which was edited on this character. Deleting it cannot be undone.`);
+  return !edited || confirm(actor, "Lower bond",
+    `This takes away "${resolve(actor, edited).name}".`, { removed: powers, button: "Lower" });
 }
 
 /** As on the vanilla sheet, reaching the bond's power level gives its high blasphemy and dropping below takes it away. */
@@ -104,8 +104,8 @@ export async function removeBond(actor, id) {
   const entry = find(actor, id), bond = resolve(actor, id);
   if (!entry) return;
   const powers = bond && entry.currentLevel >= powerLevel(bond) ? bondPowers(actor, bond) : [];
-  const power = powers.length ? ` Its high blasphemy "${resolve(actor, powers[0]).name}" goes with it, including any edits.` : "";
-  if (!(await confirm("Remove bond", `Remove ${bond ? `"${bond.name}"` : "this bond"} and its level?${power}`))) return;
+  const power = powers.length ? ` Its high blasphemy "${resolve(actor, powers[0]).name}" goes with it.` : "";
+  if (!(await confirm(actor, "Remove bond", `Remove ${named(bond, "this bond")} and its level?${power}`, { removed: powers }))) return;
   await actor.update({
     "system.bonds": bondList(actor).filter(other => other.bondId !== id),
     [`system.${POWERS}`]: ids(actor, POWERS).filter(other => !powers.includes(other))

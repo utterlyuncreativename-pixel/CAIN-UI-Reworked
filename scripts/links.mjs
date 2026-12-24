@@ -1,3 +1,5 @@
+import { who } from "./roll-dialog.mjs";
+
 /**
  * CAIN characters refer to agendas, tasks, abilities and so on by id, in fields under actor.system.
  * An id points at a personal copy embedded in the actor or, failing that, at a shared world item.
@@ -102,18 +104,36 @@ export async function deleteCopies(actor, removed) {
   if (copies.length) await actor.deleteEmbeddedDocuments("Item", copies);
 }
 
-export async function confirm(title, text) {
+/** A name for a question: quoted, or a stand-in when the item is missing. */
+export const named = (item, fallback) => item ? `"${item.name}"` : fallback;
+
+/** What goes along with something: " and its 3 abilities", or nothing. */
+export const along = (count, one, many) => count ? ` and its ${count === 1 ? one : `${count} ${many}`}` : "";
+
+/** The top of every question about removing something. It warns only about what really cannot be added again. */
+export function question(actor, text, removed = []) {
   const escape = Handlebars.escapeExpression;
-  return !!(await foundry.applications.api.DialogV2.confirm({
-    window: { title }, content: `<p>${escape(text)}</p>`, rejectClose: false
-  }));
+  const lost = removed.filter(id => isCustom(actor, id)).map(id => `"${actor.items.get(id).name}"`);
+  return `${who(actor)}<p class="castle-question">${escape(text)}</p>${lost.length
+    ? `<p class="castle-roll-description">Written or changed on this character, so it cannot be restored: ${escape(lost.join(", "))}.</p>` : ""}`;
+}
+
+/** Ask before something is removed. "removed" holds the ids of the items that go. */
+export async function confirm(actor, title, text, { removed = [], button = "Remove" } = {}) {
+  return await foundry.applications.api.DialogV2.wait({
+    classes: ["castle-roll-dialog"],
+    window: { title },
+    position: { width: 380 },
+    content: question(actor, text, removed),
+    rejectClose: false,
+    buttons: [{ action: "yes", label: button, class: "castle-paper", default: true }, { action: "cancel", label: "Cancel" }]
+  }) === "yes";
 }
 
 /** Take an entry off a list. Only something customised is lost for good, so only that asks first. */
 export async function removeFrom(actor, field, id) {
   const item = resolve(actor, id);
-  if (isCustom(actor, id) && !(await confirm("Delete personal copy",
-    `"${item.name}" belongs to this character only. Deleting it cannot be undone.`))) return;
+  if (isCustom(actor, id) && !(await confirm(actor, "Remove", `Remove "${item.name}"?`, { removed: [id] }))) return;
   await actor.update({ [`system.${field}`]: ids(actor, field).filter(other => other !== id) });
   await deleteCopies(actor, [id]);
 }

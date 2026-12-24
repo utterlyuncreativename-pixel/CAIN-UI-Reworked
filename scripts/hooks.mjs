@@ -64,7 +64,7 @@ export async function editHook(actor, id) {
 
 export async function removeHook(actor, id) {
   const hook = find(actor, id);
-  if (!hook || !(await confirm("Remove hook", `Remove "${hook.name || UNTITLED}"? This cannot be undone.`))) return;
+  if (!hook || !(await confirm(actor, "Remove hook", `Remove "${hook.name || UNTITLED}"? This cannot be undone.`))) return;
   await actor.setFlag(MODULE, FLAG, read(actor).filter(other => other.id !== id));
 }
 

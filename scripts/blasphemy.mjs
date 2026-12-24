@@ -1,4 +1,4 @@
-import { confirm, createIn, deleteCopies, embed, entry, holds, ids, linkId, openItem, originId, resolve } from "./links.mjs";
+import { along, confirm, createIn, deleteCopies, embed, entry, holds, ids, linkId, named, openItem, originId, resolve } from "./links.mjs";
 import { ownPicture } from "./symbols.mjs";
 import { describe } from "./text.mjs";
 
@@ -149,12 +149,14 @@ export async function attachBlasphemyItem(actor, data) {
 
 export async function removeBlasphemy(actor, id) {
   const item = resolve(actor, id);
-  if (!(await confirm("Remove blasphemy",
-    `Remove ${item ? `"${item.name}"` : "this blasphemy"} and all its powers? Powers you wrote or edited are deleted for good.`))) return;
+  const powers = () => ownedPowers(actor).filter(power => item && power.item && belongsTo(item, power.item)).map(power => power.id);
+  const removed = powers();
+  if (!(await confirm(actor, "Remove blasphemy",
+    `Remove ${named(item, "this blasphemy")}${along(removed.length, "power", "powers")}?`, { removed: [id, ...removed] }))) return;
   const before = names(actor);
   const count = ids(actor, BLASPHEMIES).length;
   if (!ids(actor, BLASPHEMIES).includes(id)) return;
-  const gone = ownedPowers(actor).filter(power => item && power.item && belongsTo(item, power.item)).map(power => power.id);
+  const gone = powers();
   const left = ids(actor, BLASPHEMIES).filter(other => other !== id);
   await actor.update({
     [`system.${BLASPHEMIES}`]: left,

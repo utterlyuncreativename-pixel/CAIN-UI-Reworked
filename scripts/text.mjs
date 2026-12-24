@@ -17,7 +17,7 @@ const RICH = /<(p|div|h[1-6]|ul|ol|li|table|blockquote|pre|hr|img|a|span|section
 const RAW_CODE = /\{<(CAT(?:[/*+-]\d+)?)>([^<>{}]*)\}/g;
 const ESCAPED_CODE = /\{&lt;(CAT(?:[/*+-]\d+)?)&gt;([^<>{}]*)\}/g;
 
-const rawText = item => item ? item.system[TEXT_FIELD[item.type]] ?? "" : "";
+export const rawText = item => item ? item.system[TEXT_FIELD[item.type]] ?? "" : "";
 const escapeCodes = html => html.replace(RAW_CODE, "{&lt;$1&gt;$2}");
 
 /** Stored text as HTML, with CAT codes left in as visible text. */
