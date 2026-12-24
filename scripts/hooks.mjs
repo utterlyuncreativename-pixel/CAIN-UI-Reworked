@@ -62,6 +62,11 @@ export async function editHook(actor, id) {
   await actor.setFlag(MODULE, FLAG, list);
 }
 
+export const readHooks = read;
+
+/** The update that takes these hooks off. */
+export const removeHooks = (actor, gone) => ({ [`flags.${MODULE}.${FLAG}`]: read(actor).filter(hook => !gone.includes(hook.id)) });
+
 export async function removeHook(actor, id) {
   const hook = find(actor, id);
   if (!hook || !(await confirm(actor, "Remove hook", `Remove "${hook.name || UNTITLED}"? This cannot be undone.`))) return;

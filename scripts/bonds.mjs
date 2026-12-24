@@ -118,6 +118,13 @@ export async function removeBond(actor, id) {
 export const toggleActiveBond = (actor, id) =>
   isActive(actor, id) ? actor.unsetFlag(MODULE, ACTIVE) : actor.setFlag(MODULE, ACTIVE, id);
 
+/** The bond that surviving this mission would raise, with its level before and after, or null. */
+export function activeBond(actor) {
+  const entry = find(actor, actor.getFlag(MODULE, ACTIVE)), bond = entry && resolve(actor, entry.bondId);
+  if (!bond || entry.currentLevel >= MAX_LEVEL) return null;
+  return { id: entry.bondId, name: bond.name, from: entry.currentLevel, to: entry.currentLevel + 1 };
+}
+
 /** Surviving a mission while bonding raises the bond by one and ends the bonding. */
 export const surviveMission = (actor, id) => once(actor, async () => {
   const entry = find(actor, id), bond = resolve(actor, id);

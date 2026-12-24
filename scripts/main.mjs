@@ -8,7 +8,7 @@ import {BLASPHEMIES,BLASPHEMY_TYPES,POWERS,attachBlasphemyItem,blasphemyContext,
 import {AFFLICTIONS,MARKS,MARK_ABILITIES,SIN_TYPES,attachSinItem,clearMarks,createSinItem,evolveMark,gainSin,removeAbility,removeMark,rollMark,rollResist,rollSin,setSin,sinContext,sinOverflow} from "./sin.mjs";
 import {BOND_TYPES,attachBond,bondAbilityToChat,bondContext,breakStricture,removeBond,setBondLevel,surviveMission,toggleActiveBond,useBondAbility} from "./bonds.mjs";
 import {endSession,gainXp} from "./progress.mjs";
-import {startMission} from "./mission.mjs";
+import {cancelMission,endMission,missionsSurvived,onMission,registerMissionSettings,setMissions,startMission} from "./mission.mjs";
 import {restDice,rollRest} from "./rest.mjs";
 import {addTalisman,markTalisman,removeTalisman,renameTalisman,resizeTalisman,syncExecution,talismanContext,ensureExecution} from "./talismans.mjs";
 import {offerAgony,setInjuries,setStress} from "./danger.mjs";
@@ -250,7 +250,7 @@ Hooks.once("init", () => {
         for(const talisman of talismans)this._castleChanges(`talisman-${talisman.index}-${talisman.name}`,talisman.value,talisman.segments);
         return {...ctx,actor:this.actor,system:s,editable:this.isEditable,enrichedBiography,enrichedMarkLook,
           // The CAIN character schema has no appearance field, so it lives in a module flag.
-          appearance:this.actor.getFlag(ID,"appearance")??"",vitals:vitalDefs.map(([key,label])=>({key,label,value:s[key]})),
+          appearance:this.actor.getFlag(ID,"appearance")??"",missions:missionsSurvived(this.actor),onMission:onMission(this.actor),vitals:vitalDefs.map(([key,label])=>({key,label,value:s[key]})),
           editMode:!!this._castleEdit,skills,psyche:s.psyche,resources:resources.filter(r=>!["xp","advancements","kitPoints"].includes(r.key)),
           advancement:resources.filter(r=>["xp","advancements"].includes(r.key)),kit:resources.filter(r=>r.key==="kitPoints"),
           cat:roman[number(s.CATLEVEL?.value)]??s.CATLEVEL?.value,
@@ -278,6 +278,7 @@ Hooks.once("init", () => {
         const act=(selector,fn)=>html.on("click",selector,guarded(async ev=>{ev.preventDefault();if(!this.actor.isOwner)return;await fn(ev.currentTarget,ev);}));
         const change=(selector,fn)=>html.on("change",selector,guarded(async ev=>{if(!this.actor.isOwner)return;await fn(ev.currentTarget,ev);}));
         act("[data-edit-toggle]",async()=>{this._castleEdit=!this._castleEdit;this.render(false);});
+        change("[data-missions]",el=>setMissions(this.actor,el.value));
         change("[data-cat]",async el=>this.actor.update({"system.CATLEVEL.value":clamp(el.value,0,roman.length-1)}));
         act("[data-resource-pip]",async el=>{
           const key=el.dataset.resourcePip;if(!resourceDefs.some(r=>r[0]===key))return;
@@ -297,6 +298,8 @@ Hooks.once("init", () => {
         act("[data-xp-gain]",()=>gainXp(this.actor));
         act("[data-session-end]",()=>endSession(this.actor));
         act("[data-mission-start]",()=>startMission(this.actor));
+        act("[data-mission-cancel]",()=>cancelMission(this.actor));
+        act("[data-mission-end]",()=>endMission(this.actor));
         act("[data-rest-roll]",()=>rollRest(this.actor));
         change("[data-rest-modifier]",el=>this.actor.update({"system.restDiceModifier":clamp(el.value,-3,3)}));
         act("[data-talisman-add]",()=>{this._castleEdit=true;return addTalisman(this.actor);});
@@ -378,6 +381,7 @@ Hooks.once("init", () => {
     const options={types:["character"],makeDefault:false,label:"CAIN: CASTLE (Experimental)"};
     registry.registerSheet(ID,CastleExorcistSheet,options);
     registerItemWindow();
+    registerMissionSettings();
     registerNameSync();
     registerAgendaHooks();
     // Only for characters on our sheet: on the vanilla sheet the two stay separate, as the system has them.

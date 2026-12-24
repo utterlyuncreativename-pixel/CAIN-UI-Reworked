@@ -143,6 +143,12 @@ export async function setInjuries(actor, wanted, ask = true) {
   });
 }
 
+/** What healing every injury does. It gives back the maximum stress they took. */
+export function allHealed(actor) {
+  const maxStress = actor.system.stress.max + taken(actor);
+  return { maxStress, update: { "system.injuries.value": 0, "system.stress.max": maxStress, [`flags.${MODULE}.${TAKEN}`]: 0 } };
+}
+
 /** Offer the Divine Agony that comes with something bad. Asks nothing when it is full already. */
 export async function offerAgony(actor, reason) {
   const { DialogV2 } = foundry.applications.api;

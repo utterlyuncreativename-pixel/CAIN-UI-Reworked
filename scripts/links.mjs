@@ -119,14 +119,14 @@ export function question(actor, text, removed = []) {
 }
 
 /** Ask before something is removed. "removed" holds the ids of the items that go. */
-export async function confirm(actor, title, text, { removed = [], button = "Remove" } = {}) {
+export async function confirm(actor, title, text, { removed = [], button = "Remove", cancel = "Cancel" } = {}) {
   return await foundry.applications.api.DialogV2.wait({
     classes: ["castle-roll-dialog"],
     window: { title },
     position: { width: 380 },
     content: question(actor, text, removed),
     rejectClose: false,
-    buttons: [{ action: "yes", label: button, class: "castle-paper", default: true }, { action: "cancel", label: "Cancel" }]
+    buttons: [{ action: "yes", label: button, class: "castle-paper", default: true }, { action: "cancel", label: cancel }]
   }) === "yes";
 }
 
