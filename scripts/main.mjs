@@ -381,7 +381,7 @@ Hooks.once("init", () => {
       }
     }
     const registry=foundry.documents?.collections?.Actors ?? globalThis.Actors;
-    const options={types:["character"],makeDefault:false,label:"CAIN: CASTLE (Experimental)"};
+    const options={types:["character"],makeDefault:false,label:"CAIN: CASTLE"};
     registry.registerSheet(ID,CastleExorcistSheet,options);
     registerItemWindow();
     registerMissionSettings();
